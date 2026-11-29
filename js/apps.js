@@ -528,7 +528,7 @@
   /* ================= Settings ================= */
   const WALLPAPERS = OS.Wallpaper.list;
   // [accent, accent-2]. The first is the default and must match --accent in css/style.css.
-  const ACCENTS = [["#6e56ff", "#00d2ff"], ["#0284c7", "#22d3ee"], ["#059669", "#a3e635"], ["#ea580c", "#facc15"], ["#db2777", "#a855f7"], ["#dc2626", "#fb923c"]];
+  const ACCENTS = [["#2f6bff", "#5f8dff"], ["#0e7490", "#22a3c4"], ["#047857", "#10a37a"], ["#b91c1c", "#e04848"], ["#5b45e0", "#7d6bff"]];
   OS.WALLPAPERS = WALLPAPERS;
 
   registerApp("settings", {

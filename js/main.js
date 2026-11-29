@@ -7,7 +7,7 @@
   OS.setTheme = (t) => { document.body.dataset.theme = t; store.set("theme", t); };
   OS.setWallpaper = (w) => { document.body.dataset.wallpaper = w; store.set("wallpaper", w); OS.Wallpaper.set(w); Ach.unlock("decorator"); };
   OS.nextWallpaper = () => { const ids = OS.WALLPAPERS.map((w) => w[0]); OS.setWallpaper(ids[(ids.indexOf(document.body.dataset.wallpaper) + 1) % ids.length]); };
-  OS.setAccent = (a, b) => { const r = document.documentElement.style; r.setProperty("--accent", a); r.setProperty("--accent-2", b); store.set("accentV3", [a, b]); };
+  OS.setAccent = (a, b) => { const r = document.documentElement.style; r.setProperty("--accent", a); r.setProperty("--accent-2", b); store.set("accentV4", [a, b]); };
   OS.toggleSound = () => { const on = Sound.toggle(); $("#tray-sound i").className = "ti ti-" + (on ? "volume" : "volume-off"); return on; };
 
   document.body.dataset.theme = store.get("theme", "dark");
@@ -15,8 +15,8 @@
   const startWp = OS.Wallpaper.list.some(([id]) => id === savedWp) ? savedWp : OS.Wallpaper.list[0][0]; // ids from older versions fall back
   document.body.dataset.wallpaper = startWp;
   OS.Wallpaper.set(startWp);
-  // "accentV3": accents saved before the bold redesign are ignored
-  const acc = store.get("accentV3", null); if (acc) { document.documentElement.style.setProperty("--accent", acc[0]); document.documentElement.style.setProperty("--accent-2", acc[1]); }
+  // "accentV4": accents saved before the monochrome redesign are ignored
+  const acc = store.get("accentV4", null); if (acc) { document.documentElement.style.setProperty("--accent", acc[0]); document.documentElement.style.setProperty("--accent-2", acc[1]); }
   if (store.get("reduceMotion", false)) document.body.classList.add("reduce-motion");
   if (!Sound.enabled) $("#tray-sound i").className = "ti ti-volume-off";
   document.title = `${P.name} · Portfolio OS`;

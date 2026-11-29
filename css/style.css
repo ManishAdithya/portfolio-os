@@ -1,10 +1,10 @@
 /* ============ Tokens ============ */
 :root {
-  /* bold electric accent: indigo-violet into cyan */
-  --accent: #6e56ff;
-  --accent-2: #00d2ff;
+  /* one restrained electric-blue accent over monochrome graphite */
+  --accent: #2f6bff;
+  --accent-2: #5f8dff;
   --on-accent: #ffffff;
-  --accent-grad: linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 55%, var(--accent-2)));
+  --accent-grad: linear-gradient(180deg, color-mix(in oklab, var(--accent) 85%, #fff), var(--accent));
   --font: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --radius: 12px;
@@ -215,29 +215,24 @@ kbd {
 @keyframes iconIn { from { opacity: 0; transform: translateY(16px) scale(.8); } }
 @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 
-/* app tiles: each app's own colour (--ico) as a glossy gradient, white glyph, coloured glow */
+/* app tiles: one monochrome graphite style for every app, white glyph; the accent only shows on hover */
 .app-ico {
-  --ico: var(--accent);
   width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; color: #fff;
   background:
-    radial-gradient(120% 75% at 28% 0%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(155deg, color-mix(in oklab, var(--ico) 72%, #fff) 0%, var(--ico) 46%, color-mix(in oklab, var(--ico) 58%, #000) 100%);
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #23262e 0%, #121419 100%);
   border: 0; position: relative; overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), inset 0 -3px 8px rgba(0, 0, 0, .22),
-    0 10px 22px -10px color-mix(in srgb, var(--ico) 85%, transparent), 0 2px 5px rgba(0, 0, 0, .35);
-  transition: transform .25s var(--ease), box-shadow .25s, filter .2s;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .14),
+    0 10px 24px -12px rgba(0, 0, 0, .9), 0 2px 4px rgba(0, 0, 0, .4);
+  transition: transform .25s var(--ease), box-shadow .25s, color .2s, filter .2s;
 }
-.app-ico i { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .35)); }
 .d-icon:hover .app-ico, .d-icon.selected .app-ico {
-  transform: translateY(-3px) scale(1.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), inset 0 -3px 8px rgba(0, 0, 0, .22),
-    0 16px 30px -10px var(--ico), 0 0 0 3px color-mix(in srgb, var(--ico) 35%, transparent);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, .16),
+    0 14px 30px -12px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
-.sm-app:hover .app-ico, .folder-item:hover .app-ico, .sm-proj:hover .app-ico { transform: scale(1.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 12px 24px -10px var(--ico); }
-/* terminal: graphite tile with a phosphor-green prompt */
-[data-app="terminal"] .app-ico { --ico: #1f2937 !important; }
-[data-app="terminal"] .app-ico i { color: #4ade80; filter: drop-shadow(0 0 6px rgba(74, 222, 128, .7)); }
-.app-ico.sm { width: 22px; height: 22px; border-radius: 7px; font-size: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 2px 6px -2px color-mix(in srgb, var(--ico) 80%, transparent); }
+.sm-app:hover .app-ico, .folder-item:hover .app-ico, .sm-proj:hover .app-ico { transform: scale(1.05); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 80%, transparent), 0 10px 22px -12px var(--accent); }
+.app-ico.sm { width: 22px; height: 22px; border-radius: 7px; font-size: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .app-ico.md { width: 36px; height: 36px; border-radius: 10px; font-size: 19px; }
 
 #selection-box { position: absolute; border: 1px solid color-mix(in srgb, var(--accent) 80%, transparent); background: color-mix(in srgb, var(--accent) 16%, transparent); border-radius: 4px; pointer-events: none; z-index: 5; }
@@ -321,7 +316,7 @@ body[data-theme="light"] #taskbar::before { background: linear-gradient(to top, 
   background: var(--text-3); transition: width .25s var(--ease), background .2s;
 }
 .tb-app.active { background: var(--surface-2); }
-.tb-app.active::after { width: 18px; background: var(--accent-grad); box-shadow: 0 0 8px var(--accent); }
+.tb-app.active::after { width: 18px; background: var(--accent); }
 @keyframes tbIn { from { opacity: 0; transform: translateY(20px) scale(.7); } }
 .tb-spacer { flex: 1; }
 #tray { display: flex; align-items: center; gap: 2px; }
@@ -536,7 +531,7 @@ body[data-theme="light"] .status-pill { color: #15803d; }
 .tm-row { display: grid; grid-template-columns: 1fr 120px 44px; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
 .tm-row:hover { background: var(--surface-hover); }
 .tm-row .bar { height: 6px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.tm-row .bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .8s var(--ease-out); }
+.tm-row .bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transition: width .8s var(--ease-out); }
 .tm-row .pct { text-align: right; font-family: var(--mono); font-size: 12px; color: var(--text-2); }
 .tm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
