@@ -20,9 +20,9 @@ window.PORTFOLIO = {
   avatar: "assets/logo.png",
 
   about: [
-    "I'm a Computer Science and Engineering student passionate about Artificial Intelligence, Machine Learning, Data Science, and Software Development. I enjoy building practical projects, exploring emerging technologies, and solving real-world problems through code.",
-    "I'm continuously improving my skills in programming, problem-solving, and intelligent systems, with a goal of creating impactful technology.",
-    "I'm also into cybersecurity. I reverse engineer Android apps, analyse real-world malware and play CTFs, and I write up what I find in my security blogs."
+    "I'm a Computer Science and Engineering student at Amrita Vishwa Vidyapeetham. I'm curious about how technology works beneath the surface, particularly in machine learning, artificial intelligence and software engineering.",
+    "I enjoy exploring new technologies, understanding complex systems, and turning theoretical concepts into practical skills. I'm someone who values continuous learning, experimentation, and understanding the reasoning behind how things work.",
+    "Beyond development, I'm interested in reverse engineering, problem-solving, competitive programming, and exploring the security side of software. I also enjoy documenting my technical learnings and sharing insights through Medium."
   ],
 
   facts: [

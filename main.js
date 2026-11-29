@@ -6,8 +6,8 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Hero ---------- */
-  $("#hero-title").innerHTML = `Hi, I'm ${esc(P.firstName)}.<br><span class="grad">I build intelligent things.</span>`;
-  $("#hero-lede").textContent = "CSE student in Hyderabad building LLM language tools, assistive tech and full-stack apps, and taking apart Android malware on the side.";
+  $("#hero-title").innerHTML = `I am Manish Adithya<br><span class="grad">Applied machine learning and software development</span>`;
+  $("#hero-lede").textContent = "Final year Computer Science student at Amrita Vishwa Vidyapeetham. I build machine learning systems for real problems and am also into security.";
   const live = P.projects.filter((p) => p.links && p.links.live).length;
   $("#hero-meta").innerHTML = [
     P.status ? `<span class="live">${esc(P.status)}</span>` : "",
