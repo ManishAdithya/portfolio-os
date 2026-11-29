@@ -61,11 +61,10 @@
   if (!B || !B.posts.length) $("#writing").remove();
   else {
     const kinds = [...new Set(B.posts.map((b) => b.kind).filter(Boolean))];
-    const fmt = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     $("#filters").innerHTML = [`<button class="on" data-k="">All</button>`, ...kinds.map((k) => `<button data-k="${esc(k)}">${esc(k)}</button>`)].join("");
     $("#posts").innerHTML = B.posts.map((b) => `<a class="post reveal" data-k="${esc(b.kind)}" href="${esc(b.url)}" target="_blank" rel="noopener">
       ${b.image ? `<div class="img"><img src="${esc(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>` : ""}
-      <div class="t"><span class="k">${esc(b.kind)} · ${fmt(b.date)}${b.minutes ? ` · ${b.minutes} min` : ""}</span><b>${esc(b.title)}</b><p>${esc(b.summary)}</p></div></a>`).join("");
+      <div class="t"><span class="k">${esc(b.kind)}${b.minutes ? ` · ${b.minutes} min read` : ""}</span><b>${esc(b.title)}</b><p>${esc(b.summary)}</p></div></a>`).join("");
     $("#posts").querySelectorAll(".img img").forEach((img) => img.addEventListener("error", () => img.parentElement.remove()));
     $("#filters").addEventListener("click", (e) => {
       const btn = e.target.closest("button"); if (!btn) return;
@@ -85,7 +84,7 @@
     catch { label.textContent = P.email; }
     setTimeout(() => (label.textContent = "Copy email"), 2000);
   });
-  $("#foot-name").textContent = `© ${new Date().getFullYear()} ${P.name}`;
+  $("#foot-name").textContent = `© ${P.name}`;
 
   /* ---------- Nav: solid on scroll, active section, phone menu ---------- */
   const nav = $("#nav");
