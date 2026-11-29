@@ -61,7 +61,7 @@ h1, h2, h3 { font-family: var(--display); margin: 0; }
 @keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
 
 /* ============ Hero ============ */
-.hero { position: relative; min-height: max(760px, 100svh); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.hero { position: relative; min-height: max(760px, 100svh); display: flex; flex-direction: column; justify-content: safe center; overflow: hidden; }
 .sky { position: absolute; inset: 0;
   background:
     radial-gradient(ellipse 55% 42% at 74% 36%, rgba(139, 123, 255, .42), transparent 62%),
@@ -197,10 +197,10 @@ details.more-info li i { color: var(--a2); margin-top: 3px; }
 }
 @media (max-width: 640px) {
   :root { --nav-h: 64px; }
-  .wrap { padding: 0 20px; }
+  .wrap { padding-left: 20px; padding-right: 20px; }
   .hero { min-height: 100svh; }
   .planet { width: 560px; height: 560px; right: -260px; bottom: -400px; }
-  .hero-in { padding-bottom: 60px; }
+  .hero-in { padding-top: calc(var(--nav-h) + 24px); padding-bottom: 60px; }
   .lede { font-size: 17px; }
   .ctas:not(.center) { flex-direction: column; align-items: stretch; }
   .hero-meta { gap: 14px 20px; margin-top: 34px; font-size: 13.5px; }
