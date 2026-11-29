@@ -73,6 +73,7 @@
       if (step[0] !== shown) { shown = step[0]; status.textContent = step[1]; }
       if (t < 1) { bootRaf = requestAnimationFrame(frame); return; }
       root.classList.add("done");
+      OS.Wallpaper.prepare(); // draw it during the "Ready" pause, so the lock screen opens with its still
       later(() => root.classList.add("leaving"), 800); // hold on "Ready" a moment before zooming out
       later(toLogin, 1450);
     };
