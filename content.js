@@ -1,10 +1,10 @@
 /*
  * ============================================================
- *  YOUR PORTFOLIO CONTENT — edit this file, nothing else needed.
+ *  PORTFOLIO CONTENT — edit this file only.
  * ============================================================
- *  Everything shown on the site (README, projects, skills,
- *  terminal answers, recruiter mode) is read from here.
- *  Leave a field as "" (or an empty list) to hide it.
+ *  Every section of index.html is filled from here. Leave a field as "" (or an
+ *  empty list) to hide it. Fields kept from the Portfolio OS version that this
+ *  site ignores: color, timezone, year.
  */
 window.PORTFOLIO = {
   name: "Manish Adithya P V",
@@ -34,7 +34,9 @@ window.PORTFOLIO = {
 
   email: "5h3nronpv@gmail.com",
   socials: [
-    { label: "GitHub", url: "https://github.com/ManishAdithya", icon: "brand-github" }
+    { label: "GitHub", url: "https://github.com/ManishAdithya", icon: "brand-github" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/manish-adithya-p-v-215b32287/", icon: "brand-linkedin" },
+    { label: "Medium", url: "https://medium.com/@5h3nron", icon: "brand-medium" }
   ],
 
   // Add jobs or internships here when you have them. The section hides while this is empty.
@@ -46,18 +48,26 @@ window.PORTFOLIO = {
   ],
 
   // color: any CSS color. icon: any Tabler icon name (https://tabler.io/icons)
-  // Leave a link as "" to hide its button.
+  // Leave a link as "" to hide its button. links.demo: an animated demo (GIF); image: a still, used when there is no demo.
   projects: [
     {
       id: "bvi-navigation",
       title: "BVI Navigation",
-      tagline: "Context-aware multimodal navigation assistant",
-      description: "An AI-powered navigation assistant that helps visually impaired people move through their surroundings using scene understanding, hazard detection and spatial audio. A video-based prototype detects obstacles with YOLO, assesses hazards, remembers routes, and tells the user where obstacles are through HRTF-based 3D audio on regular headphones.",
-      tech: ["Python", "YOLO", "OpenCV", "PyTorch", "NumPy", "SciPy", "SoundDevice", "SOFA / HRTF"],
+      tagline: "A navigation assistant for blind and visually impaired people that remembers the route",
+      description: "A context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
+      tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
       year: "2026",
       color: "#22c7a9",
       icon: "eye",
-      highlights: ["Real-time YOLO obstacle detection", "Hazard assessment with persistent route memory", "Spatial audio cues through regular headphones"],
+      highlights: [
+        "Six-tier design: sensing, perception, hazard triage, memory, reasoning and spatial audio",
+        "Urgent hazards take a low-latency bypass straight to the audio layer",
+        "Route memory in SQLite with class-aware decay: a person fades in about a minute, a pothole lasts weeks",
+        "Memory cues warned 3.4-4.1 s before the camera's alert in simulated repeat walks",
+        "Monocular visual SLAM with loop closure keeps remembered hazards in the same place across walks",
+        "Top-k hazards sonified with separate urgent, path and memory sounds to avoid audio overload"
+      ],
+      image: "assets/bvi-navigation.jpg",
       links: { live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
     },
     {
@@ -148,30 +158,6 @@ window.PORTFOLIO = {
         image: "https://cdn-images-1.medium.com/max/600/1*AUZJItbZ9d_-TO_2ymlDvw.png"
       },
       {
-        title: "Lookdown Challenge from TCP1P: A Step-by-Step Guide",
-        url: "https://medium.com/@5h3nron/lookdown-challenge-from-tcp1p-a-step-by-step-guide-3ed20e9ec385",
-        date: "2024-10-15", minutes: 5, kind: "CTF write-up",
-        summary: "Solving an Android challenge that is only beaten by submitting a proof-of-concept app: the vulnerable code, the logic behind the PoC, and how it gets the flag.",
-        tags: ["TCP1P CTF", "Android", "Proof of concept"],
-        image: "https://cdn-images-1.medium.com/max/600/1*-Ika58fEcfPkGZbT2svF5Q.png"
-      },
-      {
-        title: "Solving Treasure Hunt from Iron CTF",
-        url: "https://medium.com/@5h3nron/solving-tresure-hunt-from-iron-ctf-5fa0ab33697c",
-        date: "2024-10-06", minutes: 3, kind: "CTF write-up",
-        summary: "Following clues through an Android app's files and activities to find a hidden flag, written to be easy to follow for people new to reverse engineering.",
-        tags: ["Iron CTF", "Android reversing"],
-        image: "https://cdn-images-1.medium.com/max/600/1*VlSxPiIkYtnyIB0YjSQgeQ.png"
-      },
-      {
-        title: "Solving CryptoHorrific Challenge from Hack The Box",
-        url: "https://medium.com/@5h3nron/solving-cryptohorrific-challenge-from-hack-the-box-0e79f0138af6",
-        date: "2024-10-03", minutes: 3, kind: "CTF write-up",
-        summary: "A mobile crypto puzzle from Hack The Box: reversing an iOS Mach-O binary and its plist to recover the key and decrypt the flag.",
-        tags: ["Hack The Box", "iOS", "Cryptography"],
-        image: "https://cdn-images-1.medium.com/max/600/1*ph1Ofzq6fZL-etcHqSyCEw.png"
-      },
-      {
         title: "HTB “Saw” Challenge: The Saw APK",
         url: "https://medium.com/@5h3nron/htb-saw-challenge-the-saw-apk-d4be714b0a0e",
         date: "2024-09-09", minutes: 6, kind: "CTF write-up",
@@ -180,20 +166,20 @@ window.PORTFOLIO = {
         image: "https://cdn-images-1.medium.com/max/600/1*5NIlLtOQh1JsBAHqf-H01A.png"
       },
       {
-        title: "Breaking Down the Injured Android APK, Part 2",
-        url: "https://medium.com/@5h3nron/breaking-down-the-injured-android-apk-part-2-e4ad96c0c6c0",
-        date: "2024-08-22", minutes: 4, kind: "CTF write-up",
-        summary: "More flags from the deliberately vulnerable Injured Android app: protected components, remote code execution, XSS and binary exploitation.",
-        tags: ["Injured Android", "RCE", "XSS"],
-        image: "https://cdn-images-1.medium.com/max/600/1*kXV9zxHMZAUFyemtCJl03A.png"
-      },
-      {
         title: "Hacking SpacePeng with Frida: Game Hacking and Script Exploits",
         url: "https://medium.com/@5h3nron/hacking-spacepeng-with-frida-a-deep-dive-into-game-hacking-and-script-exploits-559e7546fab2",
         date: "2024-08-17", minutes: 4, kind: "Game hacking",
         summary: "Using Frida to hook a mobile game at runtime and add cheats: infinite lives, rapid fire, invisibility and more, with the scripts explained.",
         tags: ["Frida", "Dynamic instrumentation", "Android"],
         image: "https://cdn-images-1.medium.com/max/600/1*BKOTCNXsCeS0KGqpGjKKqg.png"
+      },
+      {
+        title: "Exploring Vulnerabilities in the DIVA APK: A Comprehensive Approach",
+        url: "https://medium.com/@5h3nron/exploring-vulnerabilities-in-diva-apk-a-comprehensive-analysis-1f7caba33e9e",
+        date: "2024-07-29", minutes: 8, kind: "App security",
+        summary: "Working through all 13 challenges of DIVA, the deliberately vulnerable Android app, with JADX and ADB: insecure logging, hardcoded keys, insecure data storage, input validation and access control flaws.",
+        tags: ["DIVA", "Android", "JADX", "ADB"],
+        image: "https://miro.medium.com/v2/resize:fit:1024/1*fa_cIYEiRfuE8dbqyqkM1w.png"
       }
     ]
   },
@@ -202,7 +188,6 @@ window.PORTFOLIO = {
   skills: [
     { name: "Python",     level: 90, group: "Languages" },
     { name: "Java",       level: 75, group: "Languages" },
-    { name: "C",          level: 72, group: "Languages" },
     { name: "JavaScript", level: 78, group: "Languages" },
 
     { name: "Machine Learning",  level: 82, group: "AI / ML" },

@@ -3,143 +3,122 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Portfolio OS</title>
-  <meta name="description" content="An interactive portfolio disguised as an operating system." />
-  <meta name="theme-color" content="#0d0b1f" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Portfolio OS" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%237c6cff'/><text x='50%25' y='56%25' font-size='36' font-family='Arial' font-weight='bold' text-anchor='middle' dominant-baseline='middle' fill='white'>M</text></svg>" />
+  <title>Manish Adithya P V · AI/ML, software and security</title>
+  <meta name="description" content="Manish Adithya P V: CSE student building LLM language tools, assistive tech and full-stack apps, and writing about Android malware and CTFs." />
+  <meta name="theme-color" content="#04050a" />
+  <link rel="icon" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-wallpaper="galaxy" data-theme="dark">
+<body>
+  <a class="skip" href="#work">Skip to projects</a>
 
-  <!-- Boot screen -->
-  <section id="boot" class="screen">
-    <div id="loader">
-      <div class="ld-wrap">
-        <svg class="ld-ring" viewBox="0 0 160 160" aria-hidden="true">
-          <defs>
-            <linearGradient id="ld-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="var(--accent)" />
-              <stop offset="1" stop-color="var(--accent-2)" />
-            </linearGradient>
-          </defs>
-          <circle class="ld-track" cx="80" cy="80" r="74" />
-          <circle class="ld-bar" cx="80" cy="80" r="74" />
-        </svg>
-        <div class="ld-pulse"></div>
-        <div class="logo-mark ld-logo"></div>
-      </div>
-      <div class="ld-name"></div>
-      <div class="ld-meta"><span class="ld-status">Waking the dragon</span><span class="ld-pct">0%</span></div>
+  <!-- Navigation: transparent over the hero, frosted glass once you scroll -->
+  <header class="nav" id="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="Back to top"><img src="assets/logo.png" alt="" /><span>5H3NR0N</span></a>
+      <nav class="links" aria-label="Sections">
+        <a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#writing">Writing</a><a href="#contact">Contact</a>
+      </nav>
+      <a class="nav-cta" id="nav-cta" href="#contact">Get in touch</a>
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i class="ti ti-menu-2"></i></button>
     </div>
-    <button id="boot-skip" class="ghost-btn">Skip intro ›</button>
-  </section>
-
-  <!-- Login screen -->
-  <section id="login" class="screen hidden">
-    <div class="login-clock">
-      <div id="login-time">--:--</div>
-      <div id="login-date"></div>
-    </div>
-    <div class="login-card">
-      <div class="avatar avatar-lg" id="login-avatar"></div>
-      <h1 id="login-name"></h1>
-      <p id="login-role"></p>
-      <button id="login-btn" class="primary-btn">
-        <span>Enter</span><i class="ti ti-arrow-right"></i>
-      </button>
-      <p class="login-hint">Press <kbd>Enter</kbd> or click to log in · no password needed</p>
-      <button id="recruiter-from-login" class="link-btn">In a hurry? Open recruiter mode</button>
-      <button id="install-from-login" class="link-btn install-btn hidden"><i class="ti ti-download"></i> Install as an app</button>
-    </div>
-  </section>
-
-  <!-- Desktop -->
-  <main id="desktop" class="screen hidden" aria-label="Desktop">
-    <div id="wallpaper" aria-hidden="true">
-      <div class="grain"></div>
-    </div>
-    <div id="desktop-widget" aria-hidden="true">
-      <div id="dw-time">--:--</div>
-      <div id="dw-date"></div>
-      <div id="dw-greet"></div>
-    </div>
-    <div id="icons" role="list"></div>
-    <div id="windows"></div>
-    <div id="snap-preview" class="hidden"></div>
-    <div id="selection-box" class="hidden"></div>
-  </main>
-
-  <!-- Taskbar -->
-  <nav id="taskbar" class="hidden" aria-label="Taskbar">
-    <button id="start-btn" class="tb-btn" aria-label="Start menu"><span class="logo-mark sm">M</span></button>
-    <div id="tb-apps"></div>
-    <div class="tb-spacer"></div>
-    <div id="tray">
-      <button class="tray-btn install-btn hidden" id="tray-install" title="Install app"><i class="ti ti-download"></i></button>
-      <button class="tray-btn" id="tray-trophy" title="Achievements"><i class="ti ti-trophy"></i><span id="ach-count">0</span></button>
-      <button class="tray-btn" id="tray-sound" title="Toggle sounds"><i class="ti ti-volume"></i></button>
-      <button class="tray-btn" id="tray-recruiter" title="Recruiter mode"><i class="ti ti-briefcase"></i></button>
-      <div id="tray-clock"><span id="tc-time">--:--</span><span id="tc-date"></span></div>
-    </div>
-  </nav>
-
-  <!-- Start menu -->
-  <div id="start-menu" class="hidden" role="dialog" aria-label="Start menu">
-    <div class="sm-search"><i class="ti ti-search"></i><input id="sm-search" placeholder="Search apps and projects…" autocomplete="off" /></div>
-    <div class="sm-label">Apps</div>
-    <div id="sm-apps"></div>
-    <div class="sm-label">Projects</div>
-    <div id="sm-projects"></div>
-    <div class="sm-footer">
-      <div class="sm-user"><div class="avatar avatar-sm" id="sm-avatar"></div><span id="sm-name"></span></div>
-      <div class="sm-power">
-        <button title="Install app" class="install-btn hidden" data-install><i class="ti ti-download"></i></button>
-        <button title="Lock" data-power="lock"><i class="ti ti-lock"></i></button>
-        <button title="Restart" data-power="restart"><i class="ti ti-refresh"></i></button>
-        <button title="Shut down" data-power="shutdown"><i class="ti ti-power"></i></button>
-      </div>
-    </div>
+  </header>
+  <div class="menu" id="menu" hidden>
+    <a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#writing">Writing</a><a href="#contact">Contact</a>
   </div>
 
-  <div id="context-menu" class="hidden" role="menu"></div>
-  <div id="toasts" aria-live="polite"></div>
+  <main id="top">
+    <!-- Hero: animated star field on a canvas, CSS nebula and a planet horizon -->
+    <section class="hero" aria-label="Introduction">
+      <div class="sky" aria-hidden="true"></div>
+      <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+      <div class="planet" aria-hidden="true"></div>
+      <div class="wrap hero-in">
+        <p class="kicker reveal">AI / ML · Software · Security</p>
+        <h1 class="reveal" id="hero-title"></h1>
+        <p class="lede reveal" id="hero-lede"></p>
+        <div class="ctas reveal">
+          <a class="btn primary" href="#work"><i class="ti ti-rocket"></i> See my work</a>
+          <a class="btn glass" href="#contact"><i class="ti ti-mail"></i> Get in touch</a>
+        </div>
+        <div class="hero-meta reveal" id="hero-meta"></div>
+      </div>
+      <a class="scroll-hint" href="#about" aria-label="Scroll to About">Scroll<i></i></a>
+    </section>
 
-  <!-- Blue screen easter egg -->
-  <section id="bsod" class="screen hidden">
-    <div class="bsod-inner">
-      <div class="bsod-face">:(</div>
-      <p>Your portfolio ran into a problem because someone typed <code>rm -rf /</code>. Bold move.</p>
-      <p>We're just collecting some error info, and then we'll restart for you.</p>
-      <p class="bsod-pct"><span id="bsod-pct">0</span>% complete</p>
-      <p class="bsod-small">Stop code: CURIOSITY_LEVEL_EXCEEDED</p>
-    </div>
-  </section>
+    <section class="section" id="about" aria-labelledby="about-h">
+      <div class="wrap about">
+        <div>
+          <p class="kicker reveal">About</p>
+          <h2 class="reveal" id="about-h">Curious about how things work, <span class="grad">and how they break.</span></h2>
+          <div class="about-text reveal" id="about-text"></div>
+        </div>
+        <div class="facts reveal" id="facts"></div>
+      </div>
+    </section>
 
-  <!-- Shutdown screen -->
-  <section id="shutdown" class="screen hidden">
-    <p>It's now safe to close this tab.</p>
-    <button class="ghost-btn" id="power-on"><i class="ti ti-power"></i> Power on</button>
-  </section>
+    <section class="section" id="work" aria-labelledby="work-h">
+      <div class="wrap">
+        <div class="sh">
+          <div><p class="kicker reveal">Featured work</p><h2 class="reveal" id="work-h">Things I've shipped</h2></div>
+          <p class="reveal" id="work-sub"></p>
+        </div>
+        <div id="projects"></div>
+      </div>
+    </section>
 
-  <!-- Recruiter mode -->
-  <section id="recruiter" class="hidden" aria-label="Recruiter mode"></section>
+    <section class="section" id="skills" aria-labelledby="skills-h">
+      <div class="wrap">
+        <div class="sh">
+          <div><p class="kicker reveal">Toolkit</p><h2 class="reveal" id="skills-h">What I work with</h2></div>
+          <p class="reveal">From training vision models to shipping full-stack apps and pulling apart APKs.</p>
+        </div>
+        <div class="skill-grid" id="skill-grid"></div>
+      </div>
+    </section>
 
-  <script src="js/config.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/wallpaper.js"></script>
-  <script src="js/wm.js"></script>
-  <script src="js/apps.js"></script>
-  <script src="js/apps-fun.js"></script>
-  <script src="js/main.js"></script>
+    <section class="section" id="writing" aria-labelledby="writing-h">
+      <div class="wrap">
+        <div class="sh">
+          <div><p class="kicker reveal">Writing</p><h2 class="reveal" id="writing-h">Security write-ups</h2></div>
+          <p class="reveal">Android malware teardowns and CTF solutions, published on Medium.</p>
+        </div>
+        <div class="filters reveal" id="filters" role="group" aria-label="Filter write-ups"></div>
+        <div class="posts" id="posts"></div>
+        <a class="more reveal" id="more" target="_blank" rel="noopener">
+          <span class="more-ico"><i class="ti ti-brand-medium"></i></span>
+          <span><b>Want to read more from 5h3nr0n?</b><small>New write-ups go up on Medium first. Follow along there.</small></span>
+          <span class="btn primary sm">Visit Medium <i class="ti ti-arrow-up-right"></i></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-h">
+      <div class="wrap">
+        <div class="cta reveal">
+          <p class="kicker">Contact</p>
+          <h2 id="contact-h">Let's build something.</h2>
+          <p>Open to internships, collaborations and CTF teams.</p>
+          <div class="ctas center">
+            <a class="btn primary" id="mail-btn"><i class="ti ti-mail"></i> <span id="mail-txt"></span></a>
+            <button class="btn glass" id="copy-btn" type="button"><i class="ti ti-copy"></i> <span>Copy email</span></button>
+          </div>
+          <div class="socials" id="socials"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span id="foot-name"></span>
+    <span>Built from scratch with HTML, CSS and JavaScript.</span>
+  </footer>
+
+  <script src="content.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>

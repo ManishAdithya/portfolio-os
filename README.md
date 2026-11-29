@@ -1,38 +1,30 @@
-# Portfolio OS
+# Portfolio
 
-An interactive portfolio built to look and feel like a desktop operating system. It's plain HTML, CSS and JavaScript, with no build step and no dependencies to install.
+My portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app): a one-page site with an animated space hero, featured projects, toolkit, security write-ups and contact. It's plain HTML, CSS and JavaScript, with no build step.
 
-## Edit your content
+The earlier "Portfolio OS" version (a desktop operating system in the browser) is kept on the [`os-version`](https://github.com/ManishAdithya/portfolio-os/tree/os-version) branch.
 
-Everything (name, bio, projects, skills, experience, links, recycle-bin jokes) lives in **`js/config.js`**.
+## Edit the content
 
-- Photo: put an image in `assets/` and set `avatar: "assets/me.jpg"`.
-- Project icons use [Tabler icon](https://tabler.io/icons) names, like `rocket` or `brand-github`.
+Everything on the page (about, projects, skills, write-ups, links) comes from **`content.js`**. Leave a field as `""` or an empty list to hide it.
 
-## Wallpapers
-
-The five cosmos wallpapers (spiral galaxy, nebula, black hole, planet sunrise, Milky Way) are drawn in code on a `<canvas>` by `js/wallpaper.js`, so there are no image or video files to download. Each scene's heavy parts (gas, dust, the galaxy, the planet) are generated once when the screen size changes; every frame then only adds twinkling stars, slow rotation and the odd shooting star. It runs at 30 fps, pauses when the tab is hidden and stays still with Reduce motion on. The lock screen shows a dimmed snapshot of the current scene.
-
-To add a scene, write a function in `SCENES` and list it in `LIST` (id, name, a CSS gradient for the Settings thumbnail).
+| File | What it is |
+|---|---|
+| `content.js` | All the text, projects, skills and write-ups |
+| `index.html` | Page structure |
+| `styles.css` | Look and layout, including the phone layout |
+| `main.js` | Fills the page from `content.js`, plus the star field, nav, filters and scroll reveals |
+| `assets/` | Logo and project demo GIFs |
+| `sw.js` | Only removes the old Portfolio OS offline cache from returning visitors' browsers |
 
 ## Run locally
 
 ```powershell
-python -m http.server 5500
+python -m http.server 5600
 ```
 
-Then open http://localhost:5500. You can also open `index.html` directly in a browser.
+Then open http://localhost:5600.
 
 ## Deploy
 
-Upload the folder as-is to GitHub Pages, Netlify or Vercel. No build command is needed.
-
-## Things to discover
-
-- Boot screen, then the login screen, then the desktop.
-- Drag windows. Snap them by dragging to the left, right or top edge. Double-click a title bar to maximize.
-- Apps: README, Projects (file explorer), Task Manager (skills), Terminal, Mail, Music (lo-fi generated live), Paint, Snake, Settings, Recycle Bin, Achievements.
-- Terminal: `help`, `neofetch`, `sudo hire-me`, `matrix`, `rm -rf /` …
-- 14 achievements, plus the Konami code.
-- Recruiter mode: a clean one-page version at `?recruiter`.
-- Right-click the desktop, Ctrl+Space opens the Start menu, and a phone layout kicks in on small screens.
+Pushing to `main` deploys to Vercel. No build command is needed.
