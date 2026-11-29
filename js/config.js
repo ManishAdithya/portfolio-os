@@ -98,21 +98,21 @@ window.PORTFOLIO = {
     {
       id: "pyq-lens",
       title: "PYQ Lens",
-      tagline: "Finds the patterns in previous year question papers",
-      description: "Upload previous year question papers for a subject as digital PDFs, scanned pages, phone photos or pasted text. PYQ Lens reads every question, groups the questions by topic and shows what to study first, which topics are likely due, which are rising or fading, questions repeated across years, a year-by-year marks heatmap, and marks by unit and question type. Live on Render with a Neon Postgres database: anyone can sign up, and each account keeps its own private subjects and papers. Free and open source, with no paid APIs.",
-      tech: ["Python", "FastAPI", "SQLAlchemy", "PyMuPDF", "RapidOCR", "scikit-learn", "React", "TypeScript", "Vite", "Neon Postgres", "Neon Auth", "Render", "Modal", "Docker"],
+      tagline: "Find out what your exam keeps asking",
+      description: "Give PYQ Lens a few years of previous year question papers for a subject, as PDFs or phone photos. It reads every question, groups them by topic, and shows which topics come up most, which are rising, which questions repeat, and what might be due this year. It runs on your own computer: no account, no API key, and your papers never leave your machine. You can also open it from your phone over home Wi-Fi or a hotspot and upload photos straight from the camera. Free and open source.",
+      tech: ["Python", "FastAPI", "SQLAlchemy", "SQLite", "PyMuPDF", "RapidOCR", "scikit-learn", "React", "TypeScript", "Vite", "PWA", "Docker"],
       year: "2026",
       color: "#3b9eff",
       icon: "zoom-scan",
       highlights: [
-        "Topics ranked by frequency, marks share and recency",
-        "Spots likely-due, rising and fading topics plus repeated questions",
+        "Study-first ranking by how often a topic is asked, its marks and how recently",
+        "Rising and due topics, repeated questions and a year-by-year marks heatmap",
         "Drop a pile of photos: sorted into papers by header, numbering and print style",
-        "OCR turns photos upright and keeps diagrams with their questions",
-        "Runs on free tiers: Render (512 MB) plus an optional Modal OCR helper",
-        "Email sign-up with Neon Auth, private subjects per account"
+        "On-device OCR turns photos upright and keeps diagrams with their questions",
+        "Local-only and private: no sign-up, one SQLite file, installable as an app",
+        "Use it from your phone over Wi-Fi or a hotspot, with a step-by-step AI setup prompt"
       ],
-      links: { demo: "assets/pyq-lens-demo.gif", live: "https://pyq-lens.onrender.com", code: "https://github.com/ManishAdithya/pyq-lens" }
+      links: { demo: "assets/pyq-lens-demo.gif", live: "https://pyq-lens.vercel.app", code: "https://github.com/ManishAdithya/pyq-lens" }
     }
   ],
 
