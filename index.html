@@ -3,121 +3,173 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Manish Adithya P V · AI/ML, software and security</title>
-  <meta name="description" content="Manish Adithya P V: CSE student building LLM language tools, assistive tech and full-stack apps, and writing about Android malware and CTFs." />
-  <meta name="theme-color" content="#04050a" />
+  <title>5H3NR0N · Manish Adithya P V</title>
+  <meta name="description" content="Manish Adithya P V: applied machine learning, software development and Android security." />
+  <meta name="theme-color" content="#05060b" />
   <link rel="icon" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <canvas class="space" id="space" aria-hidden="true"></canvas>
-  <a class="skip" href="#work">Skip to projects</a>
+<body class="is-loading">
+  <!-- Fixed background layers -->
+  <canvas id="nebula" class="layer nebula" aria-hidden="true"></canvas>
+  <canvas id="dust" class="layer dust" aria-hidden="true"></canvas>
 
-  <!-- Navigation: transparent over the hero, frosted glass once you scroll -->
-  <header class="nav" id="nav">
-    <div class="wrap nav-in">
-      <a class="brand" href="#top" aria-label="Back to top"><img src="assets/logo.png" alt="" /><span>5H3NR0N</span></a>
-      <nav class="links" aria-label="Sections">
-        <a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#writing">Writing</a><a href="#contact">Contact</a>
-      </nav>
-      <a class="nav-cta" id="nav-cta" href="#contact">Get in touch</a>
-      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i class="ti ti-menu-2"></i></button>
+  <!-- Loader -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="ld-bar"><i id="ld-fill"></i></div>
+    <div class="ld-row">
+      <span>&#9654;&#9654; LOADING - <b id="ld-pct">0</b>%</span>
+      <span id="ld-path">5H3NRON.SYS/BOOT/</span>
     </div>
-  </header>
-  <div class="menu" id="menu" hidden>
-    <a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#writing">Writing</a><a href="#contact">Contact</a>
   </div>
 
-  <main id="top">
-    <!-- Hero: animated star field on a canvas, CSS nebula and a planet horizon -->
-    <section class="hero" aria-label="Introduction">
-      <div class="sky" aria-hidden="true"></div>
-      <canvas class="stars" id="stars" aria-hidden="true"></canvas>
-      <div class="planet" aria-hidden="true"></div>
-      <div class="wrap hero-in">
-        <p class="kicker reveal">AI / ML · Software · Security</p>
-        <h1 class="reveal" id="hero-title"></h1>
-        <p class="lede reveal" id="hero-lede"></p>
-        <div class="ctas reveal">
-          <a class="btn primary" href="#work"><i class="ti ti-rocket"></i> See my work</a>
-          <a class="btn glass" href="#contact"><i class="ti ti-mail"></i> Get in touch</a>
-        </div>
-        <div class="hero-meta reveal" id="hero-meta"></div>
-      </div>
-      <a class="scroll-hint" href="#about" aria-label="Scroll to About">Scroll<i></i></a>
-    </section>
+  <!-- HUD: frame, rail, readouts -->
+  <div class="hud" aria-hidden="false">
+    <div class="frame" aria-hidden="true"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+    <nav class="rail" id="rail" aria-label="Chapters"></nav>
+    <div class="hud-bl" aria-hidden="true"><span id="read-y">Y 0000</span><span id="read-ch">CH 01 / 07</span></div>
+    <div class="hud-br" aria-hidden="true"><span class="dot"></span><span id="read-name">ARRIVAL</span></div>
+  </div>
 
-    <section class="section" id="about" aria-labelledby="about-h">
-      <div class="wrap about">
-        <div>
-          <p class="kicker reveal">About</p>
-          <h2 class="reveal" id="about-h">Building ideas into <span class="grad">impactful digital experiences</span></h2>
-          <div class="about-text reveal" id="about-text"></div>
-        </div>
-        <div class="facts reveal" id="facts"></div>
-      </div>
-    </section>
+  <!-- Header: the logo and buttons look the same on every scene -->
+  <header class="top">
+    <a class="brand" href="#arrival" aria-label="Back to start"><img src="assets/logo.png" alt="" /><span>5H3NR0N</span></a>
+    <div class="top-r">
+      <button class="hud-btn solid" id="index-btn" type="button" aria-expanded="false" aria-controls="index">INDEX</button>
+    </div>
+  </header>
 
-    <section class="section" id="work" aria-labelledby="work-h">
-      <div class="wrap">
-        <div class="sh">
-          <div><p class="kicker reveal">Featured work</p><h2 class="reveal" id="work-h">Things I've shipped</h2></div>
-          <p class="reveal" id="work-sub"></p>
-        </div>
-        <div id="projects"></div>
-      </div>
-    </section>
+  <!-- Index overlay -->
+  <div class="index" id="index" hidden>
+    <div class="index-in">
+      <p class="mono dim">// INDEX</p>
+      <ol id="index-list"></ol>
+      <div class="index-foot mono" id="index-foot"></div>
+    </div>
+  </div>
 
-    <section class="section" id="skills" aria-labelledby="skills-h">
-      <div class="wrap">
-        <div class="sh">
-          <div><p class="kicker reveal">Toolkit</p><h2 class="reveal" id="skills-h">What I work with</h2></div>
-          <p class="reveal">From training vision models to shipping full-stack apps and pulling apart APKs.</p>
+  <!-- Glyph wipe between scenes -->
+  <canvas id="wipe" class="layer wipe" aria-hidden="true"></canvas>
+
+  <main>
+    <!-- 01 Arrival: the logotype, then you fly through it -->
+    <section class="scene" id="arrival" data-name="ARRIVAL" style="--len: 230vh" aria-label="Introduction">
+      <div class="stage">
+        <canvas id="logo" class="logo-cv" aria-hidden="true"></canvas>
+        <h1 class="sr">5H3NR0N, Manish Adithya P V</h1>
+        <div class="arr-hud mono">
+          <span class="a1" id="arr-a1">MANISH ADITHYA P V</span>
+          <span class="a2">AI / ML · SOFTWARE · SECURITY</span>
+          <span class="a3">17.38&deg;N 78.48&deg;E // HYDERABAD</span>
+          <span class="a4" id="arr-hint">SCROLL TO ENTER <i></i></span>
         </div>
-        <div class="skill-grid" id="skill-grid"></div>
       </div>
     </section>
 
-    <section class="section" id="writing" aria-labelledby="writing-h">
-      <div class="wrap">
-        <div class="sh">
-          <div><p class="kicker reveal">Writing</p><h2 class="reveal" id="writing-h">Security write-ups</h2></div>
-          <p class="reveal">Android malware teardowns and CTF solutions, published on Medium.</p>
-        </div>
-        <div class="filters reveal" id="filters" role="group" aria-label="Filter write-ups"></div>
-        <div class="posts" id="posts"></div>
-        <a class="more reveal" id="more" target="_blank" rel="noopener">
-          <span class="more-ico"><i class="ti ti-brand-medium"></i></span>
-          <span><b>Want to read more from 5h3nr0n?</b><small>New write-ups go up on Medium first. Follow along there.</small></span>
-          <span class="btn primary sm">Visit Medium <i class="ti ti-arrow-up-right"></i></span>
-        </a>
-      </div>
-    </section>
-
-    <section class="section" id="contact" aria-labelledby="contact-h">
-      <div class="wrap">
-        <div class="cta reveal">
-          <p class="kicker">Contact</p>
-          <h2 id="contact-h">Let's build something.</h2>
-          <p>Open to internships and collaborations.</p>
-          <div class="ctas center">
-            <a class="btn primary" id="mail-btn"><i class="ti ti-mail"></i> <span id="mail-txt"></span></a>
-            <button class="btn glass" id="copy-btn" type="button"><i class="ti ti-copy"></i> <span>Copy email</span></button>
+    <!-- 02 Signal: who I am, over the nebula -->
+    <section class="scene" id="signal" data-name="SIGNAL" style="--len: 190vh" aria-labelledby="signal-h">
+      <div class="stage">
+        <div class="comet" id="comet" aria-hidden="true"></div>
+        <div class="sig">
+          <p class="mono tag">// TRANSMISSION 01</p>
+          <h2 id="signal-h" class="words"></h2>
+          <div class="sig-low" id="sig-low">
+            <p id="sig-lede"></p>
+            <div class="ctas">
+              <a class="btn" href="#work">SEE MY WORK <span>&rarr;</span></a>
+              <a class="btn ghost" href="#contact">GET IN TOUCH</a>
+            </div>
           </div>
-          <div class="socials" id="socials"></div>
         </div>
+        <div class="sig-tags mono" aria-hidden="true">
+          <span>ORIGIN // AMRITA VISHWA VIDYAPEETHAM</span>
+          <span>SIGNAL // STRONG</span>
+          <span>STATUS // FINAL YEAR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 About -->
+    <section class="scene solid dark grid-bg" id="about" data-name="ABOUT" style="--len: 170vh" aria-labelledby="about-h">
+      <div class="stage">
+        <div class="about">
+          <div class="about-l">
+            <p class="mono tag">03 // ABOUT</p>
+            <h2 id="about-h">Building ideas into <em>impactful digital experiences</em></h2>
+          </div>
+          <div class="about-r">
+            <div class="about-text" id="about-text"></div>
+            <dl class="facts mono" id="facts"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Work: a fan of cards that turns as you scroll -->
+    <section class="scene solid violet" id="work" data-name="WORK" aria-labelledby="work-h">
+      <div class="stage">
+        <div class="work-head">
+          <h2 id="work-h">Things<br />I've shipped.</h2>
+          <p class="mono tag" id="work-count"></p>
+        </div>
+        <div class="fan" id="fan"></div>
+        <div class="work-info" id="work-info" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 05 Toolkit: giant rows that slide -->
+    <section class="scene solid dark" id="skills" data-name="TOOLKIT" aria-labelledby="skills-h">
+      <div class="stage">
+        <div class="tk">
+          <div class="tk-l">
+            <p class="mono tag">05 // TOOLKIT</p>
+            <h2 id="skills-h">What I<br />work with</h2>
+            <ol class="tk-groups" id="tk-groups"></ol>
+          </div>
+          <div class="tk-r">
+            <span class="tk-big" id="tk-big" aria-hidden="true">01</span>
+            <p class="mono tag" id="tk-cap"></p>
+            <ul class="tk-items" id="tk-items" aria-live="polite"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Writing: a horizontal track -->
+    <section class="scene solid dusk" id="writing" data-name="WRITING" aria-labelledby="writing-h">
+      <div class="stage">
+        <div class="track" id="track">
+          <div class="panel intro-panel">
+            <p class="mono tag">06 // WRITING</p>
+            <h2 id="writing-h">Security<br />write-ups</h2>
+            <p>Android malware teardowns and CTF solutions, published on Medium.</p>
+            <p class="mono dim">SCROLL &rarr;</p>
+          </div>
+        </div>
+        <div class="track-bar"><i id="track-fill"></i></div>
+      </div>
+    </section>
+
+    <!-- 07 Contact: back to the nebula -->
+    <section class="scene" id="contact" data-name="CONTACT" style="--len: 130vh" aria-labelledby="contact-h">
+      <div class="stage">
+        <div class="contact">
+          <p class="mono tag">07 // CONTACT</p>
+          <h2 id="contact-h">Let's build<br />something.</h2>
+          <p class="lead">Open to internships and collaborations.</p>
+          <div class="ctas">
+            <a class="btn" id="mail-btn"><span id="mail-txt"></span></a>
+            <button class="btn ghost" id="copy-btn" type="button">COPY EMAIL</button>
+          </div>
+          <div class="socials mono" id="socials"></div>
+        </div>
+        <footer class="foot mono"><span id="foot-name"></span><span>BUILT FROM SCRATCH · HTML / CSS / JS</span></footer>
       </div>
     </section>
   </main>
-
-  <footer class="wrap foot">
-    <span id="foot-name"></span>
-    <span>Built from scratch with HTML, CSS and JavaScript.</span>
-  </footer>
 
   <script src="content.js"></script>
   <script src="main.js"></script>

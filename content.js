@@ -67,7 +67,7 @@ window.PORTFOLIO = {
         "Monocular visual SLAM with loop closure keeps remembered hazards in the same place across walks",
         "Top-k hazards sonified with separate urgent, path and memory sounds to avoid audio overload"
       ],
-      image: "assets/bvi-navigation.jpg",
+      image: "assets/bvi-navigation-poster.jpg",
       links: { live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
     },
     {
