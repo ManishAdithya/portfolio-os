@@ -107,6 +107,49 @@
   }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
   document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (el.closest(".hero") ? i * 90 : 0) + "ms"; rev.observe(el); });
 
+  /* ---------- Page background: small stars that drift at three depths as you scroll ---------- */
+  (function space() {
+    const cv = $("#space"); if (!cv) return;
+    const g = cv.getContext("2d");
+    const LAYERS = [ // parallax speed (share of scroll), density, size, brightness
+      { speed: .06, per: 9000, r: [.35, .7], a: [.25, .55] },
+      { speed: .16, per: 16000, r: [.5, .95], a: [.35, .75] },
+      { speed: .32, per: 30000, r: [.8, 1.4], a: [.5, .95] }
+    ];
+    let W = 0, H = 0, K = 1, stars = [], drawn = -1;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function build() {
+      K = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      cv.width = W * K; cv.height = H * K;
+      stars = LAYERS.flatMap((L) => Array.from({ length: Math.round(W * H / L.per) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, r: rnd(...L.r), a: rnd(...L.a), s: L.speed,
+        tw: Math.random() * 6.28, sp: rnd(.5, 1.8), tint: Math.random() < .18 ? (Math.random() < .5 ? "190,205,255" : "255,226,205") : "255,255,255"
+      })));
+      drawn = -1;
+    }
+    function draw(t) {
+      g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, H);
+      const sy = scrollY;
+      for (const s of stars) {
+        const y = ((s.y - sy * s.s) % H + H) % H;                // wrap: the field never runs out
+        const a = s.a * (reduced ? 1 : .7 + .3 * Math.sin(t / 1000 * s.sp + s.tw));
+        g.fillStyle = `rgba(${s.tint},${a.toFixed(3)})`;
+        g.beginPath(); g.arc(s.x, y, s.r, 0, 6.2832); g.fill();
+      }
+    }
+    let last = 0;
+    function loop(t) {
+      requestAnimationFrame(loop);
+      if (document.hidden) return;
+      // twinkle at ~20 fps; redraw at once when the page scrolls
+      if (drawn === scrollY && t - last < 50) return;
+      last = t; drawn = scrollY; draw(t);
+    }
+    build(); draw(0);
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { build(); draw(performance.now()); }, 200); });
+    requestAnimationFrame(loop);
+  })();
+
   /* ---------- Star field: twinkling stars, slow drift, the odd shooting star ---------- */
   const cv = $("#stars"), g = cv.getContext("2d");
   let W = 0, H = 0, K = 1, stars = [], shoot = null, last = 0;
