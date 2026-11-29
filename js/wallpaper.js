@@ -1,11 +1,11 @@
 /*
  * Animated cosmos wallpapers, generated procedurally on a <canvas> (no image files).
  * Heavy textures (gas, dust, galaxy, planet) are rendered once per resize; each frame only
- * composites them with parallax, twinkling stars, slow rotation and shooting stars.
+ * composites them with twinkling stars, slow rotation and shooting stars.
  */
 (function () {
   const { $, store } = OS;
-  const M = 40; // parallax margin (CSS px)
+  const M = 40; // edge margin (CSS px)
 
   /* ---------- math + noise ---------- */
   function rng(seed) {
@@ -435,7 +435,7 @@
   host.prepend(canvas);
   const g = canvas.getContext("2d");
   let id = "galaxy", draw = null, pending = true, W = 0, H = 0, K = 1, last = 0;
-  const start = performance.now(), mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  const start = performance.now();
   const reduced = () => document.body.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function build() {
@@ -450,11 +450,10 @@
   function render(now) {
     if (!draw) return;
     const t = (now - start) / 1000;
-    mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
     g.setTransform(K, 0, 0, K, 0, 0);
     g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
     g.fillStyle = "#020206"; g.fillRect(0, 0, W, H);
-    draw(g, t, mouse.x, mouse.y);
+    draw(g, t, 0, 0); // fixed in place: no mouse or touch parallax
     if (!reduced()) shooting(g, t, W, H);
   }
   function loop(now) {
@@ -467,7 +466,6 @@
   }
   requestAnimationFrame(loop);
 
-  addEventListener("pointermove", (e) => { mouse.tx = -(e.clientX / innerWidth - 0.5) * 2; mouse.ty = -(e.clientY / innerHeight - 0.5) * 2; });
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => (pending = true), 250); });
 

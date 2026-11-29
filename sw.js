@@ -1,6 +1,6 @@
 /* Service worker: makes the portfolio installable and lets it open offline.
  * Bump VERSION whenever you want installed copies to drop their old cache. */
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = "portfolio-" + VERSION;
 const CORE = [
   "./",

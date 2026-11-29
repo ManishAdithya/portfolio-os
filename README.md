@@ -11,7 +11,7 @@ Everything (name, bio, projects, skills, experience, links, recycle-bin jokes) l
 
 ## Wallpapers
 
-The five cosmos wallpapers (spiral galaxy, nebula, black hole, planet sunrise, Milky Way) are drawn in code on a `<canvas>` by `js/wallpaper.js`, so there are no image or video files to download. Each scene's heavy parts (gas, dust, the galaxy, the planet) are generated once when the screen size changes; every frame then only adds twinkling stars, slow rotation, mouse parallax and the odd shooting star. It runs at 30 fps, pauses when the tab is hidden and stays still with Reduce motion on. The lock screen shows a dimmed snapshot of the current scene.
+The five cosmos wallpapers (spiral galaxy, nebula, black hole, planet sunrise, Milky Way) are drawn in code on a `<canvas>` by `js/wallpaper.js`, so there are no image or video files to download. Each scene's heavy parts (gas, dust, the galaxy, the planet) are generated once when the screen size changes; every frame then only adds twinkling stars, slow rotation and the odd shooting star. It runs at 30 fps, pauses when the tab is hidden and stays still with Reduce motion on. The lock screen shows a dimmed snapshot of the current scene.
 
 To add a scene, write a function in `SCENES` and list it in `LIST` (id, name, a CSS gradient for the Settings thumbnail).
 
