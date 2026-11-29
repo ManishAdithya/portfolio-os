@@ -130,6 +130,8 @@
   P.skills.forEach((x) => { let g = groups.find((y) => y.name === x.group); if (!g) groups.push(g = { name: x.group, items: [] }); g.items.push(x); });
   $("#tk-groups").innerHTML = groups.map((g, i) => `<li><button type="button" data-g="${i}"><span class="n">${pad(i + 1)}</span><span class="t">${esc(g.name)}</span><span class="c">${pad(g.items.length)}</span></button></li>`).join("");
   const tkLis = [...document.querySelectorAll("#tk-groups li")];
+  // phones: every group listed at once (no switching while you scroll)
+  $("#tk-all").innerHTML = groups.map((g, i) => `<div class="tk-grp"><p class="mono tag">${pad(i + 1)} // ${esc(g.name)}</p><div class="pills">${g.items.map((x) => `<span>${esc(x.name)}<b>${x.level}</b></span>`).join("")}</div></div>`).join("");
   let tkCur = -1;
   function renderGroup(i) {
     const g = groups[i];
@@ -282,7 +284,7 @@
     const m = document.createElement("canvas").getContext("2d");
     m.font = `900 100px Unbounded`;
     const w100 = m.measureText(WORD).width;
-    L.fs = Math.min((W * (W < 820 ? .9 : .82)) / w100 * 100, H * .4);
+    L.fs = Math.min((W * (W < 820 ? .84 : .82)) / w100 * 100, H * .4);
     L.font = `900 ${L.fs}px Unbounded`;
     L.cx = W / 2; L.cy = H / 2;
     // rasterise once at 1x to find the tiles and the zoom point
