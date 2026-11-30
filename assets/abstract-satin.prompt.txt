@@ -1,0 +1,3 @@
+Generated with the built-in image-generation tool.
+
+Use case: photorealistic-natural. Asset type: wide 16:9 background image for a refined dark portfolio website. Create a minimal photographic abstraction of black satin folded into a few broad, sculptural curves. Deep charcoal and near-black, soft silver edge lighting, subtle fine fabric grain, gentle tonal falloff. The left half is mostly quiet black negative space for large ivory typography; the folds sweep across the right half and lower edge. Restrained studio photography, elegant editorial art direction, low contrast and richly detailed shadows. No text, logo, scenery, architecture, objects, neon, glowing edges, particles, stars, liquid chrome, or sci-fi elements. Landscape composition.

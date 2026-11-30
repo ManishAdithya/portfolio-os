@@ -1,29 +1,31 @@
 # Portfolio
 
-My portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app): a scroll-driven site in seven chapters over dark abstract photography. The boot line bursts into tiles that build the 5H3NR0N wordmark; then each chapter hands over to the next with its own scrubbed, reversible motion (an aperture, a camera descent, an image carried into an inset, a tile that opens into the project fan, a two-panel finale). Fixed HUD with a chapter rail; phones get a lighter version and reduced motion gets plain sections. It's plain HTML, CSS and JavaScript, with no build step.
+Source for my portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app). The redesign uses dark satin abstractions, the Shenron identity, copper and teal accents, and large typography. Native scrolling drives an opening title sequence, an abstract image that contracts into a profile frame, an editorial passage, and four project scenes with directional reveals. It includes project details, click-to-play demos, grouped skills, filterable articles, and a navigation console. Phones use a stacked layout. Reduced-motion preferences and the persistent motion toggle provide a static layout. Built with plain HTML, CSS and JavaScript, with no build step.
 
 The earlier "Portfolio OS" version (a desktop operating system in the browser) is kept on the [`os-version`](https://github.com/ManishAdithya/portfolio-os/tree/os-version) branch.
 
 ## Edit the content
 
-Everything on the page (about, projects, skills, write-ups, links) comes from **`content.js`**. Leave a field as `""` or an empty list to hide it.
+Profile information, projects, skills, write-ups, and links come from **`content.js`**. Empty project, skill, article, and experience lists hide their sections. Editorial headings and introductory labels are in `index.html`.
 
 | File | What it is |
 |---|---|
 | `content.js` | All the text, projects, skills and write-ups |
 | `index.html` | Page structure |
 | `styles.css` | Look and layout, including the phone layout |
-| `main.js` | Fills the page from `content.js` and runs the chapters: every chapter is a fixed panel whose transforms, clips and text reveals are derived from the native scroll position (hold range + handoff range per chapter). Also the boot tile intro, project fan with click-to-play demos, toolkit and write-up track |
-| `assets/` | Logo, project cover images (`*-poster.jpg`), demo GIFs, and section photos in `assets/bg/` (1280/2560/3840 px, free Unsplash photos) |
+| `main.js` | Renders content and handles dialogs, demos, article filters and navigation commands |
+| `motion.js` | Scroll scenes, section tracking, reading progress and motion preferences |
+| `assets/` | Logo, project covers and demo GIFs. `abstract-satin.jpg` is the abstract background generated with the built-in image tool; its prompt is in `abstract-satin.prompt.txt` |
+| `serve.mjs` | Local preview server, restricted to public site files |
 | `sw.js` | Only removes the old Portfolio OS offline cache from returning visitors' browsers |
 
 ## Run locally
 
 ```powershell
-python -m http.server 5600
+node serve.mjs
 ```
 
-Then open http://localhost:5600.
+Then open http://127.0.0.1:5602. No dependencies need to be installed.
 
 ## Deploy
 

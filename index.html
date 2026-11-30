@@ -1,204 +1,72 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>5H3NR0N · Manish Adithya P V</title>
-  <meta name="description" content="Manish Adithya P V: applied machine learning, software development and Android security." />
-  <meta name="theme-color" content="#05060b" />
-  <link rel="icon" href="assets/logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261130r" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manish Adithya · Software, AI & Exploration</title>
+  <meta name="description" content="The portfolio of Manish Adithya P V. Exploring applied AI, building useful software, and taking systems apart to understand them.">
+  <meta name="theme-color" content="#091b1d">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preload" as="image" href="assets/abstract-satin.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261130-refinements">
+  <script defer src="content.js?v=20261130-refinements"></script>
+  <script defer src="main.js?v=20261130-refinements"></script>
+  <script defer src="motion.js?v=20261130-cinematic"></script>
 </head>
-<body class="is-loading">
-  <!--
-    Layers, back to front:
-      .void        atmosphere seen in the gap between two panels during a handoff
-      main .stage  one per chapter; in motion mode each is a fixed panel the scroll drives
-      .relay       decorative line that hands Toolkit over to Writing
-      .hud / .top  the stable foreground: frame, rail, readouts, logo, Index
-    Without JavaScript (or with reduced motion) the chapters are ordinary sections in normal flow.
-  -->
-  <div class="void" aria-hidden="true"></div>
-
-  <!-- Loader -->
-  <div class="loader" id="loader" role="status" aria-live="polite">
-    <div class="ld-bar"><i id="ld-fill"></i></div>
-    <div class="ld-row">
-      <span>&#9654;&#9654; LOADING - <b id="ld-pct">0</b>%</span>
-      <span id="ld-path">5H3NRON.SYS/BOOT/</span>
-    </div>
-  </div>
-
-  <!-- HUD: frame, rail, readouts -->
-  <div class="hud">
-    <div class="frame" aria-hidden="true"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
-    <nav class="rail" id="rail" aria-label="Chapters"></nav>
-    <div class="hud-bl" aria-hidden="true"><span id="read-y">Y 00000</span><span id="read-ch">CH 01 / 07</span></div>
-    <div class="hud-br" aria-hidden="true"><span class="dot"></span><span id="read-name">ARRIVAL</span></div>
-  </div>
-  <div class="relay" id="relay" aria-hidden="true"><i></i></div>
-
-  <!-- Header: the logo and Index look the same on every scene -->
-  <header class="top">
-    <a class="brand" href="#arrival" aria-label="Back to start"><img src="assets/logo.png" alt="" /><span>5H3NR0N</span></a>
-    <div class="top-r">
-      <button class="hud-btn solid" id="index-btn" type="button" aria-expanded="false" aria-controls="index">INDEX</button>
-    </div>
+<body>
+  <div class="intro-gate" aria-hidden="true"><div></div><div></div><span>5H3NR0N</span></div>
+  <a class="skip-link" href="#about">Skip introduction</a>
+  <header class="header">
+    <a href="#arrival" class="brand" aria-label="Manish Adithya, home"><img class="brand-symbol" src="assets/logo.png" alt="Shenron" width="40" height="40"><span>5H3NR0N</span></a>
+    <nav class="header-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#writing">Writing</a></nav>
+    <button class="menu-button" id="menu-button" type="button" aria-haspopup="dialog" aria-controls="console"><span>Explore</span><i aria-hidden="true"></i></button>
   </header>
-
-  <!-- Index overlay -->
-  <div class="index" id="index" role="dialog" aria-modal="true" aria-label="Chapter index" hidden>
-    <div class="index-in">
-      <p class="mono dim">// INDEX</p>
-      <ol id="index-list"></ol>
-      <div class="index-foot mono" id="index-foot"></div>
-    </div>
-  </div>
-
+  <div class="edge-frame" aria-hidden="true"></div>
+  <aside class="side-rail" aria-label="Page navigation">
+    <a href="#arrival" aria-label="Introduction" class="active"></a><a href="#about" aria-label="About me"></a><a href="#work" aria-label="Selected work"></a><a href="#toolkit" aria-label="Toolkit"></a><a href="#writing" aria-label="Writing"></a><a href="#contact" aria-label="Contact"></a>
+  </aside>
+  <div class="bottom-bar"><span id="current-section">Introduction</span><div class="reading-progress" aria-hidden="true"><i></i></div><button id="motion-button" type="button" aria-pressed="true">Motion on</button></div>
   <main>
-    <!-- 01 Arrival -->
-    <section class="scene" id="arrival" data-name="ARRIVAL" aria-label="Introduction">
-      <div class="stage">
-        <h1 class="sr">5H3NR0N, Manish Adithya P V</h1>
-        <p class="wordmark" id="wordmark" aria-hidden="true"><span>5H3NR0N</span></p>
-        <div class="arr-hud mono">
-          <span class="a1" data-read="2">MANISH ADITHYA P V</span>
-          <span class="a2" data-read="2">AI / ML · SOFTWARE · SECURITY</span>
-          <span class="a3" data-read="2">17.38&deg;N 78.48&deg;E // HYDERABAD</span>
-          <span class="a4" data-read="3">SCROLL TO ENTER <i></i></span>
-        </div>
+    <section class="hero" id="arrival" aria-labelledby="hero-title">
+      <div class="hero-stage">
+        <div class="hero-art" aria-hidden="true"><img src="assets/abstract-satin.jpg" alt="" fetchpriority="high"><div class="hero-shade"></div></div>
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="hero-intro"><p class="eyebrow">The portfolio of <span data-name>Manish Adithya P V</span></p><p class="hero-specialties">Software development<br>Artificial intelligence<br>Security & exploration</p></div>
+        <div class="hero-title"><p class="eyebrow">Human curiosity. Machine intelligence.</p><h1 id="hero-title"><span class="hero-word">5H3NR0N</span><span class="hero-name" data-name>Manish Adithya P V</span></h1></div>
+        <div class="hero-bottom"><p id="hero-tagline"></p><a href="#work" class="enter-link">Explore the work <span class="cross" aria-hidden="true"></span></a></div>
+        <a class="scroll-cue" href="#about"><span class="scroll-track" aria-hidden="true"></span>Scroll to discover</a>
+        <div class="hero-story" aria-hidden="true"><p class="eyebrow">A little about the person</p><h2><span>CURIOUS</span><span>BY NATURE.</span><span class="story-outline">BUILDER</span><span class="story-outline">BY CHOICE.</span></h2><p>Exploring the space between<br>how things work and what comes next.</p><img src="assets/logo.png" alt="" width="54" height="54"></div>
       </div>
     </section>
-
-    <!-- 02 Signal -->
-    <section class="scene space" id="signal" data-name="INTRO" aria-labelledby="signal-h">
-      <div class="stage">
-        <div class="sky" aria-hidden="true"></div>
-        <div class="stars" aria-hidden="true"></div>
-        <div class="horizon" aria-hidden="true"></div>
-        <div class="sig">
-          <p class="mono tag" data-read="2">// INTRO</p>
-          <h2 id="signal-h" data-mask>I am Manish Adithya. <span class="hl">Applied machine learning and software development.</span></h2>
-          <div class="sig-low">
-            <p id="sig-lede" data-read="2">Final year Computer Science student at Amrita Vishwa Vidyapeetham. I build machine learning systems for real problems and am also into security.</p>
-            <div class="ctas" data-read="3">
-              <a class="btn" href="#work">SEE MY WORK <span aria-hidden="true">&rarr;</span></a>
-              <a class="btn ghost" href="#contact">GET IN TOUCH</a>
-            </div>
-          </div>
-        </div>
-        <div class="sig-tags mono" aria-hidden="true" data-read="2">
-          <span>ORIGIN // AMRITA VISHWA VIDYAPEETHAM</span>
-          <span>FOCUS // AI · ML · SECURITY</span>
-          <span>STATUS // FINAL YEAR</span>
-        </div>
-      </div>
+    <section class="about paper" id="about" aria-labelledby="about-title">
+      <div class="section-top"><p class="eyebrow">Behind the work</p><span class="eyebrow" id="location"></span></div>
+      <div class="about-heading reveal"><h2 id="about-title">THE PERSON<br>BEHIND THE CODE<span class="copper">.</span></h2></div>
+      <div class="about-grid"><div class="about-insignia reveal"><img src="assets/logo.png" alt="Shenron emblem" loading="lazy"><p class="eyebrow">Manish Adithya P V<br>Software · AI · Security</p></div><div class="about-body reveal" id="about-body"></div></div>
+      <div class="facts" id="facts"></div><div id="education" class="education"></div><div id="experience" hidden></div>
     </section>
-
-    <!-- 03 About -->
-    <section class="scene grid-bg" id="about" data-name="ABOUT" aria-labelledby="about-h">
-      <div class="stage">
-        <div class="bgimg bg-fins" aria-hidden="true"></div>
-        <!-- motion mode: the Signal nebula carried into About; it shrinks into the slot below the headline -->
-        <div class="about-media" aria-hidden="true">
-          <div class="media-in"><div class="sky"></div><div class="stars"></div><div class="horizon"></div></div>
-          <svg class="medge" focusable="false"><path /></svg>
-        </div>
-        <div class="about">
-          <div class="about-l">
-            <p class="mono tag" data-read="2">03 // ABOUT</p>
-            <h2 id="about-h" data-mask>Building ideas into <em>impactful digital experiences</em></h2>
-            <div class="about-slot" id="about-slot" aria-hidden="true"><div class="slot-img"></div></div>
-          </div>
-          <div class="about-r" data-read="2">
-            <div class="about-text" id="about-text"></div>
-            <dl class="facts mono" id="facts"></dl>
-          </div>
-        </div>
-      </div>
+    <section class="passage" aria-label="From curiosity to creation">
+      <div class="passage-stage"><img class="passage-image" src="assets/abstract-satin.jpg" alt="" loading="lazy"><div class="passage-shade"></div><div class="passage-copy"><p class="eyebrow">From curiosity to creation</p><p class="passage-title"><span>FROM WHAT IF? <span class="passage-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span><span>.</span><span>.</span><span>.</span><span>.</span></span></span><span>TO LET’S FIND OUT</span></p></div><div class="passage-caption"><span>Explore the selected projects</span><span class="cross" aria-hidden="true"></span></div></div>
     </section>
-
-    <!-- 04 Work -->
-    <section class="scene violet" id="work" data-name="WORK" aria-labelledby="work-h">
-      <div class="stage">
-        <div class="bgimg bg-teal" aria-hidden="true"></div>
-        <div class="work-head">
-          <h2 id="work-h" data-mask>Things<br />I've shipped.</h2>
-          <p class="mono tag" id="work-count" data-read="2"></p>
-        </div>
-        <!-- motion mode: a turning fan with one detail panel -->
-        <div class="fan" id="fan"></div>
-        <div class="work-info" id="work-info" aria-live="polite" data-read="3"></div>
-        <!-- normal flow (phones, reduced motion, no motion): every project as a card -->
-        <div class="work-list" id="work-list"></div>
-      </div>
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="work-heading"><p class="eyebrow">From experiments to applications</p><h2 id="work-title" class="reveal">SELECTED<br><span>WORK</span><span class="copper">.</span></h2><p>Ideas tested in code.<br>Built for people to use.</p><nav id="project-index" aria-label="Jump to a project"></nav></div><div id="projects"></div>
     </section>
-
-    <!-- 05 Toolkit -->
-    <section class="scene" id="skills" data-name="TOOLKIT" aria-labelledby="skills-h">
-      <div class="stage">
-        <div class="bgimg bg-ribbons" aria-hidden="true"></div>
-        <div class="tk">
-          <div class="tk-l">
-            <p class="mono tag" data-read="2">05 // TOOLKIT</p>
-            <h2 id="skills-h" data-mask>What I<br />work with</h2>
-            <ol class="tk-groups" id="tk-groups" data-read="2"></ol>
-            <div class="tk-all" id="tk-all"></div>
-          </div>
-          <div class="tk-r" data-read="3">
-            <span class="tk-big" id="tk-big" aria-hidden="true">01</span>
-            <p class="mono tag" id="tk-cap"></p>
-            <ul class="tk-items" id="tk-items" aria-live="polite"></ul>
-          </div>
-        </div>
-      </div>
+    <section class="toolkit" id="toolkit" aria-labelledby="toolkit-title">
+      <div class="toolkit-intro"><p class="eyebrow">Tools for the next idea</p><h2 id="toolkit-title" class="reveal">ALWAYS<br>LEARNING<span class="copper">.</span></h2><p>Across machine learning, software engineering and the security side of systems.</p><div class="orbital" aria-hidden="true"><div></div><div></div><div></div><img src="assets/logo.png" alt="" width="120" height="120" loading="lazy"></div></div><div class="skill-groups" id="skills"></div>
     </section>
-
-    <!-- 06 Writing -->
-    <section class="scene dusk" id="writing" data-name="WRITING" aria-labelledby="writing-h">
-      <div class="stage">
-        <div class="bgimg bg-waves" aria-hidden="true"></div>
-        <div class="track-wrap">
-          <div class="track" id="track">
-            <div class="panel intro-panel">
-              <p class="mono tag" data-read="2">06 // WRITING</p>
-              <h2 id="writing-h" data-mask>Security<br />write-ups</h2>
-              <p data-read="2">Android malware teardowns and CTF solutions, published on Medium.</p>
-              <p class="mono dim hint" data-read="3">SCROLL &rarr;</p>
-            </div>
-          </div>
-        </div>
-        <div class="track-bar" data-read="3"><i id="track-fill"></i></div>
-      </div>
+    <section class="writing paper" id="writing" aria-labelledby="writing-title">
+      <div class="writing-heading"><div><p class="eyebrow">Notes from the other side</p><h2 id="writing-title" class="reveal">TAKING THINGS<br>APART<span class="copper">.</span></h2></div><p>Reverse engineering, security research and the things I learn along the way.</p></div>
+      <div class="writing-filters" id="writing-filters" role="group" aria-label="Filter articles"></div><div class="posts" id="posts"></div><p class="sr-only" id="post-status" role="status"></p><a class="text-link" id="medium-link" href="https://medium.com/@5h3nron" target="_blank" rel="noopener noreferrer">All writing on Medium</a>
     </section>
-
-    <!-- 07 Contact -->
-    <section class="scene space" id="contact" data-name="CONTACT" aria-labelledby="contact-h">
-      <div class="stage">
-        <div class="sky" aria-hidden="true"></div>
-        <div class="stars" aria-hidden="true"></div>
-        <div class="horizon" aria-hidden="true"></div>
-        <div class="contact">
-          <p class="mono tag" data-read="2">07 // CONTACT</p>
-          <h2 id="contact-h" data-mask>Let's build<br />something.</h2>
-          <p class="lead" data-read="2">Open to internships and collaborations.</p>
-          <div class="ctas" data-read="3">
-            <a class="btn" id="mail-btn"><span id="mail-txt"></span></a>
-            <button class="btn ghost" id="copy-btn" type="button">COPY EMAIL</button>
-          </div>
-          <div class="socials mono" id="socials" data-read="3"></div>
-        </div>
-        <footer class="foot mono" data-read="3"><span id="foot-name"></span><span>BUILT FROM SCRATCH · HTML / CSS / JS</span></footer>
-      </div>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-art" aria-hidden="true"></div><div class="contact-content"><p class="eyebrow status" id="availability"></p><h2 id="contact-title" class="reveal">WHAT'S<br>NEXT<span class="copper">?</span></h2><p>Let’s build something worth exploring.</p><div class="contact-actions"><a class="button primary" id="email-link">Get in touch</a><button class="button" id="copy-email" type="button">Copy email</button></div><p id="copy-status" role="status" class="copy-status"></p></div>
+      <footer><span data-name>Manish Adithya P V</span><div id="socials"></div><a href="#arrival">Back to top</a></footer>
     </section>
   </main>
-
-  <!-- last-resort safety: if the main script ever fails, never leave the loader on screen -->
-  <script>setTimeout(function () { var b = document.body; if (b.classList.contains("is-loading")) { b.classList.remove("is-loading"); var l = document.getElementById("loader"); if (l) l.classList.add("done"); } }, 8000);</script>
-  <script src="content.js?v=20261130r"></script>
-  <script src="main.js?v=20261130r"></script>
+  <dialog id="console" class="console" aria-labelledby="console-title"><div class="dialog-top"><span class="eyebrow" id="console-title">Explore the portfolio</span><button class="close-button" type="button" data-close>Close <span aria-hidden="true">×</span></button></div><nav class="console-nav" aria-label="Explore"><a href="#about">The person</a><a href="#work">The work</a><a href="#toolkit">The toolkit</a><a href="#writing">The writing</a><a href="#contact">Let’s connect</a></nav><form id="command-form"><label for="command">Jump to a section or project</label><div class="command-field"><span aria-hidden="true">›</span><input id="command" name="command" autocomplete="off" placeholder="Try “bhashify” or “about”"><button type="submit">Go</button></div><p id="command-status" role="status"></p></form></dialog>
+  <dialog id="project-dialog" class="project-dialog" aria-labelledby="project-title"><div class="dialog-top"><span class="eyebrow">Project details</span><button class="close-button" type="button" data-close>Close <span aria-hidden="true">×</span></button></div><div id="project-detail"></div></dialog>
+  <noscript><p class="noscript">Enable JavaScript to explore the projects and profile. Contact Manish at <a href="mailto:5h3nronpv@gmail.com">5h3nronpv@gmail.com</a>.</p></noscript>
 </body>
 </html>

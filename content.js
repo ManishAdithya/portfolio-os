@@ -51,44 +51,6 @@ window.PORTFOLIO = {
   // Leave a link as "" to hide its button. links.demo: an animated demo (GIF); image: a still, used when there is no demo.
   projects: [
     {
-      id: "bvi-navigation",
-      title: "BVI Navigation",
-      tagline: "A navigation assistant for blind and visually impaired people that remembers the route",
-      description: "A context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
-      tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
-      year: "2026",
-      color: "#22c7a9",
-      icon: "eye",
-      highlights: [
-        "Six-tier design: sensing, perception, hazard triage, memory, reasoning and spatial audio",
-        "Urgent hazards take a low-latency bypass straight to the audio layer",
-        "Route memory in SQLite with class-aware decay: a person fades in about a minute, a pothole lasts weeks",
-        "Memory cues warned 3.4-4.1 s before the camera's alert in simulated repeat walks",
-        "Monocular visual SLAM with loop closure keeps remembered hazards in the same place across walks",
-        "Top-k hazards sonified with separate urgent, path and memory sounds to avoid audio overload"
-      ],
-      image: "assets/bvi-navigation-poster.jpg",
-      links: { live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
-    },
-    {
-      id: "bhashify",
-      title: "Bhashify",
-      tagline: "Your Telugu group chat, in English",
-      description: "A Chrome extension for WhatsApp Web that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
-      tech: ["Python", "FastAPI", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
-      year: "2026",
-      color: "#ff8a1f",
-      icon: "language",
-      highlights: [
-        "Summaries of any period: deadlines, payments, who said what and your to-dos",
-        "77% correct meaning on 140 held-out sentences, graded by a separate judge model",
-        "Grounded support agent: right help article first 96% of the time, never guesses",
-        "Telugu-script pivot, retrieved examples and parallel dialect detection, streamed over SSE",
-        "77 Python and 6 JavaScript tests, GitHub Actions CI, Docker image"
-      ],
-      links: { demo: "assets/bhashify-demo.gif", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
-    },
-    {
       id: "preptrack",
       title: "PrepTrack",
       tagline: "Study hub for a college class, run by its students",
@@ -123,6 +85,44 @@ window.PORTFOLIO = {
         "Use it from your phone over Wi-Fi or a hotspot, with a step-by-step AI setup prompt"
       ],
       links: { demo: "assets/pyq-lens-demo.gif", live: "https://pyq-lens.vercel.app", code: "https://github.com/ManishAdithya/pyq-lens" }
+    },
+    {
+      id: "bhashify",
+      title: "Bhashify",
+      tagline: "Your Telugu group chat, in English",
+      description: "A Chrome extension for WhatsApp Web that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
+      tech: ["Python", "FastAPI", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
+      year: "2026",
+      color: "#ff8a1f",
+      icon: "language",
+      highlights: [
+        "Summaries of any period: deadlines, payments, who said what and your to-dos",
+        "77% correct meaning on 140 held-out sentences, graded by a separate judge model",
+        "Grounded support agent: right help article first 96% of the time, never guesses",
+        "Telugu-script pivot, retrieved examples and parallel dialect detection, streamed over SSE",
+        "77 Python and 6 JavaScript tests, GitHub Actions CI, Docker image"
+      ],
+      links: { demo: "assets/bhashify-demo.gif", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
+    },
+    {
+      id: "bvi-navigation",
+      title: "BVI Navigation",
+      tagline: "A navigation assistant for blind and visually impaired people that remembers the route",
+      description: "A context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
+      tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
+      year: "2026",
+      color: "#22c7a9",
+      icon: "eye",
+      highlights: [
+        "Six-tier design: sensing, perception, hazard triage, memory, reasoning and spatial audio",
+        "Urgent hazards take a low-latency bypass straight to the audio layer",
+        "Route memory in SQLite with class-aware decay: a person fades in about a minute, a pothole lasts weeks",
+        "Memory cues warned 3.4-4.1 s before the camera's alert in simulated repeat walks",
+        "Monocular visual SLAM with loop closure keeps remembered hazards in the same place across walks",
+        "Top-k hazards sonified with separate urgent, path and memory sounds to avoid audio overload"
+      ],
+      image: "assets/bvi-navigation-poster.jpg",
+      links: { live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
     }
   ],
 
