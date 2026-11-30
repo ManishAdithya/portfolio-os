@@ -209,7 +209,7 @@
   /* ============================================================
      Layout
      ============================================================ */
-  let trackMax = 0, flowTops = [], docMax = 1, relayY = 0, fanCW = 400, fanY = 200, slot = { x1: 0, y1: 0, x2: 1, y2: 1 }, mediaKey = "";
+  let liteCards = [], trackMax = 0, flowTops = [], docMax = 1, relayY = 0, fanCW = 400, fanY = 200, slot = { x1: 0, y1: 0, x2: 1, y2: 1 }, mediaKey = "";
   const relay = $("#relay"), relayBar = relay.firstElementChild, track = $("#track");
 
   function chooseMode() { return REDUCE ? "flow" : (innerWidth >= 821 && innerHeight >= 500 ? "fx" : "lite"); }
@@ -225,6 +225,7 @@
       $$(".mi", s.el).forEach((m) => (m.style.transform = ""));
     });
     $$(".card").forEach((c) => (c.style.cssText = ""));
+    $$(".wl-card").forEach((c) => { c.style.transform = ""; c.style.opacity = ""; });
     track.style.transform = ""; $("#track-fill").style.width = "";
     relay.style.cssText = ""; relayBar.style.width = "";
     $("#wordmark").style.clipPath = "";
@@ -247,7 +248,10 @@
   function sizeWordmark() {
     const m = document.createElement("canvas").getContext("2d");
     m.font = `900 100px Unbounded`;
-    const w100 = m.measureText("5H3NR0N").width || 560;
+    // Unbounded 900 sets "5H3NR0N" at 6.45em. If the font has not arrived yet the canvas would measure the
+    // narrower fallback and the wordmark would come out too wide and off-centre, so use the known ratio.
+    const ok = document.fonts && document.fonts.check("900 100px Unbounded");
+    const w100 = ok ? (m.measureText("5H3NR0N").width || 645) : 645;
     root.style.setProperty("--wm", `${Math.min((W * (W < 821 ? .84 : .82)) / w100 * 100, H * .4).toFixed(1)}px`);
   }
 
@@ -301,6 +305,10 @@
       docMax = y - H;
     } else {
       flowTops = scenes.map((s) => s.el.offsetTop);
+      scenes.forEach((s) => (s.flowH = s.el.offsetHeight));
+      // project cards on phones rise in one by one
+      const docTop = (el) => { let t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; };
+      liteCards = $$(".wl-card").map((el) => ({ el, top: docTop(el), cache: {} }));
       docMax = Math.max(1, document.documentElement.scrollHeight - H);
     }
     railLinks.forEach((a, i) => (a.style.top = `${clamp((MODE === "fx" ? scenes[i].top : flowTops[i]) / docMax) * 100}%`));
@@ -606,13 +614,29 @@
         setStyle(s.sky, s.cache, "sky", "transform", `translate3d(0,${(-e * (SKY_H - 1) * H).toFixed(1)}px,0)`);
         setStyle(s.stars, s.cache, "st", "transform", `translate3d(0,${(-e * (STARS_H - 1) * H).toFixed(1)}px,0)`);
       }
-      if (top > H * 1.05 || top + s.el.offsetHeight < -H * .2) return;
-      const e = sm(clamp((H * .98 - top) / (H * .6)));
-      const v = e >= 1 ? "none" : `perspective(1000px) translate3d(0,${((1 - e) * 26).toFixed(1)}px,0) rotateX(${(4 * (1 - e)).toFixed(2)}deg) scale(${(.95 + .05 * e).toFixed(4)})`;
-      setStyle(s.stage, s.cache, "tf", "transform", v);
-      const c = 26 * (1 - e);
-      setStyle(s.stage, s.cache, "cp", "clipPath", c > .5 ? `polygon(0 0, calc(100% - ${c.toFixed(1)}px) 0, 100% ${c.toFixed(1)}px, 100% 100%, ${c.toFixed(1)}px 100%, 0 calc(100% - ${c.toFixed(1)}px))` : "none");
+      const h = s.flowH || s.el.offsetHeight;
+      if (top > H * 1.05 || top + h < -H * .2) return;
+      // the next section arrives as an inset, tilted panel with clipped corners and an outline,
+      // then straightens and opens to the full width as it reaches the top of the screen
+      const e = sm(clamp((H - top) / (H * .85)));
+      const tf = e >= 1 ? "none" : `translate3d(0,${((1 - e) * 30).toFixed(1)}px,0) rotate(${(-2.4 * (1 - e)).toFixed(3)}deg) scale(${(.88 + .12 * e).toFixed(4)})`;
+      setStyle(s.stage, s.cache, "tf", "transform", tf);
+      const ins = 14 * (1 - e), c = 30 * (1 - e);
+      const r = { x1: ins, y1: 0, x2: W - ins, y2: h };
+      setStyle(s.stage, s.cache, "cp", "clipPath", e >= 1 ? "none" : polyCSS(r, c));
+      const eo = (1 - e).toFixed(3);
+      if (s.cache.eo !== eo) { s.cache.eo = eo; s.edge.style.opacity = eo; if (e < 1) s.edgePath.setAttribute("d", polyPath(r, c)); }
+      // the section underneath darkens as the new one covers it
+      const prev = scenes[i - 1];
+      setStyle(prev.dimmer, prev.cache, "dim", "opacity", Math.min(.55, 2.2 * e * (1 - e)).toFixed(3));   // peaks mid-handoff, clear at both ends
       reveal(s, clamp(e * 1.05), 0);
+    });
+    // project cards rise in one after another
+    liteCards.forEach((k) => {
+      const ct = k.top - y; if (ct > H * 1.1 || ct < -H) return;
+      const e = sm(clamp((H * .98 - ct) / (H * .4)));
+      setStyle(k.el, k.cache, "tf", "transform", e >= 1 ? "" : `translate3d(0,${((1 - e) * 48).toFixed(1)}px,0) scale(${(.94 + .06 * e).toFixed(4)})`);
+      setStyle(k.el, k.cache, "op", "opacity", e >= 1 ? "" : (.15 + .85 * e).toFixed(3));
     });
     return { y, cur };
   }
@@ -756,6 +780,12 @@
     }, 150);
   });
 
+  if (document.fonts) {
+    const relayout = () => { if (ready) { layout(); dirty = true; } };
+    document.fonts.ready.then(relayout);
+    document.fonts.addEventListener?.("loadingdone", relayout);
+  }
+
   // read-only geometry for tests and debugging
   window.__chapters = () => ({ mode: MODE, H, scenes: scenes.map((s) => ({ id: s.id, top: s.top, hold: s.hold, exit: s.exit, flowTop: flowTops[s.idx] })) });
 
@@ -898,7 +928,8 @@
       // name, focus areas, coordinates and "Scroll to enter" settle in as the letters land
       loader.classList.add("done");
       introStart = performance.now() + 2500;
-      try { tileIntro(() => {}); } catch (err) { console.error(err); $("#wordmark").style.opacity = ""; }
+      const fontReady = !document.fonts || document.fonts.check("900 100px Unbounded");
+      if (fontReady) { try { tileIntro(() => {}); } catch (err) { console.error(err); $("#wordmark").style.opacity = ""; } }
     }
     if (deep) setTimeout(() => focusChapter(deep), 50);
     requestAnimationFrame(frame);
