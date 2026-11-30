@@ -1,33 +1,38 @@
 /* ============================================================
    5H3NR0N verse
-   Scroll-driven scenes: every .scene has a sticky .stage, and each frame we
-   turn the scroll position into a 0..1 progress per scene and animate from it.
-   Canvases: nebula (painted once), dust (warp streaks while scrolling),
-   logo (the logotype you fly through) and wipe (glyph tiles between scenes).
+   Three modes:
+     fx    desktop motion. Every chapter stage is a fixed panel. The page's native scroll
+           is the only timeline: each chapter owns a "hold" range (its own content moves)
+           followed by an "exit" range (the handoff to the next chapter). Every transform,
+           clip and text phase is derived from scrollY, so reverse scroll, skipped frames
+           and direct jumps always resolve to the right state.
+     lite  phones. Normal-flow sections with a light panel entrance.
+     flow  reduced motion (and the CSS default if JS fails). Plain sections.
    All text comes from content.js.
    ============================================================ */
 (() => {
   "use strict";
   const P = window.PORTFOLIO;
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const sm = (t) => t * t * (3 - 2 * t);                       // smoothstep
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const pad = (n, l = 2) => String(n).padStart(l, "0");
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const BG = "#05060b", INK = "#eceaf6", WIPE = "#0b0a17";
+  const root = document.documentElement;
 
   let W = innerWidth, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
-  let sy = 0;                      // smoothed scroll, for animation
+  let MODE = "flow";
   let ready = false;
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  scrollTo(0, 0);
 
-  /* ---------- text scramble ---------- */
+  /* ---------- short system-label scramble ---------- */
   const GL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_#*";
-  function scramble(el, text, dur = 650) {
+  function scramble(el, text, dur = 380) {
     if (!el) return;
     if (REDUCE) { el.textContent = text; return; }
     cancelAnimationFrame(el._sc);
@@ -45,112 +50,97 @@
   /* ============================================================
      Content
      ============================================================ */
-  // 02 signal: the statement lights up word by word
-  const statement = "I am Manish Adithya. Applied machine learning and software development.";
-  const words = statement.split(" ");
-  $("#signal-h").innerHTML = words.map((w, i) => `<span class="w${i >= 4 ? " hl" : ""}">${esc(w)}</span>`).join("");
-  const wordEls = [...document.querySelectorAll("#signal-h .w")];
-  $("#sig-lede").textContent = "Final year Computer Science student at Amrita Vishwa Vidyapeetham. I build machine learning systems for real problems and am also into security.";
-
-  // 03 about
   $("#about-text").innerHTML = P.about.map((t) => `<p>${esc(t)}</p>`).join("");
-  const aboutPs = [...document.querySelectorAll("#about-text p")];
-  $("#facts").innerHTML = P.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd data-v="${esc(v)}">${esc(v)}</dd></div>`).join("");
+  $("#facts").innerHTML = P.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
 
-  // 04 work: card fan + info panel
+  // Work: fan + one detail panel (motion), card list (flow)
   const projects = [...P.projects.filter((p) => p.id !== "bvi-navigation"), ...P.projects.filter((p) => p.id === "bvi-navigation")];
   const posterOf = (p) => (p.links?.demo ? p.links.demo.replace(/-demo\.gif$/, "-poster.jpg") : p.image || "");
-  $("#work-count").textContent = `04 // SELECTED WORK · ${pad(projects.length)} PROJECTS`;
-  $("#fan").innerHTML = projects.map((p, i) => {
-    const media = posterOf(p);
-    return `<div class="card" data-i="${i}" role="button" tabindex="0" aria-label="${esc(p.title)}">
-      ${media ? `<img data-src="${esc(media)}" alt="${esc(p.title)} preview" />` : `<div class="ph">${esc(p.title)}</div>`}
-      <span class="num">${pad(i + 1)} / ${pad(projects.length)}</span></div>`;
-  }).join("");
-  const cards = [...document.querySelectorAll(".card")];
-  let activeCard = -1;
-  function renderInfo(i) {
-    const p = projects[i], L = p.links || {};
-    const links = [
-      L.demo && `<button type="button" class="demo-btn" data-i="${i}" aria-pressed="false">&#9654; PLAY DEMO</button>`,
+  const linksHTML = (p, i, ctx) => {
+    const L = p.links || {};
+    return [
+      L.demo && `<button type="button" class="demo-btn" data-i="${i}" data-ctx="${ctx}" aria-pressed="false">&#9654; PLAY DEMO</button>`,
       L.live && `<a href="${esc(L.live)}" target="_blank" rel="noopener">VISIT &#8599;</a>`,
       L.code && `<a href="${esc(L.code)}" target="_blank" rel="noopener">SOURCE &#8599;</a>`
     ].filter(Boolean).join("");
-    $("#work-info").innerHTML = `
-      <div class="swap"><p class="mono tag">${pad(i + 1)} / ${pad(projects.length)}</p><h3>${esc(p.title)}</h3><p class="tl">${esc(p.tagline)}</p></div>
-      <div class="swap"><div class="chips">${(p.tech || []).slice(0, 8).map((t) => `<span>${esc(t)}</span>`).join("")}</div><div class="links">${links}</div></div>`;
-  }
-
-  // Demo playback: cards show the first frame of their demo. PLAY DEMO swaps in the
-  // GIF; a fresh object URL each time restarts it from the first frame without
-  // downloading it again. Turning the fan or pressing STOP returns to the still.
-  const blobs = {};
-  let playURL = "", playingCard = -1, playToken = 0;
-  const getBlob = (i) => {
-    const d = projects[i]?.links?.demo; if (!d) return null;
-    return (blobs[i] ||= fetch(d).then((r) => (r.ok ? r.blob() : null)).catch(() => null));
   };
-  const demoBtn = () => $("#work-info .demo-btn");
-  function setDemoLabel(state) {
-    const b = demoBtn(); if (!b) return;
+  $("#work-count").textContent = `04 // SELECTED WORK · ${pad(projects.length)} PROJECTS`;
+  $("#fan").innerHTML = projects.map((p, i) =>
+    `<div class="card" data-i="${i}" role="button" tabindex="0" aria-label="Show ${esc(p.title)}">
+      <img src="${esc(posterOf(p))}" alt="${esc(p.title)} preview" />
+      <span class="num">${pad(i + 1)} / ${pad(projects.length)}</span></div>`).join("");
+  $("#work-list").innerHTML = projects.map((p, i) =>
+    `<article class="wl-card"><div class="wl-media"><img src="${esc(posterOf(p))}" alt="${esc(p.title)} preview" loading="lazy" /></div>
+      <div class="wl-body"><p class="mono tag">${pad(i + 1)} / ${pad(projects.length)}</p><h3>${esc(p.title)}</h3><p class="tl">${esc(p.tagline)}</p>
+      <div class="chips">${(p.tech || []).slice(0, 8).map((t) => `<span>${esc(t)}</span>`).join("")}</div><div class="links">${linksHTML(p, i, "list")}</div></div></article>`).join("");
+  const cards = $$(".card");
+  let activeCard = -1;
+  function infoHTML(i) {
+    const p = projects[i];
+    return `<div class="swap"><p class="mono tag">${pad(i + 1)} / ${pad(projects.length)}</p><h3>${esc(p.title)}</h3><p class="tl">${esc(p.tagline)}</p></div>
+      <div class="swap"><div class="chips">${(p.tech || []).slice(0, 8).map((t) => `<span>${esc(t)}</span>`).join("")}</div><div class="links">${linksHTML(p, i, "fan")}</div></div>`;
+  }
+  function renderInfo(i) { $("#work-info").innerHTML = infoHTML(i); }
+
+  // Demo player: one demo at a time. A fresh object URL restarts the GIF from its first frame.
+  const blobs = {};
+  const getBlob = (i) => (blobs[i] ||= fetch(projects[i].links.demo).then((r) => (r.ok ? r.blob() : null)).catch(() => null));
+  const player = { i: -1, img: null, btn: null, url: "", token: 0 };
+  function setBtn(b, state) {
+    if (!b) return;
     b.innerHTML = state === "playing" ? "&#9632; STOP DEMO" : state === "loading" ? "LOADING&hellip;" : "&#9654; PLAY DEMO";
     b.setAttribute("aria-pressed", state === "playing");
   }
-  function stopPlaying() {
-    playToken++;
-    if (playingCard >= 0) {
-      const img = cards[playingCard].querySelector("img");
-      if (img) img.src = posterOf(projects[playingCard]);
-      playingCard = -1;
-    }
-    if (playURL) { URL.revokeObjectURL(playURL); playURL = ""; }
-    setDemoLabel("idle");
+  function stopDemo() {
+    player.token++;
+    if (player.img && player.i >= 0) player.img.src = posterOf(projects[player.i]);
+    if (player.url) URL.revokeObjectURL(player.url);
+    setBtn(player.btn, "idle");
+    Object.assign(player, { i: -1, img: null, btn: null, url: "" });
   }
-  async function playDemo(i) {
-    stopPlaying();
-    const token = playToken;
-    setDemoLabel("loading");
+  async function playDemo(i, img, btn) {
+    stopDemo();
+    const tok = player.token;
+    player.btn = btn; setBtn(btn, "loading");
     const b = await getBlob(i);
-    if (token !== playToken || activeCard !== i) return;
-    const img = cards[i].querySelector("img"); if (!img) return;
-    img.removeAttribute("data-src");
-    playURL = b ? URL.createObjectURL(b) : "";
-    img.src = playURL || projects[i].links.demo;
-    playingCard = i;
-    setDemoLabel("playing");
+    if (tok !== player.token) return;
+    player.url = b ? URL.createObjectURL(b) : "";
+    img.src = player.url || projects[i].links.demo;
+    Object.assign(player, { i, img });
+    setBtn(btn, "playing");
   }
-  $("#work-info").addEventListener("click", (e) => {
+  document.addEventListener("click", (e) => {
     const b = e.target.closest(".demo-btn"); if (!b) return;
     const i = +b.dataset.i;
-    if (playingCard === i) stopPlaying(); else playDemo(i);
+    if (player.btn === b) { stopDemo(); b.focus(); return; }
+    const img = b.dataset.ctx === "fan" ? cards[i].querySelector("img") : b.closest(".wl-card").querySelector("img");
+    playDemo(i, img, b);
   });
 
-  // 05 toolkit: group index on the left, the selected group's skills on the right
+  // Toolkit
   const groups = [];
   P.skills.forEach((x) => { let g = groups.find((y) => y.name === x.group); if (!g) groups.push(g = { name: x.group, items: [] }); g.items.push(x); });
-  $("#tk-groups").innerHTML = groups.map((g, i) => `<li><button type="button" data-g="${i}"><span class="n">${pad(i + 1)}</span><span class="t">${esc(g.name)}</span><span class="c">${pad(g.items.length)}</span></button></li>`).join("");
-  const tkLis = [...document.querySelectorAll("#tk-groups li")];
-  // phones: every group listed at once (no switching while you scroll)
+  $("#tk-groups").innerHTML = groups.map((g, i) => `<li><button type="button" data-g="${i}" aria-pressed="false"><span class="n">${pad(i + 1)}</span><span class="t">${esc(g.name)}</span><span class="c">${pad(g.items.length)}</span></button></li>`).join("");
   $("#tk-all").innerHTML = groups.map((g, i) => `<div class="tk-grp"><p class="mono tag">${pad(i + 1)} // ${esc(g.name)}</p><div class="pills">${g.items.map((x) => `<span>${esc(x.name)}<b>${x.level}</b></span>`).join("")}</div></div>`).join("");
-  let tkCur = -1;
+  const tkLis = $$("#tk-groups li");
+  let tkCur = -1, tkLock = null;
   function renderGroup(i) {
+    if (i === tkCur) return;
+    tkCur = i;
     const g = groups[i];
-    tkLis.forEach((li, k) => li.classList.toggle("on", k === i));
+    tkLis.forEach((li, k) => { li.classList.toggle("on", k === i); li.firstElementChild.setAttribute("aria-pressed", k === i); });
     $("#tk-big").textContent = pad(i + 1);
     $("#tk-cap").textContent = `${pad(i + 1)} / ${pad(groups.length)} // ${g.name}`;
-    $("#tk-items").innerHTML = g.items.map((x, k) => `<li style="animation-delay:${k * 40}ms"><div class="row1"><span class="nm">${esc(x.name)}</span><span class="lv">${x.level}</span></div><div class="bar"><i data-w="${x.level}"></i></div></li>`).join("");
-    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#tk-items .bar i").forEach((b) => (b.style.width = b.dataset.w + "%"))));
+    $("#tk-items").innerHTML = g.items.map((x, k) => `<li style="animation-delay:${k * 35}ms"><div class="row1"><span class="nm">${esc(x.name)}</span><span class="lv">${x.level}</span></div><div class="bar"><i data-w="${x.level}"${REDUCE ? ` style="width:${x.level}%"` : ""}></i></div></li>`).join("");
+    if (!REDUCE) requestAnimationFrame(() => requestAnimationFrame(() => $$("#tk-items .bar i").forEach((b) => (b.style.width = b.dataset.w + "%"))));
   }
-  document.querySelectorAll("#tk-groups button").forEach((b) => b.addEventListener("click", () => {
-    const i = +b.dataset.g, p = .03 + ((i + .5) / groups.length) * .8;
-    scrollTo({ top: S.skills.top + p * (S.skills.len - H), behavior: REDUCE ? "auto" : "smooth" });
-  }));
+  renderGroup(0);
 
-  // 06 writing: horizontal track of posts
+  // Writing
   const posts = P.blog?.posts || [];
   $("#track").insertAdjacentHTML("beforeend", posts.map((b, i) => `
     <a class="panel post" href="${esc(b.url)}" target="_blank" rel="noopener">
-      <div class="img" style="background-image:url('${esc(b.image)}')"></div>
+      <div class="img" style="background-image:url('${esc(b.image)}')" role="presentation"></div>
       <div class="body">
         <div class="meta mono"><span>${pad(i + 1)} · ${esc(b.kind)}</span><span>${b.minutes ? `${b.minutes} MIN` : ""}</span></div>
         <h3>${esc(b.title)}</h3><p>${esc(b.summary)}</p><p class="go mono">READ ON MEDIUM &#8599;</p>
@@ -158,7 +148,7 @@
     <a class="panel post more" href="${esc(P.blog?.url || "#")}" target="_blank" rel="noopener">
       <span class="mono">MORE FROM ${esc(P.blog?.handle || "")}</span><b>Read everything on Medium</b><span class="mono">VISIT &#8599;</span></a>`);
 
-  // 07 contact
+  // Contact
   $("#mail-txt").textContent = P.email;
   $("#mail-btn").href = `mailto:${P.email}`;
   $("#copy-btn").addEventListener("click", async (e) => {
@@ -170,395 +160,747 @@
   $("#foot-name").textContent = `© ${P.name}`;
 
   /* ============================================================
-     Scenes, rail and index
+     Masked headlines: each word sits in its own clipping box
      ============================================================ */
-  const scenes = [...document.querySelectorAll(".scene")].map((el) => ({ el, stage: el.querySelector(".stage"), id: el.id, name: el.dataset.name, top: 0, len: 0, _v: true }));
-  const S = Object.fromEntries(scenes.map((s) => [s.id, s]));
-  const WIPED = ["about", "work", "skills", "writing", "contact"];   // a glyph wipe hides each of these seams
+  function maskify(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+        const w = document.createElement("span"); w.className = "mw";
+        const i = document.createElement("span"); i.className = "mi"; i.textContent = part;
+        w.appendChild(i); frag.appendChild(w);
+      });
+      n.replaceWith(frag);
+    });
+  }
+  $$("[data-mask]").forEach(maskify);
 
+  /* ============================================================
+     Scenes
+     ============================================================ */
+  const scenes = $$(".scene").map((el, idx) => ({
+    el, idx, id: el.id, name: el.dataset.name, stage: el.querySelector(".stage"),
+    top: 0, hold: 0, exit: 0, lines: [], r2: $$('[data-read="2"]', el), r3: $$('[data-read="3"]', el),
+    mask: el.querySelector("[data-mask]"), bgimg: el.querySelector(".stage > .bgimg"), sky: el.querySelector(".stage > .sky"), stars: el.querySelector(".stage > .stars"), hor: el.querySelector(".stage > .horizon"), cache: {}
+  }));
+  const S = Object.fromEntries(scenes.map((s) => [s.id, s]));
+  const LAST = scenes.length - 1;
+  // decorative panel outline, label and dimmer for every stage
+  scenes.forEach((s) => {
+    s.stage.insertAdjacentHTML("beforeend", `<svg class="edge" aria-hidden="true" focusable="false"><path /></svg><span class="plabel mono" aria-hidden="true">${pad(s.idx + 1)} // ${s.name}</span><div class="dimmer" aria-hidden="true" style="position:absolute;inset:0;background:#02020a;opacity:0;pointer-events:none;z-index:4"></div>`);
+    s.edge = s.stage.querySelector(".edge"); s.edgePath = s.edge.querySelector("path");
+    s.plabel = s.stage.querySelector(".plabel"); s.dimmer = s.stage.querySelector(".dimmer");
+  });
+  // how each chapter arrives: "panel" (tilted panel from below), "line" (opens from a centre line), "relay" (opens from the Writing progress line)
+  const ENTER = { signal: "aperture", about: "carry", work: "open", skills: "line", writing: "relay", contact: "panel" };
+
+  // chapter rail + index
   const rail = $("#rail");
-  rail.innerHTML = scenes.map((s, i) => `<a href="#${s.id}" data-i="${i}" aria-label="${s.name}"><span>${pad(i + 1)} ${s.name}</span></a>`).join("") +
-    `<div class="reticle" id="reticle"><svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="1"><circle cx="15" cy="15" r="9" stroke-dasharray="4 3"/><path d="M15 0v9M15 21v9M0 15h9M21 15h9"/></svg></div>`;
-  const railLinks = [...rail.querySelectorAll("a")];
+  rail.innerHTML = scenes.map((s, i) => `<a href="#${s.id}" data-i="${i}" aria-label="Chapter ${i + 1}: ${s.name}"><span>${pad(i + 1)} ${s.name}</span></a>`).join("") +
+    `<div class="reticle" id="reticle" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="1"><circle cx="15" cy="15" r="9" stroke-dasharray="4 3"/><path d="M15 0v9M15 21v9M0 15h9M21 15h9"/></svg></div>`;
+  const railLinks = $$("a", rail);
   $("#index-list").innerHTML = scenes.map((s) => `<li><a href="#${s.id}">${s.name}</a></li>`).join("");
   $("#index-foot").innerHTML = P.socials.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("") + `<a href="mailto:${esc(P.email)}">${esc(P.email)}</a>`;
 
-  function goTo(id) {
+  /* ============================================================
+     Layout
+     ============================================================ */
+  let trackMax = 0, flowTops = [], docMax = 1, relayY = 0, fanCW = 400, fanY = 200, slot = { x1: 0, y1: 0, x2: 1, y2: 1 }, mediaKey = "";
+  const relay = $("#relay"), relayBar = relay.firstElementChild, track = $("#track");
+
+  function chooseMode() { return REDUCE ? "flow" : (innerWidth >= 821 && innerHeight >= 500 ? "fx" : "lite"); }
+  function clearMotionStyles() {
+    scenes.forEach((s) => {
+      s.el.style.height = ""; s.cache = {};
+      Object.assign(s.stage.style, { transform: "", clipPath: "", opacity: "" });
+      s.stage.classList.remove("on");
+      s.edge.style.opacity = 0; s.plabel.style.opacity = 0; s.dimmer.style.opacity = 0;
+      if (s.bgimg) s.bgimg.style.transform = "";
+      if (s.sky) s.sky.style.transform = ""; if (s.hor) s.hor.style.transform = ""; if (s.stars) s.stars.style.transform = "";
+      [...s.r2, ...s.r3].forEach((el) => Object.assign(el.style, { opacity: "", transform: "", visibility: "" }));
+      $$(".mi", s.el).forEach((m) => (m.style.transform = ""));
+    });
+    $$(".card").forEach((c) => (c.style.cssText = ""));
+    track.style.transform = ""; $("#track-fill").style.width = "";
+    relay.style.cssText = ""; relayBar.style.width = "";
+    $("#wordmark").style.clipPath = "";
+    if ($(".about-media")) $(".about-media").style.clipPath = ""; if ($(".media-in")) $(".media-in").style.transform = ""; mediaKey = "";
+  }
+  function applyMode(m) {
+    if (m === MODE) return;
+    clearMotionStyles();
+    root.classList.remove("fx", "lite", "flow"); root.classList.add(m);
+    MODE = m;
+  }
+
+  function measureLines(s) {
+    if (!s.mask) { s.lines = []; return; }
+    const byTop = new Map();
+    $$(".mw", s.mask).forEach((w) => { const k = Math.round(w.offsetTop / 4); if (!byTop.has(k)) byTop.set(k, []); byTop.get(k).push(w.firstElementChild); });
+    s.lines = [...byTop.keys()].sort((a, b) => a - b).map((k) => byTop.get(k));
+  }
+
+  function sizeWordmark() {
+    const m = document.createElement("canvas").getContext("2d");
+    m.font = `900 100px Unbounded`;
+    const w100 = m.measureText("5H3NR0N").width || 560;
+    root.style.setProperty("--wm", `${Math.min((W * (W < 821 ? .84 : .82)) / w100 * 100, H * .4).toFixed(1)}px`);
+  }
+
+  function layout() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+    if (W < 2 || H < 2) return new Promise((res) => setTimeout(() => res(layout()), 120));   // hidden tab: wait for a size
+    applyMode(chooseMode());
+    root.style.setProperty("--H", `${H}px`);
+    sizeWordmark();
+    paintSpace();
+    scenes.forEach(measureLines);
+    const hint = $("#writing .hint"); if (hint) hint.innerHTML = MODE === "fx" ? "SCROLL &rarr;" : "SWIPE &rarr;";
+    if (MODE === "fx") {
+      // Work: keep the fan in the band between the headline and the detail panel
+      const head = $(".work-head"), info = $("#work-info");
+      let infoH = 0;
+      projects.forEach((_, i) => { info.innerHTML = infoHTML(i); infoH = Math.max(infoH, info.offsetHeight); });
+      if (activeCard >= 0) renderInfo(activeCard); else info.innerHTML = "";
+      const bandTop = head.offsetTop + head.offsetHeight + 26;
+      const bandBot = H - (parseFloat(getComputedStyle(info).bottom) || 80) - infoH - 26;
+      const cw = Math.max(240, Math.min(W * .46, (bandBot - bandTop) / .64, 820));
+      S.work.stage.style.setProperty("--cw", `${cw.toFixed(0)}px`);
+      fanCW = cw; fanY = bandTop + Math.max(0, (bandBot - bandTop - cw * .625) / 2);
+      S.work.stage.style.setProperty("--fan-y", `${fanY.toFixed(0)}px`);
+      // About: where the carried nebula comes to rest
+      const slotEl = $("#about-slot");
+      if (slotEl) {
+        let el = slotEl, sx = 0, syy = 0;
+        while (el && el !== S.about.stage) { sx += el.offsetLeft; syy += el.offsetTop; el = el.offsetParent; }
+        slot = { x1: sx, y1: syy, x2: sx + slotEl.offsetWidth, y2: syy + slotEl.offsetHeight };
+      }
+      // the media copy starts exactly as Signal ends (sky, stars, horizon at their final offsets)
+      const mi = $(".media-in")?.children || [];
+      if (mi.length === 3) mi[0].style.transform = `translate3d(0,${(-(SKY_H - 1) * H).toFixed(1)}px,0)`;
+      if (mi.length === 3) mi[1].style.transform = `translate3d(0,${(-(STARS_H - 1) * H).toFixed(1)}px,0)`;
+      if (mi.length === 3) mi[2].style.transform = "translate3d(0,0,0)";
+      mediaKey = "";
+      // Writing: horizontal travel
+      trackMax = Math.max(0, track.scrollWidth - W);
+      // hold (own content) and exit (handoff) lengths, in px
+      const n = projects.length;
+      const HOLD = { arrival: .35, signal: 1.55, about: .7, work: (n - 1) * .8 + .6, skills: groups.length * .3 + .45, writing: trackMax / H / .78 + .15, contact: .45 };
+      const EXIT = { arrival: 1.1, signal: 1.35, about: 1.15, work: .85, skills: .95, writing: 1.35, contact: 0 };
+      let y = 0;
+      scenes.forEach((s) => {
+        s.top = y; s.hold = HOLD[s.id] * H; s.exit = EXIT[s.id] * H;
+        const h = s.idx === LAST ? s.hold + H : s.hold + s.exit;
+        s.el.style.setProperty("--len", `${h}px`);
+        y += h;
+      });
+      docMax = y - H;
+    } else {
+      flowTops = scenes.map((s) => s.el.offsetTop);
+      docMax = Math.max(1, document.documentElement.scrollHeight - H);
+    }
+    railLinks.forEach((a, i) => (a.style.top = `${clamp((MODE === "fx" ? scenes[i].top : flowTops[i]) / docMax) * 100}%`));
+    relayY = H - (parseFloat(getComputedStyle($(".track-bar")).bottom) || 80);
+    dirty = true;
+  }
+
+  /* ---------- space scenes: sky and horizon painted once per size ---------- */
+  function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
+  let spaceURLs = [], spaceKey = "";
+  const SKY_H = 2.4, STARS_H = 2.7;                              // scene heights, in viewports
+  function paintSpace() {
+    const key = `${W}x${H}x${DPR}`; if (key === spaceKey) return; spaceKey = key;
+    const px = W * DPR, size = px > 2600 ? 3840 : px > 1300 ? 2560 : 1280;
+    root.style.setProperty("--sky", `url(assets/bg/glass-${size}.jpg)`);
+    ["fins", "teal", "ribbons", "waves"].forEach((n) => root.style.setProperty(`--img-${n}`, `url(assets/bg/${n}-${size}.jpg)`));
+    root.style.setProperty("--stars", "none");
+    root.style.setProperty("--horizon", "none");
+  }
+
+  /* ============================================================
+     Per-frame drawing (fx)
+     ============================================================ */
+  const setStyle = (el, cache, key, prop, val) => { if (cache[key] !== val) { cache[key] = val; el.style[prop] = val; } };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const FULL = () => ({ x1: 0, y1: 0, x2: W, y2: H });
+  const lerpRect = (r0, r1, t) => ({ x1: lerp(r0.x1, r1.x1, t), y1: lerp(r0.y1, r1.y1, t), x2: lerp(r0.x2, r1.x2, t), y2: lerp(r0.y2, r1.y2, t) });
+  // the panel silhouette: a rectangle with two opposite clipped corners
+  const shapePts = (r, c) => [[r.x1, r.y1], [r.x2 - c, r.y1], [r.x2, r.y1 + c], [r.x2, r.y2], [r.x1 + c, r.y2], [r.x1, r.y2 - c]];
+  const polyCSS = (r, c) => `polygon(${shapePts(r, c).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+  const polyPath = (r, c) => "M" + shapePts(r, c).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L") + " Z";
+  const isFull = (r) => r.x1 <= .5 && r.y1 <= .5 && r.x2 >= W - .5 && r.y2 >= H - .5;
+  // place a stage: transform (ty, scale, tilt) and/or a clip rectangle with clipped corners
+  function setPanel(s, { tx = 0, ty = 0, sc = 1, rx = 0, rz = 0, c = 0, edge = 0, dim = 0, clip = "", rect = null, op = 1 }) {
+    const identity = !tx && !ty && sc === 1 && !rx && !rz;
+    const tf = identity ? "none" : `perspective(1600px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    setStyle(s.stage, s.cache, "tf", "transform", tf);
+    setStyle(s.stage, s.cache, "op", "opacity", op >= 1 ? "" : op.toFixed(3));
+    const r = rect || FULL();
+    const cp = clip || (c > .5 || !isFull(r) ? polyCSS(r, c) : "none");
+    setStyle(s.stage, s.cache, "cp", "clipPath", cp);
+    const eo = edge.toFixed(3), d = edge > 0 ? polyPath(r, c) : "";
+    if (s.cache.eo !== eo || s.cache.ed !== d) {
+      s.cache.eo = eo; s.cache.ed = d; s.edge.style.opacity = eo; s.plabel.style.opacity = rect ? 0 : eo;
+      if (d) s.edgePath.setAttribute("d", d);
+    }
+    setStyle(s.dimmer, s.cache, "dim", "opacity", dim.toFixed(3));
+  }
+  function show(set) {
+    scenes.forEach((s) => {
+      const on = set.has(s.idx);
+      if (s.cache.on !== on) { s.cache.on = on; s.stage.classList.toggle("on", on); }
+    });
+  }
+
+  // reading layer: headline lines rise through their masks, then supporting text, then controls.
+  // headOut lifts the headline out through the same masks.
+  function reveal(s, hIn, hOut = 0, headOut = 0, restIn = hIn) {
+    s.lines.forEach((line, k) => {
+      const t = clamp((hIn - .72) / .16 - k * .18), u = clamp(headOut * 1.5 - k * .12);
+      const y = headOut > 0 ? -Math.pow(u, 2) * 110 : (1 - easeOut(t)) * 110;
+      const v = `translate3d(0,${y.toFixed(1)}%,0)`;
+      if (line._v !== v) { line._v = v; line.forEach((m) => (m.style.transform = v)); }
+    });
+    const o2 = clamp((restIn - .84) / .12) * (1 - clamp((hOut - .02) / .12));
+    const o3 = clamp((restIn - .9) / .1) * (1 - clamp(hOut / .1));
+    const put = (els, o, key) => {
+      const v = o.toFixed(3); if (s.cache[key] === v) return; s.cache[key] = v;
+      els.forEach((el) => { el.style.opacity = v; el.style.transform = o >= 1 ? "" : `translate3d(0,${((1 - o) * 14).toFixed(1)}px,0)`; el.style.visibility = o <= .001 ? "hidden" : ""; });
+    };
+    put(s.r2, o2, "o2"); put(s.r3, o3, "o3");
+  }
+
+  // ---------- Signal nebula carried into About: position, scale and crop change together ----------
+  const media = $(".about-media"), mediaIn = $(".media-in"), medge = $(".medge"), medgePath = $(".medge path");
+  function mediaAt(t) {
+    if (!media || !mediaIn) return;
+    const key = t.toFixed(4) + "|" + W + "|" + H; if (key === mediaKey) return; mediaKey = key;
+    const e = easeIO(clamp(t));
+    const r = lerpRect(FULL(), slot, e), c = 18 * e;
+    const kf = (slot.x2 - slot.x1) / (W * .62);                 // final crop shows 62% of the nebula's width
+    const k = lerp(1, kf, e);
+    const fx = W / 2, fy = lerp(H / 2, H * .68, e);              // image point kept at the box centre (nebula + horizon)
+    const cx = (r.x1 + r.x2) / 2, cy = (r.y1 + r.y2) / 2;
+    mediaIn.style.transform = `translate3d(${(cx - fx * k).toFixed(1)}px,${(cy - fy * k).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+    media.style.clipPath = e <= 0 ? "none" : polyCSS(r, c);
+    medge.style.opacity = (e * .9).toFixed(3);
+    if (e > 0) medgePath.setAttribute("d", polyPath(r, c));
+  }
+
+  // ---------- Signal: a camera descent through the tall scene (t = 0 top, 1 bottom) ----------
+  // nebula travels (SKY_H - 1) viewports, stars a little further, the horizon rises from below the frame
+  function panAt(s, t, { enter = 1, zoom = 0 } = {}) {
+    if (!s.sky) return;
+    const e = clamp(t), lift = (1 - enter) * .04 * H;           // directly proportional to scroll
+    setStyle(s.sky, s.cache, "sky", "transform", `translate3d(0,${(-e * (SKY_H - 1) * H + lift).toFixed(1)}px,0) scale(${(1 + zoom * .22).toFixed(4)})`);
+    setStyle(s.stars, s.cache, "st", "transform", `translate3d(0,${(-e * (STARS_H - 1) * H + lift * 2).toFixed(1)}px,0)`);
+    setStyle(s.hor, s.cache, "hor", "transform", `translate3d(0,${((1 - sm(clamp((t - .35) / .65))) * .95 * H).toFixed(1)}px,0)`);
+  }
+  const PAN_END = .66;                                              // the pan uses the first two thirds of Signal's hold
+  const panT = (p) => clamp(p / PAN_END);
+
+  // ---------- space layers: nebula, stars and horizon at three different rates ----------
+  function spaceAt(s, { p = 0, enter = 1, leave = 0, zoom = 0 } = {}) {
+    if (!s.sky) return;
+    setStyle(s.sky, s.cache, "sky", "transform", `translate3d(0,${((-p * .02 + (1 - enter) * .05 + leave * .02) * H).toFixed(1)}px,0) scale(${(1 + zoom * .22).toFixed(4)})`);
+    setStyle(s.stars, s.cache, "st", "transform", `translate3d(0,${((-p * .06 + (1 - enter) * .16 + leave * .05) * H).toFixed(1)}px,0)`);
+    setStyle(s.hor, s.cache, "hor", "transform", `translate3d(0,${((-p * .12 + (1 - enter) * .42 + leave * .1) * H).toFixed(1)}px,0)`);
+  }
+
+  // handoff between scene a (leaving) and b (arriving), h = 0..1
+  let workSpread = 1, aboutT = 1;
+  function handoff(a, b, h) {
+    const kind = ENTER[b.id];
+    const vis = new Set();
+    if (kind !== "line" && kind !== "relay") relayOff();
+
+    if (kind === "aperture") {
+      // Arrival -> Signal: a narrow horizontal slit opens in the black scene and widens to full bleed
+      const v = sm(clamp((h - .1) / .34)), e = sm(clamp((h - .46) / .42));
+      vis.add(a.idx);
+      setPanel(a, { sc: 1 + .06 * sm(clamp((h - .1) / .7)), dim: .55 * e });
+      if (v > 0) {
+        vis.add(b.idx);
+        const bw = lerp(W * .36, W * .84, v), bh = lerp(3, H * .26, v);
+        const slit = { x1: (W - bw) / 2, y1: (H - bh) / 2, x2: (W + bw) / 2, y2: (H + bh) / 2 };
+        setPanel(b, { rect: lerpRect(slit, FULL(), e), c: 14 * v * (1 - e), edge: v * (1 - e) });
+      } else setPanel(b, {});
+      panAt(b, 0, { enter: e, zoom: 1 - e });
+      reveal(a, .6 + .4 * introP, h);
+      reveal(b, 0);
+    } else if (kind === "carry") {
+      // Signal -> About: Signal's text clears, then its nebula shrinks into the About inset
+      const sw = .16;
+      if (h < sw) {
+        vis.add(a.idx); setPanel(a, {}); panAt(a, 1);
+        reveal(a, 1, (h / sw) * .16, h / sw);
+        aboutT = 0;
+      } else {
+        vis.add(b.idx); setPanel(b, {});
+        aboutT = clamp((h - sw) / .6);
+        reveal(a, 1, 1, 1);
+      }
+      reveal(b, h);
+    } else if (kind === "open") {
+      // About -> Work: the About inset becomes the Bhashify tile. It fades in over the inset at the
+      // inset's own size and shape, travels to the centre while taking the cover's proportions,
+      // then the violet stage opens to full bleed and the covers fan out.
+      const q = sm(clamp((h - .12) / .45)), sA = 1 - .05 * q;
+      vis.add(a.idx); setPanel(a, { sc: sA, dim: .6 * q });
+      const o = sm(clamp((h - .06) / .14));                        // fade in on top of the inset
+      const m = easeIO(clamp((h - .16) / .34));                    // travel: inset -> centre
+      const x = sm(clamp((h - .48) / .26));                        // open to full bleed
+      if (o > 0) {
+        vis.add(b.idx);
+        const ch = fanCW * .625, cx = W / 2, cy = fanY + ch / 2, mg = 22;
+        const tile = { x1: cx - fanCW / 2 - mg, x2: cx + fanCW / 2 + mg + fanCW * .11, y1: cy - ch / 2 - mg, y2: cy + ch / 2 + mg };
+        const tw = tile.x2 - tile.x1, tcx = (tile.x1 + tile.x2) / 2, tcy = (tile.y1 + tile.y2) / 2;
+        // the inset's on-screen rectangle (About is scaling slightly around the screen centre)
+        const sc = (v, c0) => c0 + (v - c0) * sA;
+        const slotS = { x1: sc(slot.x1, W / 2), x2: sc(slot.x2, W / 2), y1: sc(slot.y1, H / 2), y2: sc(slot.y2, H / 2) };
+        const target = lerpRect(slotS, tile, m);
+        const S = (target.x2 - target.x1) / tw;
+        const T = { x: (target.x1 + target.x2) / 2 - W / 2 - S * (tcx - W / 2), y: (target.y1 + target.y2) / 2 - H / 2 - S * (tcy - H / 2) };
+        // clip in stage coordinates: starts with the inset's wide proportions, ends as the full tile
+        const hs = tw * (slot.y2 - slot.y1) / Math.max(1, slot.x2 - slot.x1);
+        const crop = lerpRect({ x1: tile.x1, x2: tile.x2, y1: tcy - hs / 2, y2: tcy + hs / 2 }, tile, m);
+        const c = ((18 / Math.max(.05, S)) * (1 - m) + 26 * m) * (1 - x);
+        setPanel(b, { tx: T.x * (1 - x), ty: T.y * (1 - x), sc: lerp(S, 1, x), rect: lerpRect(crop, FULL(), x), c, edge: o * (1 - x), op: o });
+      } else setPanel(b, {});
+      workSpread = sm(clamp((h - .62) / .28));
+      reveal(a, 1, h);
+      reveal(b, h);
+    } else if (kind === "panel") {
+      // Writing -> Contact: the full two-panel handoff
+      const a1 = sm(clamp((h - .12) / .28)), a2 = sm(clamp((h - .38) / .52));
+      vis.add(a.idx);
+      setPanel(a, { ty: -a2 * H * 1.15 - a1 * H * .05, sc: 1 - .28 * a1, rx: 6 * a1, rz: -2.4 * a1, c: 64 * a1, edge: a1 * (1 - a2 * .6), dim: .3 * a2 });
+      const b1 = sm(clamp((h - .25) / .37)), b2 = sm(clamp((h - .6) / .32));
+      if (b1 > 0) {
+        vis.add(b.idx);
+        setPanel(b, { ty: (1 - b1) * H * 1.1 + (1 - b2) * H * .3, sc: .72 + .28 * b2, rx: -6 * (1 - b2), rz: 2.4 * (1 - b2), c: 64 * (1 - b2), edge: 1 - b2 });
+      } else setPanel(b, {});
+      spaceAt(b, { enter: b2 });
+      reveal(a, 1, h);
+      reveal(b, h);
+    } else {
+      // quiet boundaries: the outgoing panel lifts away, the next chapter opens from a line
+      const a1 = sm(clamp((h - .12) / .28)), q2 = sm(clamp((h - .28) / .46));
+      vis.add(a.idx);
+      setPanel(a, { ty: -q2 * H * 1.2 - a1 * H * .04, sc: 1 - .16 * a1, rx: 3 * a1, rz: -1.2 * a1, c: 40 * a1, edge: a1 * (1 - q2 * .6), dim: .3 * q2 });
+      const o = sm(clamp((h - .56) / .36));
+      const lineY = kind === "relay" ? relayY : H / 2;
+      if (o > 0) { vis.add(b.idx); setPanel(b, { clip: o >= 1 ? "none" : `inset(${((1 - o) * lineY).toFixed(1)}px 0 ${((1 - o) * (H - lineY)).toFixed(1)}px 0)` }); }
+      else setPanel(b, {});
+      const w = kind === "relay" ? sm(clamp((h - .2) / .38)) : sm(clamp((h - .36) / .2));
+      const ro = 1 - sm(clamp((h - .86) / .14));
+      relay.style.display = w > 0 && ro > 0 ? "block" : "none";
+      relay.style.top = `${lineY - 1}px`;
+      relay.style.opacity = ro.toFixed(3);
+      relayBar.style.width = `${(w * 100).toFixed(2)}%`;
+      relayBar.style.background = kind === "relay" ? "" : "var(--teal)";
+      reveal(a, 1, h);
+      reveal(b, h);
+    }
+    inner(a, {}); inner(b, {});
+    show(vis);
+    return h < .55 ? a.idx : b.idx;
+  }
+  function relayOff() { if (relay.style.display !== "none") relay.style.display = "none"; }
+
+  // per-chapter content inside a visible stage
+  function inner(s, { p } = {}) {
+    if (s.bgimg && p !== undefined) setStyle(s.bgimg, s.cache, "bg", "transform", `translate3d(0,${(-p * .1 * H).toFixed(1)}px,0)`);
+    if (s.id === "signal" && p !== undefined) panAt(s, panT(p));
+    if (s.id === "contact" && p !== undefined) spaceAt(s, { p });
+    if (s.id === "about") mediaAt(aboutT);
+    if (s.id === "work") drawFan(s.cache.wp ?? 0, workSpread);
+    if (s.id === "skills") skillsAt(s.cache.kp ?? 0);
+    if (s.id === "writing") trackAt(s.cache.rp ?? 0);
+    if (s.id === "arrival") wordmarkAt();
+  }
+
+  // Work fan: each project holds still for a reading interval between turns
+  let lastSpread = -1;
+  function fanIndex(p) {
+    const n = projects.length, raw = clamp((p - .03) / .94) * (n - 1), k = Math.floor(raw), fr = raw - k;
+    return k + (fr < .32 ? 0 : fr > .68 ? 1 : sm((fr - .32) / .36));
+  }
+  function drawFan(p, spread) {
+    const f = fanIndex(p), cw = cards[0].offsetWidth || 400;
+    const key = `${f.toFixed(4)}|${spread.toFixed(3)}|${cw}`;
+    if (key !== drawFan._k) {
+      drawFan._k = key;
+      cards.forEach((card, i) => {
+        const d = i - f, ad = Math.abs(d), s = spread;
+        const tx = d * cw * (.035 + .565 * s), tz = -ad * cw * (.06 + .26 * s), ty = ad * ad * cw * .025 * s;
+        const ry = clamp(-d * 24 * s, -70, 70), sc = 1 - Math.min(ad, 3) * (.03 + .03 * s);
+        card.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        card.style.zIndex = 100 - Math.round(ad * 10);
+        card.style.setProperty("--shade", Math.min(ad * .42, .62).toFixed(2));
+        card.style.opacity = ad > 2.6 ? 0 : 1;
+        card.classList.toggle("active", ad < .5);
+        card.tabIndex = ad < 2.6 ? 0 : -1;
+      });
+    }
+    const ac = Math.round(f);
+    if (ac !== activeCard) { if (player.btn?.dataset.ctx === "fan") stopDemo(); activeCard = ac; renderInfo(ac); }
+    lastSpread = spread;
+  }
+  function skillsAt(p) {
+    const n = groups.length, gi = Math.min(n - 1, Math.floor(clamp((p - .02) / .9) * n));
+    if (tkLock) {
+      if (gi === tkLock.i || performance.now() - tkLock.t > 1600) tkLock = null; else return;
+    }
+    renderGroup(gi);
+  }
+  function trackAt(p) {
+    const t = clamp((p - .08) / .8), v = `translate3d(${(-t * trackMax).toFixed(1)}px,0,0)`;
+    if (track._v !== v) { track._v = v; track.style.transform = v; $("#track-fill").style.width = `${(t * 100).toFixed(2)}%`; }
+  }
+  let introP = 0, introStart = 0;
+  function wordmarkAt() {}                                   // the wordmark is revealed by the tile intro below
+
+  function updateFx() {
+    const y = scrollY;
+    let i = 0; for (let k = 0; k <= LAST; k++) if (y >= scenes[k].top - .5) i = k;
+    const s = scenes[i], local = y - s.top;
+    let cur = i;
+    if (i === LAST || local <= s.hold || s.exit <= 0) {
+      const p = s.hold > 0 ? clamp(local / s.hold) : 1;
+      if (s.id === "work") s.cache.wp = p; if (s.id === "skills") s.cache.kp = p; if (s.id === "writing") s.cache.rp = p;
+      workSpread = 1; aboutT = 1;
+      setPanel(s, {});
+      inner(s, { p });
+      if (s.id === "signal") {
+        const t = panT(p);
+        reveal(s, .72 + .28 * clamp((t - .1) / .4), 0, 0, .84 + .16 * clamp((t - .74) / .26));
+      } else reveal(s, s.id === "arrival" ? .6 + .4 * introP : 1, 0);
+      show(new Set([i]));
+      relayOff();
+    } else {
+      const h = clamp((local - s.hold) / s.exit), b = scenes[i + 1];
+      // the arriving chapter shows its starting state; the leaving one its end state
+      if (s.id === "work") s.cache.wp = 1; if (s.id === "skills") s.cache.kp = 1; if (s.id === "writing") s.cache.rp = 1;
+      if (b.id === "work") b.cache.wp = 0; if (b.id === "skills") b.cache.kp = 0; if (b.id === "writing") b.cache.rp = 0;
+      workSpread = 1; aboutT = 1;
+      cur = handoff(s, b, h);
+      if (s.id === "arrival") reveal(s, .6 + .4 * introP, h);
+    }
+    return { y, cur };
+  }
+
+  /* ---------- lite (phones): sections in normal flow with a short panel entrance ---------- */
+  function updateLite() {
+    const y = scrollY; let cur = 0;
+    scenes.forEach((s, i) => {
+      const top = flowTops[i] - y;
+      if (top <= H * .45) cur = i;
+      if (i === 0) { reveal(s, .6 + .4 * introP); wordmarkAt(); return; }
+      if (s.id === "signal" && s.sky) {
+        const t = clamp((H - top) / (H + s.el.offsetHeight)), e = .5 + .5 * t;   // shorter travel: lower nebula to the horizon
+        setStyle(s.sky, s.cache, "sky", "transform", `translate3d(0,${(-e * (SKY_H - 1) * H).toFixed(1)}px,0)`);
+        setStyle(s.stars, s.cache, "st", "transform", `translate3d(0,${(-e * (STARS_H - 1) * H).toFixed(1)}px,0)`);
+      }
+      if (top > H * 1.05 || top + s.el.offsetHeight < -H * .2) return;
+      const e = sm(clamp((H * .98 - top) / (H * .6)));
+      const v = e >= 1 ? "none" : `perspective(1000px) translate3d(0,${((1 - e) * 26).toFixed(1)}px,0) rotateX(${(4 * (1 - e)).toFixed(2)}deg) scale(${(.95 + .05 * e).toFixed(4)})`;
+      setStyle(s.stage, s.cache, "tf", "transform", v);
+      const c = 26 * (1 - e);
+      setStyle(s.stage, s.cache, "cp", "clipPath", c > .5 ? `polygon(0 0, calc(100% - ${c.toFixed(1)}px) 0, 100% ${c.toFixed(1)}px, 100% 100%, ${c.toFixed(1)}px 100%, 0 calc(100% - ${c.toFixed(1)}px))` : "none");
+      reveal(s, clamp(e * 1.05), 0);
+    });
+    return { y, cur };
+  }
+  function updateFlow() {
+    const y = scrollY; let cur = 0;
+    scenes.forEach((s, i) => { if (flowTops[i] - y <= H * .45) cur = i; });
+    return { y, cur };
+  }
+
+  /* ---------- HUD ---------- */
+  let curCh = -1;
+  const reticle = $("#reticle");
+  function hud(y, cur) {
+    reticle.style.top = `${clamp(y / docMax) * 100}%`;
+    $("#read-y").textContent = `Y ${pad(Math.round(y), 5)}`;
+    if (cur !== curCh) {
+      curCh = cur;
+      $("#read-ch").textContent = `CH ${pad(cur + 1)} / ${pad(scenes.length)}`;
+      scramble($("#read-name"), scenes[cur].name);
+      railLinks.forEach((a, i) => { a.classList.toggle("on", i === cur); if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    }
+  }
+
+  let dirty = true, lastY = -1;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!ready) return;
+    if (introStart && introP < 1) { introP = clamp((now - introStart) / 1300); dirty = true; }
+    const y = scrollY;
+    if (!dirty && y === lastY) return;            // nothing moved: skip all work
+    dirty = false; lastY = y;
+    try {
+      const r = MODE === "fx" ? updateFx() : MODE === "lite" ? updateLite() : updateFlow();
+      hud(r.y, r.cur);
+    } catch (err) {
+      console.error("Motion disabled after an error:", err);
+      fallback();
+    }
+  }
+  function fallback() {                            // anything goes wrong: plain, readable page
+    applyMode("flow"); MODE = "flow";
+    flowTops = scenes.map((s) => s.el.offsetTop);
+    docMax = Math.max(1, document.documentElement.scrollHeight - H);
+  }
+
+  /* ============================================================
+     Navigation: anchors, Index, history, focus
+     ============================================================ */
+  const settleY = (s) => (MODE === "fx" ? (s.idx === 0 ? 0 : s.top + 1 + (s.id === "signal" ? s.hold * (PAN_END + .08) : 0)) : flowTops[s.idx]);
+  function goTo(id, instant) {
     const s = S[id]; if (!s) return;
-    const y = s.top + 2;
-    scrollTo({ top: id === "arrival" ? 0 : y, behavior: REDUCE ? "auto" : "smooth" });
+    scrollTo({ top: settleY(s), behavior: instant || REDUCE ? "auto" : "smooth" });
+    dirty = true;
+  }
+  function currentSceneAt(y) {
+    if (MODE !== "fx") { let c = 0; scenes.forEach((s, i) => { if (flowTops[i] - y <= H * .45) c = i; }); return c; }
+    let i = 0; for (let k = 0; k <= LAST; k++) if (y >= scenes[k].top - .5) i = k;
+    const s = scenes[i]; return y - s.top > s.hold + s.exit * .5 && i < LAST ? i + 1 : i;
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
     const id = a.getAttribute("href").slice(1);
     if (!S[id]) return;
-    e.preventDefault(); closeIndex(); goTo(id);
+    e.preventDefault();
+    const fromIndex = !!a.closest("#index");
+    closeIndex(false);
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+    goTo(id, fromIndex);
+    if (fromIndex || e.detail === 0) setTimeout(() => focusChapter(id), fromIndex ? 30 : 600);
   });
-
-  const indexEl = $("#index"), indexBtn = $("#index-btn");
-  function openIndex() { indexEl.hidden = false; indexBtn.setAttribute("aria-expanded", "true"); indexBtn.textContent = "CLOSE"; }
-  function closeIndex() { if (indexEl.hidden) return; indexEl.hidden = true; indexBtn.setAttribute("aria-expanded", "false"); indexBtn.textContent = "INDEX"; }
-  indexBtn.addEventListener("click", () => (indexEl.hidden ? openIndex() : closeIndex()));
-  addEventListener("keydown", (e) => { if (e.key === "Escape") closeIndex(); });
-
-  /* ============================================================
-     Nebula: painted once per size, fixed behind the transparent scenes
-     ============================================================ */
-  const neb = $("#nebula");
-  function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
-  function paintNebula() {
-    const k = Math.min(DPR, 1.5), w = Math.round(W * k), h = Math.round(H * k);
-    neb.width = w; neb.height = h;
-    const x = neb.getContext("2d"), r = rng(5313), M = Math.max(w, h), fa = w < h ? .55 : 1;   // portrait: softer, or the blobs pile up
-    x.fillStyle = "#070512"; x.fillRect(0, 0, w, h);
-    const blob = (cx, cy, rad, rgb, a) => {
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
-      g.addColorStop(0, `rgba(${rgb},${a * fa})`); g.addColorStop(1, `rgba(${rgb},0)`);
-      x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
-    };
-    x.globalCompositeOperation = "lighter";
-    blob(w * .28, h * .36, M * .62, "92,72,220", .55);
-    blob(w * .74, h * .22, M * .42, "255,95,210", .30);
-    blob(w * .62, h * .70, M * .46, "56,227,198", .22);
-    blob(w * .08, h * .86, M * .55, "36,54,190", .40);
-    blob(w * .94, h * .92, M * .34, "243,162,107", .20);
-    const pal = ["124,104,240", "255,95,210", "56,227,198", "120,150,255", "243,162,107"];
-    for (let i = 0; i < 320; i++) {                       // cloud texture along a diagonal band
-      const t = r(), cx = t * w, cy = h * (.85 - t * .6) + (r() - .5) * h * .5;
-      blob(cx, cy, (20 + r() * 140) * k, pal[(r() * pal.length) | 0], .025 + r() * .06);
-    }
-    for (let i = 0; i < (w * h) / 2600; i++) {             // stars
-      x.fillStyle = `rgba(255,255,255,${.25 + r() * .6})`;
-      const s = r() < .93 ? .7 * k : 1.4 * k; x.fillRect(r() * w, r() * h, s, s);
-    }
-    for (let i = 0; i < 14; i++) {                         // a few bright ones with a soft halo
-      const cx = r() * w, cy = r() * h; blob(cx, cy, 10 * k, "220,230,255", .9);
-      x.fillStyle = "#fff"; x.fillRect(cx - k, cy - k, 2 * k, 2 * k);
-    }
-    x.globalCompositeOperation = "source-over";
-    // planet horizon low on the screen
-    const pr = Math.max(w, h * 1.6) * .9, pcx = w * .5, pcy = h * .9 + pr;
-    x.save(); x.beginPath(); x.arc(pcx, pcy, pr, 0, Math.PI * 2);
-    const pg = x.createLinearGradient(0, pcy - pr, 0, pcy - pr + h * .25);
-    pg.addColorStop(0, "#160f33"); pg.addColorStop(1, "#05040c"); x.fillStyle = pg; x.fill();
-    x.shadowColor = "rgba(56,227,198,.9)"; x.shadowBlur = 40 * k; x.lineWidth = 1.6 * k; x.strokeStyle = "rgba(140,250,230,.85)"; x.stroke(); x.restore();
-    blob(pcx, pcy - pr, w * .5, "56,227,198", .10);
-    const v = x.createRadialGradient(w / 2, h / 2, M * .25, w / 2, h / 2, M * .75);  // vignette
-    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.6)"); x.fillStyle = v; x.fillRect(0, 0, w, h);
+  addEventListener("popstate", () => { const id = location.hash.slice(1); goTo(S[id] ? id : "arrival", true); });
+  function focusChapter(id) {
+    const h = S[id].el.querySelector("h1, h2"); if (!h) return;
+    h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true });
   }
 
-  /* ============================================================
-     Dust: depth particles that stretch into streaks with scroll speed
-     ============================================================ */
-  const dust = $("#dust"), dctx = dust.getContext("2d");
-  let parts = [], vel = 0, lastY = 0;
-  function layoutDust() {
-    dust.width = W * DPR; dust.height = H * DPR;
-    const n = W < 820 ? 80 : 150;
-    parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .2 + Math.random() * .8, tw: Math.random() * 6 }));
-  }
-  function drawDust(t) {
-    const c = dctx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
-    for (const p of parts) {
-      p.y -= vel * p.z * .55 + .05 * p.z;
-      if (p.y < -150) p.y += H + 300; else if (p.y > H + 150) p.y -= H + 300;
-      const len = Math.min(Math.abs(vel) * p.z * 1.6, 160), a = (.25 + .5 * p.z) * (.75 + .25 * Math.sin(t / 700 + p.tw));
-      if (len > 2) {
-        c.strokeStyle = `rgba(210,225,255,${a})`; c.lineWidth = p.z * 1.2;
-        c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x, p.y + len * Math.sign(vel)); c.stroke();
-      } else { c.fillStyle = `rgba(230,235,255,${a})`; c.fillRect(p.x, p.y, p.z * 1.6, p.z * 1.6); }
-    }
-  }
-
-  /* ============================================================
-     Logo: tiles assemble the word, the nebula shows through it, then we zoom
-     through a stroke of the "0" until the nebula fills the screen
-     ============================================================ */
-  const lcv = $("#logo"), lctx = lcv.getContext("2d");
-  const WORD = "5H3NR0N";
-  const L = { fs: 100, font: "", cx: 0, cy: 0, fx: 0, fy: 0, zmax: 40, tiles: [], g: 10 };
-  let introT = 0, introStart = 0;
-  const SHAPES = 6;
-  function layoutLogo() {
-    lcv.width = W * DPR; lcv.height = H * DPR;
-    const m = document.createElement("canvas").getContext("2d");
-    m.font = `900 100px Unbounded`;
-    const w100 = m.measureText(WORD).width;
-    L.fs = Math.min((W * (W < 820 ? .84 : .82)) / w100 * 100, H * .4);
-    L.font = `900 ${L.fs}px Unbounded`;
-    L.cx = W / 2; L.cy = H / 2;
-    // rasterise once at 1x to find the tiles and the zoom point
-    const oc = document.createElement("canvas"); oc.width = W; oc.height = H;
-    const o = oc.getContext("2d", { willReadFrequently: true });
-    o.font = L.font; o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff"; o.fillText(WORD, L.cx, L.cy);
-    const data = o.getImageData(0, 0, W, H).data;
-    const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : data[((y | 0) * W + (x | 0)) * 4 + 3]);
-    // zoom point: the middle of the left stroke of the "0" (6th character)
-    o.font = L.font;
-    const full = o.measureText(WORD).width, left = L.cx - full / 2;
-    const x0 = left + o.measureText(WORD.slice(0, 5)).width, x1 = left + o.measureText(WORD.slice(0, 6)).width;
-    let a = -1, b = -1;
-    for (let x = Math.floor(x0); x < x1; x++) { if (at(x, L.cy) > 128) { if (a < 0) a = x; b = x; } else if (a >= 0) break; }
-    if (a < 0) { a = x0; b = x0 + L.fs * .15; }
-    L.fx = (a + b) / 2; L.fy = L.cy;
-    L.zmax = (Math.hypot(W, H) * 2.4) / Math.max(4, b - a);
-    // tiles for the assemble-in animation
-    L.g = Math.max(8, Math.round(L.fs / 9));
-    L.tiles = [];
-    for (let y = L.g / 2; y < H; y += L.g) for (let x = L.g / 2; x < W; x += L.g) {
-      if (at(x, y) > 100) L.tiles.push({ x, y, s: (Math.random() * SHAPES) | 0, th: Math.random() * .7 + (x / W) * .3 });
-    }
-  }
-
-  // glyph shapes shared by the logo tiles and the wipe
-  function rr(c, x, y, w, h, r) { if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
-  function glyph(c, cx, cy, s, shape) {
-    const t = s * .28, l = s * .9;
-    switch (shape) {
-      case 0: rr(c, cx - t / 2, cy - l / 2, t, l, t / 2); break;                                    // bar
-      case 1: rr(c, cx - t / 2, cy - l / 2, t, l, t / 2); rr(c, cx - l / 2, cy - t / 2, l, t, t / 2); break; // plus
-      case 2: rr(c, cx - l / 2, cy - t / 2, l, t, t / 2); break;                                    // dash
-      case 3: rr(c, cx - s * .4, cy - l / 2, t * .85, l, t / 2); rr(c, cx + s * .4 - t * .85, cy - l / 2, t * .85, l, t / 2); break; // twin
-      case 4: c.moveTo(cx + s * .3, cy); c.arc(cx, cy, s * .3, 0, Math.PI * 2); break;              // dot
-      default: rr(c, cx - l / 2, cy - l / 2, l, t, t / 2); rr(c, cx - t / 2, cy - l / 2, t, l, t / 2); // tee
-    }
-  }
-
-  let logoClear = false;
-  function drawLogo(p) {
-    const c = lctx;
-    c.setTransform(DPR, 0, 0, DPR, 0, 0);
-    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
-    const z = ease(clamp((p - .4) / .5));
-    if (z >= .995) { if (!logoClear) { c.clearRect(0, 0, W, H); logoClear = true; } return; }
-    logoClear = false;
-    c.fillStyle = BG; c.fillRect(0, 0, W, H);
-    if (introT < 1) {                                   // tiles assemble into the word
-      c.fillStyle = INK; c.beginPath();
-      const k = introT * 1.35;
-      for (const t of L.tiles) {
-        const q = clamp((k - t.th) / .35); if (q <= 0) continue;
-        const e = easeOut(q);
-        glyph(c, t.x, t.y, L.g * (.4 + .6 * e), t.s);
-        if (q > .5) { const sz = L.g * (q - .5) * 2.1; rr(c, t.x - sz / 2, t.y - sz / 2, sz, sz, sz * .2); }
-      }
-      c.fill();
-      if (introT > .78) { c.globalAlpha = (introT - .78) / .22; c.font = L.font; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(WORD, L.cx, L.cy); }
+  // keyboard focus moving into another chapter brings that chapter on screen
+  document.addEventListener("focusin", (e) => {
+    if (MODE !== "fx") return;
+    const sc = e.target.closest(".scene"); if (!sc) return;
+    const s = S[sc.id];
+    const post = e.target.closest("#track .post");
+    if (post && s.id === "writing") {
+      const want = clamp((post.offsetLeft + post.offsetWidth / 2 - W / 2) / Math.max(1, trackMax));
+      scrollTo({ top: s.top + (.08 + .8 * want) * s.hold, behavior: "auto" });
+      $(".track-wrap").scrollLeft = 0;
       return;
     }
-    const s = Math.exp(Math.log(L.zmax) * z), m = clamp((p - .1) / .26);
-    c.save();
-    c.translate(L.fx, L.fy); c.scale(s, s); c.translate(-L.fx, -L.fy);
-    c.font = L.font; c.textAlign = "center"; c.textBaseline = "middle";
-    c.globalCompositeOperation = "destination-out"; c.fillText(WORD, L.cx, L.cy);   // letters become windows onto the nebula
-    if (m < 1) { c.globalCompositeOperation = "source-over"; c.globalAlpha = 1 - m; c.fillStyle = INK; c.fillText(WORD, L.cx, L.cy); }
-    c.restore();
-  }
+    const card = e.target.closest(".card");
+    if (card) { scrollTo({ top: S.work.top + (.03 + .94 * (+card.dataset.i / (projects.length - 1))) * S.work.hold, behavior: "auto" }); return; }
+    if (currentSceneAt(scrollY) !== s.idx) scrollTo({ top: settleY(s), behavior: "auto" });
+  });
 
-  /* ============================================================
-     Wipe: glyph tiles cover the screen at each scene seam, then clear
-     ============================================================ */
-  const wcv = $("#wipe"), wctx = wcv.getContext("2d");
-  let cells = [], wg = 40, wipeShown = false;
-  function layoutWipe() {
-    wcv.width = W * DPR; wcv.height = H * DPR;
-    wg = W < 820 ? 30 : 40;
-    cells = [];
-    const cols = Math.ceil(W / wg), rws = Math.ceil(H / wg);
-    for (let r = 0; r < rws; r++) for (let c = 0; c < cols; c++)
-      cells.push({ x: c * wg, y: r * wg, r: clamp((c / cols + r / rws) / 2 * .6 + Math.random() * .4) });
-  }
-  function drawWipe(cov) {
-    const c = wctx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
-    if (cov <= 0) { wipeShown = false; return; }
-    wipeShown = true;
-    c.fillStyle = WIPE;
-    if (cov >= 1) { c.fillRect(0, 0, W, H); return; }
-    c.beginPath();
-    const glints = [];
-    for (const e of cells) {
-      const k = clamp(cov * 1.6 - e.r * .6); if (k <= 0) continue;
-      const sz = wg * easeOut(k) + .5, o = (wg - sz) / 2;
-      c.rect(e.x + o, e.y + o, sz, sz);
-      if (k < .7 && e.r > .55) glints.push(e);
-    }
-    c.fill();
-    c.fillStyle = "rgba(56,227,198,.22)";                // a few dim teal pixels on the leading edge
-    for (const e of glints) c.fillRect(e.x + wg / 2 - 1.5, e.y + wg / 2 - 1.5, 3, 3);
-  }
-  function wipeCoverage(y) {
-    if (REDUCE) return 0;
-    let cov = 0;
-    for (const id of WIPED) {
-      const b = S[id].top, t = (y - (b - H * .28)) / (H * .56);
-      if (t > 0 && t < 1) cov = Math.max(cov, clamp((1 - Math.abs(2 * t - 1)) * 1.9));
-    }
-    return cov;
-  }
-
-  /* ============================================================
-     Layout: sizes that depend on the viewport
-     ============================================================ */
-  let trackW = 0;
-  function layout() {
-    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
-    if (W < 2 || H < 2) return new Promise((res) => setTimeout(() => res(layout()), 120));   // hidden tab: wait for a size
-    document.documentElement.style.setProperty("--H", `${H}px`);   // scenes overlap by exactly one screen
-    S.work.el.style.setProperty("--len", `${(2 + .6 * (projects.length - 1)) * H}px`);
-    S.skills.el.style.setProperty("--len", `${(1.3 + .32 * groups.length) * H}px`);
-    const track = $("#track");
-    trackW = track.scrollWidth;
-    S.writing.el.style.setProperty("--len", `${Math.max(trackW - W, 0) / .8 + H}px`);
-    for (const s of scenes) { s.top = s.el.getBoundingClientRect().top + scrollY; s.len = s.el.offsetHeight; }
-    const docH = document.documentElement.scrollHeight - H;
-    railLinks.forEach((a, i) => (a.style.top = `${(scenes[i].top / docH) * 100}%`));
-    layoutLogo(); layoutWipe(); layoutDust(); paintNebula();
-  }
-
-  /* ============================================================
-     Per-frame update
-     ============================================================ */
-  const prog = (s, y) => clamp((y - s.top) / Math.max(1, s.len - H));
-  let curCh = -1, lastCov = -1, lastCur = -1, wipeStart = 0;
-  const cometEl = $("#comet"), sigLow = $("#sig-low"), sigTags = [...document.querySelectorAll(".sig-tags span")];
-  const arrHud = $(".arr-hud"), reticle = $("#reticle");
-  let factsDone = false;
-
-  function update(now) {
-    const y = scrollY;
-    sy += (y - sy) * (REDUCE ? 1 : .16);
-    if (Math.abs(y - sy) < .1) sy = y;
-    vel += ((y - lastY) - vel) * .2; lastY = y;
-
-    // 01 arrival
-    const pA = prog(S.arrival, sy);
-    if (introStart && introT < 1) introT = clamp((now - introStart) / 1500);
-    if (sy < S.signal.top + H) drawLogo(pA);
-    arrHud.style.opacity = introT < 1 ? 0 : 1 - clamp((pA - .08) / .18);
-
-    // which scene is pinned now; only its stage is shown (scenes overlap by one screen)
-    let cur = 0; scenes.forEach((s, i) => { if (y + H * .5 >= s.top) cur = i; });
-    // nebula is visible behind the transparent scenes (arrival, signal, contact); it swaps under a wipe
-    const nebOn = y < S.about.top || y + H > S.contact.top;
-    neb.style.opacity = nebOn ? 1 : 0;
-    if (nebOn) drawDust(now); else if (dust._on) dctx.clearRect(0, 0, dust.width, dust.height);
-    dust._on = nebOn;
-
-    // 02 signal
-    const pS = prog(S.signal, sy);
-    const lit = Math.round(clamp((pS - .04) / .38) * wordEls.length);
-    wordEls.forEach((w, i) => w.classList.toggle("on", i < lit));
-    sigLow.classList.toggle("on", pS > .44);
-    sigTags.forEach((t, i) => (t.style.opacity = clamp((pS - .1 - i * .12) / .15)));
-    const cp = clamp((pS - .02) / .9), cx = -.15 * W + cp * 1.35 * W, cy = H * (.42 - cp * .3);
-    cometEl.style.transform = `translate(${cx - 220}px, ${cy}px) rotate(${-Math.atan2(.3 * H, 1.35 * W)}rad)`;
-    cometEl.style.opacity = cp > 0 && cp < 1 ? 1 : 0;
-
-    // 03 about
-    const pB = prog(S.about, sy);
-    aboutPs.forEach((p, i) => p.classList.toggle("on", pB > .06 + i * .16));
-    if (!factsDone && pB > .2) { factsDone = true; document.querySelectorAll("#facts dd").forEach((d, i) => setTimeout(() => scramble(d, d.dataset.v, 700), i * 120)); }
-
-    // 04 work: the fan turns
-    const pW = prog(S.work, sy), n = cards.length;
-    const f = clamp((pW - .06) / .82) * (n - 1);
-    const cw = cards[0].offsetWidth, narrow = W < 820;
-    cards.forEach((card, i) => {
-      const d = i - f, ad = Math.abs(d);
-      const tx = d * cw * (narrow ? .78 : .6), tz = -ad * cw * .32, ty = ad * ad * cw * .025, ry = clamp(-d * 24, -70, 70), sc = 1 - Math.min(ad, 3) * .05;
-      card.style.transform = `translate3d(${tx}px,${ty}px,${tz}px) rotateY(${ry}deg) scale(${sc})`;
-      card.style.zIndex = 100 - Math.round(ad * 10);
-      card.style.setProperty("--shade", Math.min(ad * .35, .55).toFixed(2));
-      card.style.opacity = ad > 2.6 ? 0 : 1;
-      const img = card.querySelector("img[data-src]");
-      if (img && y > S.work.top - H * 2 && ad < 2.2) { img.src = img.dataset.src; img.removeAttribute("data-src"); }
-    });
-    const ac = Math.round(f);
-    if (ac !== activeCard) { stopPlaying(); activeCard = ac; renderInfo(ac); }
-
-
-    // 05 toolkit: scrolling steps through the groups
-    const pK = prog(S.skills, sy);
-    const gi = Math.min(groups.length - 1, Math.floor(clamp((pK - .03) / .8) * groups.length));
-    if (gi !== tkCur) { tkCur = gi; renderGroup(gi); }
-
-    // 06 writing: horizontal track
-    const pR = prog(S.writing, sy);
-    const pT = clamp((pR - .1) / .8);
-    $("#track").style.transform = `translate3d(${-pT * Math.max(0, trackW - W)}px,0,0)`;
-    $("#track-fill").style.width = `${pT * 100}%`;
-
-    // wipe
-    if (cur !== lastCur) {
-      if (lastCur >= 0 && !REDUCE && (WIPED.includes(scenes[cur].id) || WIPED.includes(scenes[lastCur].id))) wipeStart = now;
-      lastCur = cur;
-    }
-    const cov = 0;
-    if (cov !== lastCov && (cov > 0 || wipeShown)) drawWipe(cov);
-    lastCov = cov;
-
-    // HUD readouts
-    const docH = document.documentElement.scrollHeight - H;
-    reticle.style.top = `${clamp(y / docH) * 100}%`;
-    $("#read-y").textContent = `Y ${pad(Math.round(y), 5)}`;
-    const ch = cur;
-    if (ch !== curCh) {
-      curCh = ch;
-      $("#read-ch").textContent = `CH ${pad(ch + 1)} / ${pad(scenes.length)}`;
-      scramble($("#read-name"), scenes[ch].name, 500);
-      railLinks.forEach((a, i) => a.classList.toggle("on", i === ch));
-    }
-  }
-
-  function loop(now) { requestAnimationFrame(loop); if (ready) update(now); }
-
-  // cards: clicking a side card turns the fan to it
+  // fan cards: pick a project directly
   cards.forEach((card, i) => {
-    const go = () => {
-      if (i === activeCard) { const L2 = projects[i].links || {}; const u = L2.live || L2.code; if (u) open(u, "_blank", "noopener"); return; }
-      const p = .06 + (i / (cards.length - 1)) * .82;
-      scrollTo({ top: S.work.top + p * (S.work.len - H) + 2, behavior: "smooth" });
-    };
+    const go = () => { if (MODE !== "fx") return; scrollTo({ top: S.work.top + (.03 + .94 * (i / (projects.length - 1))) * S.work.hold + 1, behavior: REDUCE ? "auto" : "smooth" }); };
     card.addEventListener("click", go);
     card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
 
+  // toolkit: a click wins over the scroll position until the scroll arrives
+  $$("#tk-groups button").forEach((b) => b.addEventListener("click", () => {
+    const i = +b.dataset.g;
+    renderGroup(i);
+    if (MODE !== "fx") return;
+    tkLock = { i, t: performance.now() };
+    const s = S.skills, p = .02 + .9 * ((i + .5) / groups.length);
+    scrollTo({ top: s.top + p * s.hold, behavior: REDUCE ? "auto" : "smooth" });
+  }));
+
+  // index overlay with a focus trap; Escape returns focus to the button
+  const indexEl = $("#index"), indexBtn = $("#index-btn");
+  function openIndex() { indexEl.hidden = false; indexBtn.setAttribute("aria-expanded", "true"); indexBtn.textContent = "CLOSE"; $("a", indexEl).focus(); }
+  function closeIndex(returnFocus = true) {
+    if (indexEl.hidden) return;
+    indexEl.hidden = true; indexBtn.setAttribute("aria-expanded", "false"); indexBtn.textContent = "INDEX";
+    if (returnFocus) indexBtn.focus();
+  }
+  indexBtn.addEventListener("click", () => (indexEl.hidden ? openIndex() : closeIndex()));
+  addEventListener("keydown", (e) => {
+    if (indexEl.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closeIndex(); return; }
+    if (e.key === "Tab") {
+      const f = [indexBtn, ...$$("a", indexEl)], i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+
   let rt;
-  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - W) > 2 || Math.abs(innerHeight - H) > 120) { layout(); lastCov = -1; } }, 150); });
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (Math.abs(innerWidth - W) < 2 && Math.abs(innerHeight - H) < 2) return;
+      // keep the reader in the same chapter at the same relative position
+      const y = scrollY, c = currentSceneAt(y), s = scenes[c];
+      const frac = MODE === "fx" ? (y - s.top) / Math.max(1, s.hold + s.exit) : 0;
+      const ret = layout();
+      const restore = () => scrollTo(0, MODE === "fx" ? s.top + frac * (s.hold + s.exit) : flowTops[c]);
+      ret instanceof Promise ? ret.then(restore) : restore();
+    }, 150);
+  });
+
+  // read-only geometry for tests and debugging
+  window.__chapters = () => ({ mode: MODE, H, scenes: scenes.map((s) => ({ id: s.id, top: s.top, hold: s.hold, exit: s.exit, flowTop: flowTops[s.idx] })) });
 
   /* ============================================================
-     Loader
+     Boot: terminal progress, then the line settles into the frame
      ============================================================ */
-  const paths = ["5H3NRON.SYS/BOOT/", "5H3NRON.SYS/SCAN/NEBULA/DENSITY", "5H3NRON.SYS/SECTOR-07/SIGNAL/", "5H3NRON.SYS/MODELS/YOLO/WEIGHTS", "5H3NRON.SYS/ARCHIVE/WRITEUPS/APK", "5H3NRON.SYS/CORE/READY"];
+  const paths = ["5H3NRON.SYS/BOOT/", "5H3NRON.SYS/RENDER/LIGHT/GLASS", "5H3NRON.SYS/SECTOR-07/SIGNAL/", "5H3NRON.SYS/MODELS/YOLO/WEIGHTS", "5H3NRON.SYS/ARCHIVE/WRITEUPS/APK", "5H3NRON.SYS/CORE/READY"];
+  const deep = S[location.hash.slice(1)] ? location.hash.slice(1) : "";
+  const MIN_T = REDUCE || deep ? 250 : 900;
   const t0 = performance.now();
-  let shown = 0, target = 8;
+  let shown = 0, target = 8, booted = false;
   const pctEl = $("#ld-pct"), fillEl = $("#ld-fill"), pathEl = $("#ld-path");
   const tick = setInterval(() => {
-    const minT = clamp((performance.now() - t0) / 1700) * 100;
-    shown = Math.min(target, minT, shown + 3 + Math.random() * 6);
+    shown = Math.min(target, clamp((performance.now() - t0) / MIN_T) * 100, shown + 6 + Math.random() * 8);
     pctEl.textContent = Math.floor(shown);
     fillEl.style.width = `${shown}%`;
     pathEl.textContent = paths[Math.min(paths.length - 1, Math.floor(shown / (100 / paths.length)))];
-    if (shown >= 100) { clearInterval(tick); finish(); }
-  }, 60);
+    if (shown >= 100 && booted) { clearInterval(tick); finish(); }
+  }, 50);
 
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = i.onerror = res; i.src = src; });
-  Promise.all([
-    document.fonts.load("900 100px Unbounded").then(() => (target = Math.max(target, 45))),
-    document.fonts.ready,
-    loadImg("assets/logo.png"),
-    loadImg(projects[0].image || projects[0].links?.demo || "assets/logo.png").then(() => (target = Math.max(target, 70)))
-  ]).then(() => layout()).then(() => { target = 100; });
+  const timeout = (ms) => new Promise((res) => setTimeout(res, ms));
+  Promise.race([
+    Promise.all([document.fonts.load("900 100px Unbounded").catch(() => {}), document.fonts.ready, loadImg("assets/logo.png"), loadImg(`assets/bg/glass-${innerWidth * Math.min(devicePixelRatio || 1, 2) > 1300 ? 2560 : 1280}.jpg`)]),
+    timeout(3500)                                            // slow or failed media never blocks the page
+  ]).then(() => { target = 70; return layout(); })
+    .catch((err) => { console.error("Layout failed, showing the plain page:", err); fallback(); })
+    .finally(() => { target = 100; booted = true; });
+  setTimeout(() => {                                         // watchdog: the loader can never hang
+    if (ready) return;
+    if (!booted) { console.warn("Boot took too long, showing the page anyway"); try { layout(); } catch { fallback(); } }
+    target = 100; booted = true; shown = 100;
+  }, 6000);
+
+  // glyph shapes the tiles take while they travel (bar, plus, dash, twin bars, dot, tee)
+  function rr(c, x, y, w, h, r) { if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  function glyph(c, cx, cy, sz, shape) {
+    const t = sz * .28, l = sz * .9;
+    switch (shape) {
+      case 0: rr(c, cx - t / 2, cy - l / 2, t, l, t / 2); break;
+      case 1: rr(c, cx - t / 2, cy - l / 2, t, l, t / 2); rr(c, cx - l / 2, cy - t / 2, l, t, t / 2); break;
+      case 2: rr(c, cx - l / 2, cy - t / 2, l, t, t / 2); break;
+      case 3: rr(c, cx - sz * .4, cy - l / 2, t * .85, l, t / 2); rr(c, cx + sz * .4 - t * .85, cy - l / 2, t * .85, l, t / 2); break;
+      case 4: c.moveTo(cx + sz * .3, cy); c.arc(cx, cy, sz * .3, 0, Math.PI * 2); break;
+      default: rr(c, cx - l / 2, cy - l / 2, l, t, t / 2); rr(c, cx - t / 2, cy - l / 2, t, l, t / 2);
+    }
+  }
+  function tileIntro(done) {
+    const wm = $("#wordmark"), span = wm.firstElementChild;
+    const r = span.getBoundingClientRect(), fs = parseFloat(getComputedStyle(wm).fontSize);
+    if (!r.width || !fs) { done(); return; }
+    const font = `900 ${fs}px Unbounded`, ls = `${(-.01 * fs).toFixed(2)}px`, tx0 = r.left + r.width / 2;
+    const setText = (ctx) => { ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; if ("letterSpacing" in ctx) ctx.letterSpacing = ls; };
+    // put the canvas text on the same baseline the browser uses: with line-height 1 the font's
+    // ascent + descent are centred in the line box, and the baseline sits one ascent below that
+    const probe = document.createElement("canvas").getContext("2d"); setText(probe);
+    const fm = probe.measureText("5H3NR0N"), fA = fm.fontBoundingBoxAscent || fs * .9, fD = fm.fontBoundingBoxDescent || fs * .25;
+    const ty0 = r.top + (r.height - (fA + fD)) / 2 + fA;
+    // where the letters are: rasterise the word at its real size and position
+    const off = document.createElement("canvas"); off.width = W; off.height = H;
+    const o = off.getContext("2d", { willReadFrequently: true });
+    setText(o); o.fillStyle = "#fff"; o.fillText("5H3NR0N", tx0, ty0);
+    const data = o.getImageData(0, 0, W, H).data;
+    const g = Math.max(8, Math.round(fs / 10));
+    const tiles = [];
+    for (let y = Math.floor(r.top - g); y < r.bottom + g; y += g) for (let x = Math.floor(r.left - g); x < r.right + g; x += g) {
+      const cx = x + g / 2, cy = y + g / 2;
+      if (cx < 0 || cy < 0 || cx >= W || cy >= H) continue;
+      if (data[((cy | 0) * W + (cx | 0)) * 4 + 3] > 90) tiles.push({ tx: cx, ty: cy });
+    }
+    if (!tiles.length) { done(); return; }
+    const lx1 = W * .22, lx2 = W * .78, ly = H * .5;
+    const minX = Math.min(...tiles.map((t) => t.tx)), spanX = Math.max(1, Math.max(...tiles.map((t) => t.tx)) - minX);
+    tiles.forEach((t) => {
+      const u = (t.tx - minX) / spanX;
+      t.sx = lx1 + (lx2 - lx1) * Math.random(); t.sy = ly;                     // where it leaves the progress line
+      t.px = W * (.04 + .92 * Math.random()); t.py = H * (.08 + .84 * Math.random());   // where it roams on the page
+      t.ph = Math.random() * Math.PI * 2; t.amp = 12 + Math.random() * 40;     // gentle drift while roaming
+      t.b = Math.random() * .07;                                                 // burst stagger
+      t.d = .42 + .2 * u + Math.random() * .04;                                  // return: left letters first; every tile lands by 92%
+      t.spin = (Math.random() - .5) * 9; t.shape = (Math.random() * 6) | 0;
+    });
+    const mk = () => { const cv = document.createElement("canvas"); cv.width = W * DPR; cv.height = H * DPR; const x = cv.getContext("2d"); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [cv, x]; };
+    const [cv, c] = mk(), [layer, lc] = mk();
+    cv.className = "intro-cv"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    setText(lc);
+    const DUR = 2800, t0 = performance.now();
+    wm.style.opacity = 0;
+    const tileAt = (t, T) => {
+      // burst from the line to the roaming spot, drift there, then return to the letter
+      const bq = easeOut(clamp((T - .02 - t.b) / .22));
+      const drift = clamp((T - .1) / .5);
+      let x = t.sx + (t.px - t.sx) * bq + Math.sin(T * 9 + t.ph) * t.amp * drift;
+      let y = t.sy + (t.py - t.sy) * bq + Math.cos(T * 7 + t.ph) * t.amp * .6 * drift;
+      const q = clamp((T - t.d) / .26), e = easeIO(q);
+      x += (t.tx - x) * e; y += (t.ty - y) * e;
+      return { x, y, q, rot: t.spin * (1 - e) * bq };
+    };
+    const step = (now) => {
+      const T = clamp((now - t0) / DUR);
+      c.clearRect(0, 0, W, H);
+      const lineA = 1 - clamp(T / .06);
+      if (lineA > 0) { c.globalAlpha = lineA; c.fillStyle = "#eceaf6"; c.fillRect(lx1, ly, lx2 - lx1, 1); c.globalAlpha = 1; }
+      // in flight: small rotating glyphs
+      c.fillStyle = "#eceaf6";
+      lc.setTransform(DPR, 0, 0, DPR, 0, 0); lc.globalCompositeOperation = "source-over"; lc.clearRect(0, 0, W, H); lc.fillStyle = "#eceaf6";
+      const M = sm(clamp((T - .86) / .1));                       // melt: once all blocks have landed, they grow and merge
+      lc.beginPath();
+      for (const t of tiles) {
+        const p = tileAt(t, T);
+        if (p.q >= 1) { const z = g * (1 + .8 * M); lc.rect(p.x - z / 2, p.y - z / 2, z, z); continue; }
+        const sz = g * (.45 + .45 * Math.min(1, T * 4)) * (1 + .2 * p.q);
+        c.setTransform(DPR, 0, 0, DPR, p.x * DPR, p.y * DPR); c.rotate(p.rot);
+        c.beginPath(); if (p.q > .8) rr(c, -sz / 2, -sz / 2, sz, sz, sz * .2); else glyph(c, 0, 0, sz, t.shape); c.fill();
+      }
+      c.setTransform(DPR, 0, 0, DPR, 0, 0);
+      lc.fill();
+      if (M > 0) { lc.globalAlpha = M; lc.fillText("5H3NR0N", tx0, ty0); lc.globalAlpha = 1; }
+      // landed blocks are shaped by the real letterforms, so they become the letters rather than sit next to them
+      lc.globalCompositeOperation = "destination-in"; lc.fillText("5H3NR0N", tx0, ty0); lc.globalCompositeOperation = "source-over";
+      c.drawImage(layer, 0, 0, W, H);
+      const swap = clamp((T - .96) / .04);                          // identical shapes: the HTML letters take over
+      wm.style.opacity = swap.toFixed(3);
+      cv.style.opacity = (1 - swap).toFixed(3);
+      if (T < 1) requestAnimationFrame(step);
+      else { cv.remove(); wm.style.opacity = ""; done(); }
+    };
+    requestAnimationFrame(step);
+  }
 
   function finish() {
-    ready = true;
-    lastCov = 0;
+    const loader = $("#loader");
+    ready = true; dirty = true;
+    if (deep) { goTo(deep, true); introP = 1; }
+    else scrollTo(0, 0);
     document.body.classList.remove("is-loading");
-    $("#loader").classList.add("done");
-    // the loader dissolves into glyph tiles of the same colour
-    const s0 = performance.now();
-
-    introStart = performance.now() + (REDUCE ? -5000 : 350);
-    requestAnimationFrame(loop);
+    if (REDUCE || MODE === "flow" || deep) { loader.classList.add("done"); introP = 1; }
+    else {
+      // the loader clears and its progress line dissolves into tiles that build the wordmark;
+      // name, focus areas, coordinates and "Scroll to enter" settle in as the letters land
+      loader.classList.add("done");
+      introStart = performance.now() + 2500;
+      try { tileIntro(() => {}); } catch (err) { console.error(err); $("#wordmark").style.opacity = ""; }
+    }
+    if (deep) setTimeout(() => focusChapter(deep), 50);
+    requestAnimationFrame(frame);
   }
 })();

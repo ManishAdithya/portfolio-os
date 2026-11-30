@@ -10,12 +10,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261130l" />
 </head>
 <body class="is-loading">
-  <!-- Fixed background layers -->
-  <canvas id="nebula" class="layer nebula" aria-hidden="true"></canvas>
-  <canvas id="dust" class="layer dust" aria-hidden="true"></canvas>
+  <!--
+    Layers, back to front:
+      .void        atmosphere seen in the gap between two panels during a handoff
+      main .stage  one per chapter; in motion mode each is a fixed panel the scroll drives
+      .relay       decorative line that hands Toolkit over to Writing
+      .hud / .top  the stable foreground: frame, rail, readouts, logo, Index
+    Without JavaScript (or with reduced motion) the chapters are ordinary sections in normal flow.
+  -->
+  <div class="void" aria-hidden="true"></div>
 
   <!-- Loader -->
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -27,14 +33,15 @@
   </div>
 
   <!-- HUD: frame, rail, readouts -->
-  <div class="hud" aria-hidden="false">
+  <div class="hud">
     <div class="frame" aria-hidden="true"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
     <nav class="rail" id="rail" aria-label="Chapters"></nav>
-    <div class="hud-bl" aria-hidden="true"><span id="read-y">Y 0000</span><span id="read-ch">CH 01 / 07</span></div>
+    <div class="hud-bl" aria-hidden="true"><span id="read-y">Y 00000</span><span id="read-ch">CH 01 / 07</span></div>
     <div class="hud-br" aria-hidden="true"><span class="dot"></span><span id="read-name">ARRIVAL</span></div>
   </div>
+  <div class="relay" id="relay" aria-hidden="true"><i></i></div>
 
-  <!-- Header: the logo and buttons look the same on every scene -->
+  <!-- Header: the logo and Index look the same on every scene -->
   <header class="top">
     <a class="brand" href="#arrival" aria-label="Back to start"><img src="assets/logo.png" alt="" /><span>5H3NR0N</span></a>
     <div class="top-r">
@@ -43,7 +50,7 @@
   </header>
 
   <!-- Index overlay -->
-  <div class="index" id="index" hidden>
+  <div class="index" id="index" role="dialog" aria-modal="true" aria-label="Chapter index" hidden>
     <div class="index-in">
       <p class="mono dim">// INDEX</p>
       <ol id="index-list"></ol>
@@ -51,40 +58,39 @@
     </div>
   </div>
 
-  <!-- Glyph wipe between scenes -->
-  <canvas id="wipe" class="layer wipe" aria-hidden="true"></canvas>
-
   <main>
-    <!-- 01 Arrival: the logotype, then you fly through it -->
-    <section class="scene" id="arrival" data-name="ARRIVAL" style="--len: 230vh" aria-label="Introduction">
+    <!-- 01 Arrival -->
+    <section class="scene" id="arrival" data-name="ARRIVAL" aria-label="Introduction">
       <div class="stage">
-        <canvas id="logo" class="logo-cv" aria-hidden="true"></canvas>
         <h1 class="sr">5H3NR0N, Manish Adithya P V</h1>
+        <p class="wordmark" id="wordmark" aria-hidden="true"><span>5H3NR0N</span></p>
         <div class="arr-hud mono">
-          <span class="a1" id="arr-a1">MANISH ADITHYA P V</span>
-          <span class="a2">AI / ML · SOFTWARE · SECURITY</span>
-          <span class="a3">17.38&deg;N 78.48&deg;E // HYDERABAD</span>
-          <span class="a4" id="arr-hint">SCROLL TO ENTER <i></i></span>
+          <span class="a1" data-read="2">MANISH ADITHYA P V</span>
+          <span class="a2" data-read="2">AI / ML · SOFTWARE · SECURITY</span>
+          <span class="a3" data-read="2">17.38&deg;N 78.48&deg;E // HYDERABAD</span>
+          <span class="a4" data-read="3">SCROLL TO ENTER <i></i></span>
         </div>
       </div>
     </section>
 
-    <!-- 02 Signal: who I am, over the nebula -->
-    <section class="scene" id="signal" data-name="SIGNAL" style="--len: 190vh" aria-labelledby="signal-h">
+    <!-- 02 Signal -->
+    <section class="scene space" id="signal" data-name="SIGNAL" aria-labelledby="signal-h">
       <div class="stage">
-        <div class="comet" id="comet" aria-hidden="true"></div>
+        <div class="sky" aria-hidden="true"></div>
+        <div class="stars" aria-hidden="true"></div>
+        <div class="horizon" aria-hidden="true"></div>
         <div class="sig">
-          <p class="mono tag">// TRANSMISSION 01</p>
-          <h2 id="signal-h" class="words"></h2>
-          <div class="sig-low" id="sig-low">
-            <p id="sig-lede"></p>
-            <div class="ctas">
-              <a class="btn" href="#work">SEE MY WORK <span>&rarr;</span></a>
+          <p class="mono tag" data-read="2">// TRANSMISSION 01</p>
+          <h2 id="signal-h" data-mask>I am Manish Adithya. <span class="hl">Applied machine learning and software development.</span></h2>
+          <div class="sig-low">
+            <p id="sig-lede" data-read="2">Final year Computer Science student at Amrita Vishwa Vidyapeetham. I build machine learning systems for real problems and am also into security.</p>
+            <div class="ctas" data-read="3">
+              <a class="btn" href="#work">SEE MY WORK <span aria-hidden="true">&rarr;</span></a>
               <a class="btn ghost" href="#contact">GET IN TOUCH</a>
             </div>
           </div>
         </div>
-        <div class="sig-tags mono" aria-hidden="true">
+        <div class="sig-tags mono" aria-hidden="true" data-read="2">
           <span>ORIGIN // AMRITA VISHWA VIDYAPEETHAM</span>
           <span>SIGNAL // STRONG</span>
           <span>STATUS // FINAL YEAR</span>
@@ -93,14 +99,21 @@
     </section>
 
     <!-- 03 About -->
-    <section class="scene solid dark grid-bg" id="about" data-name="ABOUT" style="--len: 170vh" aria-labelledby="about-h">
+    <section class="scene grid-bg" id="about" data-name="ABOUT" aria-labelledby="about-h">
       <div class="stage">
+        <div class="bgimg bg-fins" aria-hidden="true"></div>
+        <!-- motion mode: the Signal nebula carried into About; it shrinks into the slot below the headline -->
+        <div class="about-media" aria-hidden="true">
+          <div class="media-in"><div class="sky"></div><div class="stars"></div><div class="horizon"></div></div>
+          <svg class="medge" focusable="false"><path /></svg>
+        </div>
         <div class="about">
           <div class="about-l">
-            <p class="mono tag">03 // ABOUT</p>
-            <h2 id="about-h">Building ideas into <em>impactful digital experiences</em></h2>
+            <p class="mono tag" data-read="2">03 // ABOUT</p>
+            <h2 id="about-h" data-mask>Building ideas into <em>impactful digital experiences</em></h2>
+            <div class="about-slot" id="about-slot" aria-hidden="true"><div class="slot-img"></div></div>
           </div>
-          <div class="about-r">
+          <div class="about-r" data-read="2">
             <div class="about-text" id="about-text"></div>
             <dl class="facts mono" id="facts"></dl>
           </div>
@@ -108,29 +121,34 @@
       </div>
     </section>
 
-    <!-- 04 Work: a fan of cards that turns as you scroll -->
-    <section class="scene solid violet" id="work" data-name="WORK" aria-labelledby="work-h">
+    <!-- 04 Work -->
+    <section class="scene violet" id="work" data-name="WORK" aria-labelledby="work-h">
       <div class="stage">
+        <div class="bgimg bg-teal" aria-hidden="true"></div>
         <div class="work-head">
-          <h2 id="work-h">Things<br />I've shipped.</h2>
-          <p class="mono tag" id="work-count"></p>
+          <h2 id="work-h" data-mask>Things<br />I've shipped.</h2>
+          <p class="mono tag" id="work-count" data-read="2"></p>
         </div>
+        <!-- motion mode: a turning fan with one detail panel -->
         <div class="fan" id="fan"></div>
-        <div class="work-info" id="work-info" aria-live="polite"></div>
+        <div class="work-info" id="work-info" aria-live="polite" data-read="3"></div>
+        <!-- normal flow (phones, reduced motion, no motion): every project as a card -->
+        <div class="work-list" id="work-list"></div>
       </div>
     </section>
 
-    <!-- 05 Toolkit: giant rows that slide -->
-    <section class="scene solid dark" id="skills" data-name="TOOLKIT" aria-labelledby="skills-h">
+    <!-- 05 Toolkit -->
+    <section class="scene" id="skills" data-name="TOOLKIT" aria-labelledby="skills-h">
       <div class="stage">
+        <div class="bgimg bg-ribbons" aria-hidden="true"></div>
         <div class="tk">
           <div class="tk-l">
-            <p class="mono tag">05 // TOOLKIT</p>
-            <h2 id="skills-h">What I<br />work with</h2>
-            <ol class="tk-groups" id="tk-groups"></ol>
+            <p class="mono tag" data-read="2">05 // TOOLKIT</p>
+            <h2 id="skills-h" data-mask>What I<br />work with</h2>
+            <ol class="tk-groups" id="tk-groups" data-read="2"></ol>
             <div class="tk-all" id="tk-all"></div>
           </div>
-          <div class="tk-r">
+          <div class="tk-r" data-read="3">
             <span class="tk-big" id="tk-big" aria-hidden="true">01</span>
             <p class="mono tag" id="tk-cap"></p>
             <ul class="tk-items" id="tk-items" aria-live="polite"></ul>
@@ -139,40 +157,48 @@
       </div>
     </section>
 
-    <!-- 06 Writing: a horizontal track -->
-    <section class="scene solid dusk" id="writing" data-name="WRITING" aria-labelledby="writing-h">
+    <!-- 06 Writing -->
+    <section class="scene dusk" id="writing" data-name="WRITING" aria-labelledby="writing-h">
       <div class="stage">
-        <div class="track" id="track">
-          <div class="panel intro-panel">
-            <p class="mono tag">06 // WRITING</p>
-            <h2 id="writing-h">Security<br />write-ups</h2>
-            <p>Android malware teardowns and CTF solutions, published on Medium.</p>
-            <p class="mono dim">SCROLL &rarr;</p>
+        <div class="bgimg bg-waves" aria-hidden="true"></div>
+        <div class="track-wrap">
+          <div class="track" id="track">
+            <div class="panel intro-panel">
+              <p class="mono tag" data-read="2">06 // WRITING</p>
+              <h2 id="writing-h" data-mask>Security<br />write-ups</h2>
+              <p data-read="2">Android malware teardowns and CTF solutions, published on Medium.</p>
+              <p class="mono dim hint" data-read="3">SCROLL &rarr;</p>
+            </div>
           </div>
         </div>
-        <div class="track-bar"><i id="track-fill"></i></div>
+        <div class="track-bar" data-read="3"><i id="track-fill"></i></div>
       </div>
     </section>
 
-    <!-- 07 Contact: back to the nebula -->
-    <section class="scene" id="contact" data-name="CONTACT" style="--len: 130vh" aria-labelledby="contact-h">
+    <!-- 07 Contact -->
+    <section class="scene space" id="contact" data-name="CONTACT" aria-labelledby="contact-h">
       <div class="stage">
+        <div class="sky" aria-hidden="true"></div>
+        <div class="stars" aria-hidden="true"></div>
+        <div class="horizon" aria-hidden="true"></div>
         <div class="contact">
-          <p class="mono tag">07 // CONTACT</p>
-          <h2 id="contact-h">Let's build<br />something.</h2>
-          <p class="lead">Open to internships and collaborations.</p>
-          <div class="ctas">
+          <p class="mono tag" data-read="2">07 // CONTACT</p>
+          <h2 id="contact-h" data-mask>Let's build<br />something.</h2>
+          <p class="lead" data-read="2">Open to internships and collaborations.</p>
+          <div class="ctas" data-read="3">
             <a class="btn" id="mail-btn"><span id="mail-txt"></span></a>
             <button class="btn ghost" id="copy-btn" type="button">COPY EMAIL</button>
           </div>
-          <div class="socials mono" id="socials"></div>
+          <div class="socials mono" id="socials" data-read="3"></div>
         </div>
-        <footer class="foot mono"><span id="foot-name"></span><span>BUILT FROM SCRATCH · HTML / CSS / JS</span></footer>
+        <footer class="foot mono" data-read="3"><span id="foot-name"></span><span>BUILT FROM SCRATCH · HTML / CSS / JS</span></footer>
       </div>
     </section>
   </main>
 
-  <script src="content.js"></script>
-  <script src="main.js"></script>
+  <!-- last-resort safety: if the main script ever fails, never leave the loader on screen -->
+  <script>setTimeout(function () { var b = document.body; if (b.classList.contains("is-loading")) { b.classList.remove("is-loading"); var l = document.getElementById("loader"); if (l) l.classList.add("done"); } }, 8000);</script>
+  <script src="content.js?v=20261130l"></script>
+  <script src="main.js?v=20261130l"></script>
 </body>
 </html>
