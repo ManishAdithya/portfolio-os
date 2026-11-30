@@ -211,5 +211,5 @@
   }, {threshold:.1});
   document.querySelectorAll('.reveal').forEach(node => reveals.observe(node));
   applyMode();
-  if (cinematic && !location.hash && scrollY < 20) root.classList.add('intro-play');
+  if (motion && !location.hash && scrollY < 20) root.classList.add('intro-play');   // the curtain plays on phones too
 })();

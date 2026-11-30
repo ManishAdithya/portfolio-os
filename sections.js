@@ -30,8 +30,8 @@
       if (on && top < H * 1.02 && top > -t.h) {
         const e = sm(clamp((H - top) / (H * .8)));
         if (e < 1) {
-          const tilt = small ? 2.2 : 2.8, inset = (small ? 14 : 4 * innerWidth / 100) * (1 - e), cut = (small ? 28 : 56) * (1 - e);
-          tf = `translate3d(0,${((1 - e) * (small ? 30 : 60)).toFixed(1)}px,0) rotate(${(-tilt * (1 - e)).toFixed(3)}deg) scale(${((small ? .9 : .86) + (small ? .1 : .14) * e).toFixed(4)})`;
+          const tilt = small ? 4 : 2.8, inset = (small ? 20 : 4 * innerWidth / 100) * (1 - e), cut = (small ? 36 : 56) * (1 - e);
+          tf = `translate3d(0,${((1 - e) * (small ? 80 : 60)).toFixed(1)}px,0) rotate(${(-tilt * (1 - e)).toFixed(3)}deg) scale(${((small ? .84 : .86) + (small ? .16 : .14) * e).toFixed(4)})`;
           const x1 = inset, x2 = t.w - inset, y2 = t.h;
           cp = `polygon(${x1}px 0, ${x2 - cut}px 0, ${x2}px ${cut}px, ${x2}px ${y2}px, ${x1 + cut}px ${y2}px, ${x1}px ${y2 - cut}px)`;
         }
@@ -47,5 +47,7 @@
   document.fonts?.ready.then(() => { measure(); schedule(); });
   new MutationObserver(() => { measure(); schedule(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
   addEventListener('portfolio-layout', () => { measure(); schedule(); });
+  // lazy images and rendered content change the page height after load; keep the cached tops true
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); schedule(); }).observe(document.querySelector('main') || document.body);
   measure(); schedule();
 })();
