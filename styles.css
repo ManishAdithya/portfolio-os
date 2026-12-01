@@ -73,7 +73,6 @@ h1 { font-size: clamp(80px,17.5vw,290px); letter-spacing: -.035em; line-height: 
 h1 > span { display: block; }
 .hero-word { white-space: nowrap; }
 .hero-word > span { display: inline-block; will-change: transform; }
-.hero-name { font: 500 1.15rem/1.5 var(--body); letter-spacing: 0; margin-top: 22px; }
 .hero-bottom { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 110px; display: flex; justify-content: space-between; align-items: end; gap: 30px; opacity: var(--title-opacity,1); }
 .hero-bottom p { font-size: 1rem; max-width: 370px; color: #d6e0db; }
 .enter-link { display: flex; align-items: center; gap: 45px; border-bottom: 1px solid var(--cream); padding: 16px 0; font-size: .9rem; }
@@ -277,7 +276,6 @@ dialog[open] { animation: dialog-in .3s ease-out; }
   .hero-title { top: 33%; left: 28px; right: 20px; }
   .hero-title .eyebrow { font-size: .7rem; margin-bottom: 20px; }
   h1 { font-size: 17vw; line-height: .94; }
-  .hero-name { font-size: 1rem; margin-top: 16px; }
   .hero-bottom { bottom: 115px; display: block; }
   .hero-bottom p { max-width: 285px; font-size: .9rem; }
   .enter-link { margin-top: 20px; width: max-content; gap: 32px; }
@@ -361,7 +359,7 @@ dialog[open] { animation: dialog-in .3s ease-out; }
 .intro-play .intro-gate > div:nth-child(2) { animation: gate-right 1.4s cubic-bezier(.76,0,.24,1) both; }
 .intro-play .intro-gate > span { animation: gate-word 1.4s both; }
 .hero-grid { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,transparent calc(50% - .5px),#edf0e91c 50%,transparent calc(50% + .5px)); opacity: var(--intro-opacity,1); }
-.hero-intro, .hero-title > .eyebrow, .hero-name, .hero-bottom, .scroll-cue { opacity: var(--intro-opacity,1); }
+.hero-intro, .hero-title > .eyebrow, .hero-bottom, .scroll-cue { opacity: var(--intro-opacity,1); }
 .hero-shade { opacity: var(--shade-opacity,1); }
 .hero-story { position: absolute; left: var(--gutter); top: 18%; bottom: 90px; width: 48%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(12px,1.8svh,20px); color: var(--ink); visibility: hidden; opacity: var(--story-opacity,0); transform: translateY(var(--story-y,60px)); pointer-events: none; }
 .hero-story h2 { font-size: clamp(54px,min(7.2vw,9.4svh),124px); line-height: .87; margin: 0; }
@@ -462,7 +460,6 @@ dialog[open] { animation: dialog-in .3s ease-out; }
 }
 @media (max-width:700px) {
   .hero-title .eyebrow { max-width: 280px; }
-  .hero-name { font-size: 1rem; }
   .hero-intro { top: 110px; }
   .hero-bottom { bottom: 115px; }
   .about-heading h2 { font-size: 15vw; }
