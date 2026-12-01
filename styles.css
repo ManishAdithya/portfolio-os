@@ -152,9 +152,9 @@ h1 > span { display: block; }
 .skill-group h3 { font: 400 .8rem var(--mono); text-transform: uppercase; color: var(--copper); margin-bottom: 18px; }
 .skill-group ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 7px; font-size: 1.1rem; }
 .orbital { width: 260px; height: 260px; position: relative; margin: 60px 0 0 20px; display: grid; place-items: center; }
-.orbital > div { position: absolute; inset: 0; border: 1px solid #a7d6ca66; border-radius: 50%; transform: rotateX(55deg) rotateZ(-25deg); animation: orbit 6s linear infinite; }
-.orbital > div:nth-child(2) { transform: rotateY(55deg) rotateZ(25deg); animation-direction: reverse; animation-duration: 8s; }
-.orbital > div:nth-child(3) { inset: 30px; border-color: var(--copper); animation-duration: 10s; }
+.orbital > div { --tilt: rotateX(62deg); position: absolute; inset: 0; border: 1px solid #a7d6ca66; border-radius: 50%; transform: rotateZ(0deg) var(--tilt); animation: orbit 6s linear infinite; }
+.orbital > div:nth-child(2) { --tilt: rotateY(62deg); animation-direction: reverse; animation-duration: 8s; }
+.orbital > div:nth-child(3) { --tilt: rotateX(48deg) rotateY(-20deg); inset: 30px; border-color: var(--copper); animation-duration: 10s; }
 .orbital > img { width: 120px; height: 120px; object-fit: contain; border-radius: 50%; }
 .writing { padding: 100px var(--gutter); }
 .writing-heading { display: grid; grid-template-columns: 1.6fr 1fr; gap: 80px; align-items: end; }
@@ -226,7 +226,7 @@ dialog[open] { animation: dialog-in .3s ease-out; }
 .motion-off .hero-bottom, .motion-off .scroll-cue { opacity: 1 !important; }
 @keyframes scan { 0%,100% { transform: translateY(-100px); opacity: 0; } 40%,60% { opacity: .4; } 90% { transform: translateY(300px); } }
 @keyframes track { from { transform: translateX(-18px); } to { transform: translateX(65px); } }
-@keyframes orbit { to { transform: rotateX(55deg) rotateY(25deg) rotateZ(360deg); } }
+@keyframes orbit { from { transform: rotateZ(0deg) var(--tilt); } to { transform: rotateZ(360deg) var(--tilt); } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
 
 @media (min-width:1700px) {
@@ -435,6 +435,13 @@ dialog[open] { animation: dialog-in .3s ease-out; }
 .cinematic .project-media { transform: perspective(1400px) translateX(var(--media-x,0px)) rotateY(var(--media-rotate,0deg)) scale(var(--media-scale,1)); }
 .cinematic .project-media, .cinematic .project-info { will-change: transform; }
 .cinematic .project-image-wrap { max-height: 52svh; }
+.cinematic .project-stage { padding-top: clamp(96px,17svh,130px); padding-bottom: 104px; }   /* clear of the bottom bar */
+.cinematic .project-info .eyebrow { margin-bottom: min(30px,3.2svh); }
+.cinematic .project-info h3 { font-size: clamp(44px,min(6vw,11.5svh),100px); margin-bottom: min(25px,2.8svh); }
+.cinematic .project-tagline { font-size: clamp(17px,min(2.15vw,4.3svh),32px); margin-bottom: min(30px,2.8svh); }
+.cinematic .tech-list { margin: min(22px,2.4svh) 0; }
+.cinematic .project-actions { margin-top: min(32px,3.4svh); }
+.cinematic .project-info { max-width: 520px; }
 .cinematic .project-info h3 { font-size: clamp(60px,6.2vw,110px); }
 .cinematic .project-tagline { font-size: clamp(20px,2.1vw,32px); }
 .cinematic .toolkit-intro { position: sticky; top: 130px; }
