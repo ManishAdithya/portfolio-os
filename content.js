@@ -121,7 +121,7 @@ window.PORTFOLIO = {
         "Cancelable BioHash templates keyed by your PIN, encrypted with DPAPI",
         "Watchdog, camera-health checks and verified locks; 72 unit tests"
       ],
-      links: { live: "https://sentra-auth.vercel.app", code: "https://github.com/ManishAdithya/Sentra" }
+      links: { demo: "assets/sentra-demo.gif", live: "https://sentra-auth.vercel.app", code: "https://github.com/ManishAdithya/Sentra" }
     },
     {
       id: "quietweb",
@@ -140,7 +140,7 @@ window.PORTFOLIO = {
         "Interactive tracking graph and an explainable privacy score",
         "Blocking with per-site controls and a before/after protection comparison"
       ],
-      links: { live: "https://quietweb.vercel.app", code: "https://github.com/ManishAdithya/Quietweb" }
+      links: { demo: "assets/quietweb-demo.gif", live: "https://quietweb.vercel.app", code: "https://github.com/ManishAdithya/Quietweb" }
     },
     {
       id: "bvi-navigation",
