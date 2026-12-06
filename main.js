@@ -134,9 +134,24 @@
       const play = element('button', 'demo-button', 'Play demo');
       play.type = 'button';
       play.setAttribute('aria-pressed', 'false');
-      play.addEventListener('click', () => {
-        const playing = play.getAttribute('aria-pressed') !== 'true';
-        imageWrap.classList.toggle('is-playing', playing);
+      // A video demo (mp4/webm) plays in a <video> over the poster; a GIF demo swaps the image.
+      const isVideo = /\.(mp4|webm)$/i.test(project.links.demo);
+      let video = null;
+      const showVideo = playing => {
+        if (playing) {
+          video = element('video');
+          Object.assign(video, { src: project.links.demo, muted: true, loop: true, playsInline: true });
+          video.setAttribute('aria-label', `${project.title} demonstration`);
+          if (poster) video.poster = poster;
+          imageWrap.append(video);
+          video.play().catch(() => {});
+        } else {
+          video?.remove();
+          video = null;
+        }
+        image.hidden = playing;
+      };
+      const showGif = playing => {
         if (!image.parentElement) imageWrap.append(image);
         if (playing) {
           image.src = project.links.demo;
@@ -148,6 +163,11 @@
           image.remove();
           image.removeAttribute('src');
         }
+      };
+      play.addEventListener('click', () => {
+        const playing = play.getAttribute('aria-pressed') !== 'true';
+        imageWrap.classList.toggle('is-playing', playing);
+        (isVideo ? showVideo : showGif)(playing);
         play.setAttribute('aria-pressed', String(playing));
         play.textContent = playing ? 'Stop demo' : 'Play demo';
       });

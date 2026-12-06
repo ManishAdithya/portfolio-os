@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT || 5602);
-const types = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.jpg':'image/jpeg', '.png':'image/png', '.gif':'image/gif' };
+const types = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.jpg':'image/jpeg', '.png':'image/png', '.gif':'image/gif', '.mp4':'video/mp4' };
 const files = new Set(['/index.html', '/styles.css', '/content.js', '/main.js', '/motion.js', '/sections.js', '/sw.js']);
 
 http.createServer(async (request, response) => {
