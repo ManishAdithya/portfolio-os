@@ -105,6 +105,44 @@ window.PORTFOLIO = {
       links: { demo: "assets/bhashify-demo.gif", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
     },
     {
+      id: "sentra",
+      title: "Sentra",
+      tagline: "A screen guard that knows who is sitting at your PC",
+      description: "Win+L only protects you when you remember to press it, and presence sensors can't tell who is there. Sentra runs in the Windows tray and watches the webcam: it locks the PC when you walk away, when someone else sits down, or when a photo is held up to the camera, and covers your screens when someone behind you looks at them. It recognises you from the eye region alone (periocular biometrics), so it keeps working with a mask on. Everything runs on your own CPU, and only a revocable 1024-bit code is stored: no photo, no raw face data.",
+      tech: ["Python", "MediaPipe", "DINOv2", "ONNX Runtime", "OpenCV", "scikit-learn", "BioHashing", "Windows DPAPI", "pytest"],
+      year: "2026",
+      color: "#2fd6a0",
+      icon: "shield-lock",
+      highlights: [
+        "Locks when you leave, when a stranger sits down or when no live face is confirmed",
+        "Privacy shield on every monitor when someone looks over your shoulder",
+        "Mask-robust: 12.4% EER masked vs 29.9% for a conventional face model",
+        "Blink liveness stopped 99 of 100 simulated printed-photo attacks",
+        "Cancelable BioHash templates keyed by your PIN, encrypted with DPAPI",
+        "Watchdog, camera-health checks and verified locks; 72 unit tests"
+      ],
+      links: { live: "https://sentra-auth.vercel.app", code: "https://github.com/ManishAdithya/Sentra" }
+    },
+    {
+      id: "quietweb",
+      title: "QuietWeb",
+      tagline: "See what the web sees",
+      description: "A local-first Chrome extension that shows, in plain language, who a web page talks to and what it learns about you: trackers, fingerprinting, cookies, permissions and the web of third parties behind every page. It scores each site's privacy exposure with an itemised, explainable 0-100 score, and can block trackers with Chrome's own blocking engine. Everything happens on your device: no telemetry, no analytics, no accounts.",
+      tech: ["TypeScript", "Chrome Extension (MV3)", "Declarative Net Request", "Canvas", "Vitest", "Playwright", "three.js", "GSAP"],
+      year: "2026",
+      color: "#c6f24e",
+      icon: "eye-off",
+      highlights: [
+        "Every request classed as first-party, tracker, essential service or unknown",
+        "Bundled tracker list of 4,034 domains from 1,798 organisations, offline",
+        "Fingerprinting detection across canvas, WebGL, audio, fonts and more, graded by evidence",
+        "Cookie audit that never stores values, plus permission and Permissions-Policy checks",
+        "Interactive tracking graph and an explainable privacy score",
+        "Blocking with per-site controls and a before/after protection comparison"
+      ],
+      links: { live: "https://quietweb.vercel.app", code: "https://github.com/ManishAdithya/Quietweb" }
+    },
+    {
       id: "bvi-navigation",
       title: "BVI Navigation",
       tagline: "A navigation assistant for blind and visually impaired people that remembers the route",

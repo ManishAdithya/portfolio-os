@@ -55,10 +55,12 @@
     'bvi-navigation': ['#102c2d', '#a7d6ca'],
     bhashify: ['#e8ede6', '#92502e'],
     preptrack: ['#b5cbbf', '#275e52'],
-    'pyq-lens': ['#152023', '#f3b48b']
+    'pyq-lens': ['#152023', '#f3b48b'],
+    sentra: ['#0d1a17', '#2fd6a0'],
+    quietweb: ['#0b0b0b', '#c6f24e']
   };
-  const categories = { 'bvi-navigation': 'Assistive AI / Computer vision', bhashify: 'Language / Applied AI', preptrack: 'Community / Full stack', 'pyq-lens': 'Education / Machine learning' };
-  const knownPosters = new Set(['bvi-navigation', 'bhashify', 'preptrack', 'pyq-lens']);
+  const categories = { 'bvi-navigation': 'Assistive AI / Computer vision', bhashify: 'Language / Applied AI', preptrack: 'Community / Full stack', 'pyq-lens': 'Education / Machine learning', sentra: 'Security / Biometrics', quietweb: 'Privacy / Browser extension' };
+  const knownPosters = new Set(['bvi-navigation', 'bhashify', 'preptrack', 'pyq-lens', 'sentra', 'quietweb']);
   function posterFor(project) {
     return project.image || (knownPosters.has(project.id) ? `assets/${project.id}-poster.jpg` : '');
   }

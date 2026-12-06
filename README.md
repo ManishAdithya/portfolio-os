@@ -1,6 +1,6 @@
 # Portfolio
 
-Source for my portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app). The redesign uses dark satin abstractions, the Shenron identity, copper and teal accents, and large typography. Native scrolling drives an opening title sequence, an abstract image that contracts into a profile frame, an editorial passage, and four project scenes with directional reveals. It includes project details, click-to-play demos, grouped skills, filterable articles, and a navigation console. Phones use a stacked layout. Reduced-motion preferences and the persistent motion toggle provide a static layout. Built with plain HTML, CSS and JavaScript, with no build step.
+Source for my portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app). The redesign uses dark satin abstractions, the Shenron identity, copper and teal accents, and large typography. Native scrolling drives an opening title sequence, an abstract image that contracts into a profile frame, an editorial passage, and a scene for each project with directional reveals. It includes project details, click-to-play demos, grouped skills, filterable articles, and a navigation console. Phones use a stacked layout. Reduced-motion preferences and the persistent motion toggle provide a static layout. Built with plain HTML, CSS and JavaScript, with no build step.
 
 The earlier "Portfolio OS" version (a desktop operating system in the browser) is kept on the [`os-version`](https://github.com/ManishAdithya/portfolio-os/tree/os-version) branch.
 
