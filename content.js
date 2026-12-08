@@ -65,7 +65,7 @@ window.PORTFOLIO = {
         "Roll-number sign-in with JWT, bcrypt and account lockout",
         "Installable PWA, files stored on Vercel Blob"
       ],
-      links: { demo: "assets/preptrack-demo.gif", live: "https://preptrack-app.vercel.app", code: "https://github.com/ManishAdithya/PrepTrack" }
+      links: { demo: "assets/preptrack-demo.mp4", live: "https://preptrack-app.vercel.app", code: "https://github.com/ManishAdithya/PrepTrack" }
     },
     {
       id: "pyq-lens",
@@ -84,7 +84,7 @@ window.PORTFOLIO = {
         "Local-only and private: no sign-up, one SQLite file, installable as an app",
         "Use it from your phone over Wi-Fi or a hotspot, with a step-by-step AI setup prompt"
       ],
-      links: { demo: "assets/pyq-lens-demo.gif", live: "https://pyq-lens.vercel.app", code: "https://github.com/ManishAdithya/pyq-lens" }
+      links: { demo: "assets/pyq-lens-demo.mp4", live: "https://pyq-lens.vercel.app", code: "https://github.com/ManishAdithya/pyq-lens" }
     },
     {
       id: "bhashify",
@@ -102,7 +102,7 @@ window.PORTFOLIO = {
         "Telugu-script pivot, retrieved examples and parallel dialect detection, streamed over SSE",
         "77 Python and 6 JavaScript tests, GitHub Actions CI, Docker image"
       ],
-      links: { demo: "assets/bhashify-demo.gif", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
+      links: { demo: "assets/bhashify-demo.mp4", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
     },
     {
       id: "sentra",
