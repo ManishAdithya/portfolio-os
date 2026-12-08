@@ -48,7 +48,7 @@ window.PORTFOLIO = {
   ],
 
   // color: any CSS color. icon: any Tabler icon name (https://tabler.io/icons)
-  // Leave a link as "" to hide its button. links.demo: an animated demo (GIF, or an MP4/WebM video); image: a still, used when there is no demo.
+  // Leave a link as "" to hide its button. links.demo: an animated demo (GIF, or an MP4/WebM video, played muted unless demoSound: true); image: a still, used when there is no demo.
   projects: [
     {
       id: "preptrack",
@@ -160,7 +160,8 @@ window.PORTFOLIO = {
         "Top-k hazards sonified with separate urgent, path and memory sounds to avoid audio overload"
       ],
       image: "assets/bvi-navigation-poster.jpg",
-      links: { live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
+      demoSound: true,
+      links: { demo: "assets/bvi-navigation-demo.mp4", live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
     }
   ],
 

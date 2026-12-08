@@ -140,11 +140,13 @@
       const showVideo = playing => {
         if (playing) {
           video = element('video');
-          Object.assign(video, { src: project.links.demo, muted: true, loop: true, playsInline: true });
+          // Demos play muted; one marked demoSound keeps its audio and shows controls for volume.
+          const sound = !!project.demoSound;
+          Object.assign(video, { src: project.links.demo, muted: !sound, controls: sound, loop: true, playsInline: true });
           video.setAttribute('aria-label', `${project.title} demonstration`);
           if (poster) video.poster = poster;
           imageWrap.append(video);
-          video.play().catch(() => {});
+          video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
         } else {
           video?.remove();
           video = null;
