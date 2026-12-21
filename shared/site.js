@@ -26,7 +26,7 @@ export function render(copy) {
   <div class="loader" role="status" aria-label="Loading"><i class="logo"></i><p>5H3NR0N</p><svg viewBox="0 0 230 26" aria-hidden="true"><defs><linearGradient id="lg"><stop stop-color="#2450ff"/><stop offset=".5" stop-color="#ff6ab0"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient></defs><path d="M2 13c14-22 22-11 36 0s22 11 36 0 22-11 36 0 22 11 36 0 22-11 36 0 22 11 46 0"/><path pathLength="1" d="M2 13c14-22 22-11 36 0s22 11 36 0 22-11 36 0 22 11 36 0 22-11 36 0 22 11 46 0"/></svg></div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <header class="top"><a href="#home" class="mark" aria-label="5H3NR0N, back to start"><i class="logo"></i>5H3NR0N</a>
-    <nav aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"${h === 'contact' ? ' class="cta"' : ` aria-label="${t}"`}>${h === 'contact' ? t : `<span><i>${t}</i><i aria-hidden="true">${t}</i></span>`}</a>`).join('')}</nav></header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav"><span>Menu</span><span>Close</span></button><nav id="nav" aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"${h === 'contact' ? ' class="cta"' : ` aria-label="${t}"`}>${h === 'contact' ? t : `<span><i>${t}</i><i aria-hidden="true">${t}</i></span>`}</a>`).join('')}</nav></header>
   <main>
   <section id="home" class="home" data-scene>
     <h1 class="split"><span class="line">${words(first)}</span> <span class="line">${words(rest[0])}</span></h1>
@@ -83,7 +83,11 @@ export async function start(makeScene) {
   let scene = null, W = 1, H = 1, tops = [], heights = [], active = -1, playing = -1, video = null, last = 0, S = 0, w = 0, y0 = scrollY, vel = 0, raf = 0, slow = 0, dpr = Math.min(devicePixelRatio || 1, 2);
   const secs = $$('[data-scene]'), workI = secs.findIndex((s) => s.id === 'work'), arts = $$('.pj'), jumps = $$('[data-jump]');
   const n = P.projects.length, mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, down: 0 };
-  const layout = () => { W = innerWidth; H = innerHeight; tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); scene?.resize(W, H, dpr); };
+  let size = '';
+  const layout = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); if (scene && size !== `${W}x${H}`) { size = `${W}x${H}`; scene.resize(W, H, dpr); } };
+  const menu = (on) => { html.classList.toggle('menuing', on); $('.menu').setAttribute('aria-expanded', on); };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('menuing')) { menu(false); $('.menu').focus(); } });
+  matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').addEventListener('change', () => menu(false));
   const targetS = () => { let s = 0; for (let i = 1; i < secs.length; i++) s += clamp((scrollY + H - tops[i]) / (H * 0.95)); return s; };
   const workRaw = () => clamp((scrollY - tops[workI]) / Math.max(1, heights[workI] - H)) * (n - 1);
   const targetW = () => { const r = workRaw(), f = Math.floor(r); return f + smooth(0.22, 0.78, r - f); };
@@ -127,6 +131,8 @@ export async function start(makeScene) {
   const go = (y) => scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
   document.addEventListener('click', (e) => {
     const t = e.target, b = t.closest('button,a');
+    if (e.clientX || e.clientY) { mouse.tx = (e.clientX / W) * 2 - 1; mouse.ty = 1 - (e.clientY / H) * 2; } // a tap has no pointermove before it
+    if (b?.classList.contains('menu')) return menu(!html.classList.contains('menuing')); if (b?.hash) menu(false);
     if (!b) { if (t === sheet) return sheet.close(); if (!t.closest('dialog,li,p,h1,h2,h3') && scene) { const r = scene.click?.(mouse); if (r >= 0) open(r); } return; }
     if (b.dataset.open) open(+b.dataset.open);
     else if (b.dataset.play) play(+b.dataset.play);
@@ -157,7 +163,7 @@ export async function start(makeScene) {
     mouse.x = damp(mouse.x, mouse.tx, 6, dt); mouse.y = damp(mouse.y, mouse.ty, 6, dt);
     const inWork = scrollY + H * 0.45 > tops[workI] && scrollY + H * 0.55 < tops[workI] + heights[workI];
     setActive(inWork ? Math.round(wT) : -1); $('.stage').classList.toggle('live', inWork); tone(sT);
-    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, contact: (tops[secs.length - 1] - scrollY) / H }); html.classList.toggle('scrolled', scrollY > 40);
+    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, contact: (tops[secs.length - 1] - scrollY) / H, off: secs.map((_, i) => { const y = tops[i] - scrollY, end = i === workI ? Math.max(0, heights[i] - innerHeight) : 0; return (y > 0 ? y : Math.min(0, y + end)) / H; }) }); html.classList.toggle('scrolled', scrollY > 40);
     html.classList.toggle('clear', (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
     const hit = scene.hover ? scene.hover(mouse) : -1; document.body.style.cursor = hit >= 0 ? 'pointer' : '';
     // Drop resolution on machines that cannot keep up
