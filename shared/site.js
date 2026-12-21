@@ -2,7 +2,7 @@
 export const P = window.PORTFOLIO;
 const ROOT = document.documentElement.dataset.root || '';
 export const asset = (p) => (/^https?:/.test(p) ? p : ROOT + p);
-export const poster = (p) => asset(`assets/${p.id}-poster.jpg`);
+export const poster = (p) => asset(`assets/${p.id}-cover.jpg`);
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -16,19 +16,21 @@ const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('en-GB', { mont
 
 export const groups = [];
 P.skills.forEach((s) => { let g = groups.find((x) => x.name === s.group); if (!g) groups.push((g = { name: s.group, items: [] })); g.items.push(s.name); });
+groups.sort((a, b) => (b.name === 'AI / ML') - (a.name === 'AI / ML'));
+const arrow = `<svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`;
 
 export function render(copy) {
   const [first, ...rest] = P.name.split(' ');
   document.body.insertAdjacentHTML('afterbegin', `
   <a class="skip" href="#about">Skip to content</a>
-  <div class="loader" role="status"><span>Loading</span><b></b></div>
+  <div class="loader" role="status" aria-label="Loading"><i class="logo"></i><p>5H3NR0N</p><svg viewBox="0 0 230 26" aria-hidden="true"><defs><linearGradient id="lg"><stop stop-color="#2450ff"/><stop offset=".5" stop-color="#ff6ab0"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient></defs><path d="M2 13c14-22 22-11 36 0s22 11 36 0 22-11 36 0 22 11 36 0 22-11 36 0 22 11 46 0"/><path pathLength="1" d="M2 13c14-22 22-11 36 0s22 11 36 0 22-11 36 0 22 11 36 0 22-11 36 0 22 11 46 0"/></svg></div>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <header class="top"><a href="#home" class="mark">5H3NR0N</a>
-    <nav aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav></header>
+  <header class="top"><a href="#home" class="mark" aria-label="5H3NR0N, back to start"><i class="logo"></i>5H3NR0N</a>
+    <nav aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"${h === 'contact' ? ' class="cta"' : ` aria-label="${t}"`}>${h === 'contact' ? t : `<span><i>${t}</i><i aria-hidden="true">${t}</i></span>`}</a>`).join('')}</nav></header>
   <main>
   <section id="home" class="home" data-scene>
     <h1 class="split"><span class="line">${words(first)}</span> <span class="line">${words(rest[0])}</span></h1>
-    <div class="intro"><p>${esc(copy.intro)}</p><button type="button" class="btn" id="poke">${esc(copy.poke)}</button></div>
+    <div class="intro"><p class="role">${esc(copy.role)}</p><p class="say">${esc(copy.intro)}</p><span class="rip"><button type="button" class="btn" id="poke"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M1 8c4-8 8-8 12 0s8 8 12 0 5-5 8 0"/></svg>${esc(copy.poke)}</button></span></div>
   </section>
   <section id="about" class="about" data-scene data-tone="${copy.tones?.about || ''}">
     <h2 class="split rv">${words(copy.about)}</h2>
@@ -43,7 +45,7 @@ export function render(copy) {
         <h3 class="split">${words(p.title)}</h3><p class="tag">${esc(p.tagline)}</p>
         <div class="acts"><button type="button" class="btn" data-open="${i}">Details</button>
         ${p.links.demo ? `<button type="button" class="btn alt" data-play="${i}" aria-pressed="false">Play demo</button>` : ''}
-        ${p.links.live ? `<a class="btn alt" href="${esc(p.links.live)}" ${ext}>Visit</a>` : ''}</div></article>`).join('')}
+        ${p.links.live ? `<a class="btn alt" href="${esc(p.links.live)}" ${ext}>Visit${arrow}</a>` : ''}</div></article>`).join('')}
       <nav class="jump" aria-label="Projects">${P.projects.map((p, i) => `<button type="button" data-jump="${i}">${esc(p.title)}</button>`).join('')}</nav>
     </div>
   </section>
@@ -54,15 +56,14 @@ export function render(copy) {
   <section id="writing" class="writing" data-scene data-tone="${copy.tones?.writing || ''}">
     <h2 class="split rv">${words(copy.writing)}</h2>
     <ul class="posts">${P.blog.posts.map((b) => `<li class="rv"><a href="${esc(b.url)}" ${ext} data-img="${esc(b.image)}"><h3>${esc(b.title)}</h3><p>${esc(b.summary)}</p><small>${esc(b.kind)}, ${fmtDate(b.date)}, ${b.minutes} min read</small></a></li>`).join('')}</ul>
-    <a class="btn alt rv" href="${esc(P.blog.url)}" ${ext}>All posts on Medium</a>
+    <a class="btn alt rv" href="${esc(P.blog.url)}" ${ext}>All posts on Medium${arrow}</a>
   </section>
   <section id="contact" class="contact" data-scene>
     <h2 class="split rv">${words(copy.contact)}</h2>
-    <p class="rv">Open to internships and collaborations.</p>
+    <p class="rv">${esc(copy.open)}</p>
     <a class="btn mail rv" href="mailto:${esc(P.email)}">${esc(P.email)}</a>
     <p class="soc rv">${P.socials.map((s) => `<a href="${esc(s.url)}" ${ext}>${esc(s.label)}</a>`).join('')}</p>
-    <footer>${esc(P.name)}, ${esc(P.location.split(',')[0])}</footer>
-  </section></main>
+  </section><footer>${esc(P.name)}, ${esc(P.location.split(',')[0])}</footer></main>
   <img class="peek" alt="" hidden>
   <dialog id="sheet" aria-labelledby="sheet-t"></dialog>`);
   $$('.pj').forEach((a) => (a.inert = true));
@@ -109,14 +110,18 @@ export async function start(makeScene) {
   }
   const sheet = $('#sheet');
   function open(i, auto) {
-    stop(); const p = P.projects[i], l = p.links;
-    sheet.innerHTML = `<div class="in"><button type="button" class="btn close" autofocus>Close</button>
-      <h2 id="sheet-t">${esc(p.title)}</h2><p class="lead">${esc(p.tagline)}</p>
-      ${l.demo ? `<video controls playsinline preload="none" poster="${esc(poster(p))}" src="${esc(asset(l.demo))}" ${p.demoSound ? '' : 'muted'}></video>` : `<img src="${esc(poster(p))}" alt="">`}
-      <div class="cols"><p>${esc(p.description)}</p><ul>${p.highlights.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      <p class="tech">${p.tech.map((x) => `<span>${esc(x)}</span>`).join('')}</p>
-      <p class="acts">${l.live ? `<a class="btn" href="${esc(l.live)}" ${ext}>Visit the site</a>` : ''}${l.code ? `<a class="btn alt" href="${esc(l.code)}" ${ext}>Source on GitHub</a>` : ''}</p></div>`;
-    sheet.showModal(); sheet.scrollTop = 0; html.classList.add('locked'); if (auto) $('video', sheet)?.play().catch(() => {});
+    stop(); const p = P.projects[i], l = p.links, j = (i + 1) % n, q = P.projects[j], r = scene?.rect?.(i);
+    sheet.style.setProperty('--pc', p.color);
+    if (r && !sheet.open) [['--ct', r.t], ['--cr', W - r.r], ['--cb', H - r.b], ['--cl', r.l]].forEach(([k, v]) => sheet.style.setProperty(k, `${Math.max(0, v)}px`));
+    sheet.innerHTML = `<div class="d"><button type="button" class="x close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2 2 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
+      <header class="d-top"><h2 id="sheet-t">${esc(p.title)}</h2><div style="--k:1"><p>${esc(p.tagline)}</p><div class="acts">${l.live ? `<a class="btn" href="${esc(l.live)}" ${ext}>Visit the site${arrow}</a>` : ''}${l.code ? `<a class="btn alt" href="${esc(l.code)}" ${ext}>Source${arrow}</a>` : ''}</div></div></header>
+      <div class="screen" style="--k:2"><img src="${esc(poster(p))}" alt="">${l.demo ? '<button type="button" class="go"><span><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M1 1v20l18-10z" fill="currentColor"/></svg>Watch the demo</span></button>' : ''}</div>
+      <div class="d-body" style="--k:3"><aside class="d-side"><h3>Built with</h3><ul>${p.tech.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></aside>
+      <div><p class="d-lead">${esc(p.description)}</p><h3>What it does well</h3><ul class="d-high">${p.highlights.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      <button type="button" class="next" data-open="${j}"><span>Next project<b>${esc(q.title)}</b></span><img src="${esc(poster(q))}" alt=""></button></div>`;
+    const watch = () => { $('.screen', sheet).innerHTML = `<video controls playsinline autoplay src="${esc(asset(l.demo))}" ${p.demoSound ? '' : 'muted'}></video>`; $('.screen video', sheet).focus(); };
+    $('.go', sheet)?.addEventListener('click', watch);
+    if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; html.classList.add('locked'); if (auto) watch();
   }
   sheet.addEventListener('close', () => { html.classList.remove('locked'); $('video', sheet)?.pause(); });
   const go = (y) => scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
@@ -136,7 +141,10 @@ export async function start(makeScene) {
   $('.peek').addEventListener('error', (e) => (e.target.hidden = true));
   $$('[data-g]').forEach((g) => { const f = (v) => () => scene?.group?.(v); g.addEventListener('pointerenter', f(+g.dataset.g)); g.addEventListener('focus', f(+g.dataset.g)); g.addEventListener('pointerleave', f(-1)); g.addEventListener('blur', f(-1)); });
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-  $$('.rv').forEach((x) => io.observe(x));
+  $$('section:not(.contact) .rv').forEach((x) => io.observe(x));
+  // the contact text waits until the ring has formed around it
+  const outro = $('.contact');
+  new IntersectionObserver(([e], ob) => { if (e.intersectionRatio >= 0.72) { $$('.rv', outro).forEach((x) => x.classList.add('in')); ob.disconnect(); } }, { threshold: [0.72, 0.9] }).observe(outro);
 
   const tone = (s) => { const el = secs[Math.round(clamp(s, 0, secs.length - 1))]; html.dataset.tone = el.dataset.tone || ''; html.dataset.at = el.id; };
   function frame(now) {
@@ -149,16 +157,18 @@ export async function start(makeScene) {
     mouse.x = damp(mouse.x, mouse.tx, 6, dt); mouse.y = damp(mouse.y, mouse.ty, 6, dt);
     const inWork = scrollY + H * 0.45 > tops[workI] && scrollY + H * 0.55 < tops[workI] + heights[workI];
     setActive(inWork ? Math.round(wT) : -1); $('.stage').classList.toggle('live', inWork); tone(sT);
-    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing });
+    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, contact: (tops[secs.length - 1] - scrollY) / H }); html.classList.toggle('scrolled', scrollY > 40);
+    html.classList.toggle('clear', (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
     const hit = scene.hover ? scene.hover(mouse) : -1; document.body.style.cursor = hit >= 0 ? 'pointer' : '';
     // Drop resolution on machines that cannot keep up
-    slow = raw > 26 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.35); slow = 0; scene.resize(W, H, dpr); }
+    slow = raw > 26 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && dpr > 1.25) { dpr = Math.max(1.25, dpr - 0.25); slow = 0; scene.resize(W, H, dpr); }
   }
   const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
   try {
-    layout(); const bar = $('.loader b'); let done = 0;
+    layout(); const bar = $('.loader'); let done = 0, seen = false; try { seen = !!sessionStorage.seen; sessionStorage.seen = 1; } catch {}
+    const hold = new Promise((r) => setTimeout(r, reduce.matches ? 0 : seen ? 900 : 2100));
     scene = makeScene(canvas, () => bar.style.setProperty('--p', ++done / n));
-    layout(); await Promise.race([Promise.all([scene.ready, document.fonts.ready]), new Promise((r) => setTimeout(r, 8000))]);
+    layout(); await Promise.race([Promise.all([scene.ready, document.fonts.ready]), new Promise((r) => setTimeout(r, 8000))]); await hold;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); nogl('context lost'); });
     layout(); S = targetS(); w = targetW(); last = performance.now(); scene.begin?.(S < 0.5 && !reduce.matches);
     raf = requestAnimationFrame(frame); html.classList.add('ready');

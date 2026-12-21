@@ -15,7 +15,7 @@ Profile information, projects, skills, write-ups, and links come from **`content
 | `style.css` | Colours, type and composition, including the phone layout |
 | `scene.js` | The 3D ribbon and project cards |
 | `shared/site.js` | Fills the page from `content.js`, tracks scrolling, runs demos and project details |
-| `shared/base.css` | Structure and text motion |
+| `shared/page.css` | Structure and text motion |
 | `shared/vendor/` | three.js, with its MIT licence |
 | `assets/` | Project covers and demo videos |
 | `serve.mjs` | Local preview server, restricted to public site files |

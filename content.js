@@ -28,7 +28,7 @@ window.PORTFOLIO = {
   facts: [
     ["Based in", "Hyderabad, India"],
     ["Studying", "B.Tech CSE"],
-    ["Focus", "AI / ML"],
+    ["Focus", "AI/ML and SDE"],
     ["Also into", "Security"]
   ],
 
