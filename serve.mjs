@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT || 5602);
 const types = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.jpg':'image/jpeg', '.png':'image/png', '.gif':'image/gif', '.mp4':'video/mp4' };
-const files = new Set(['/index.html', '/styles.css', '/content.js', '/main.js', '/motion.js', '/sections.js', '/sw.js']);
+const files = new Set(['/index.html', '/style.css', '/content.js', '/scene.js', '/sw.js']);
 
 http.createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-    const asset = /^\/assets\/[\w./-]+$/.test(pathname) && !pathname.includes('..');
+    const asset = /^\/(assets|shared)\/[\w./-]+$/.test(pathname) && !pathname.includes('..');
     if (!files.has(pathname) && !asset) {
       response.writeHead(404);
       response.end('Not found');

@@ -1,0 +1,169 @@
+/* fills the page from content.js, tracks scroll, runs the 3D scene. */
+export const P = window.PORTFOLIO;
+const ROOT = document.documentElement.dataset.root || '';
+export const asset = (p) => (/^https?:/.test(p) ? p : ROOT + p);
+export const poster = (p) => asset(`assets/${p.id}-poster.jpg`);
+export const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const damp = (a, b, l, dt) => lerp(a, b, 1 - Math.exp(-l * dt));
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const words = (s) => s.split(' ').map((w, i) => `<span class="w"><i style="--i:${i}">${esc(w)}</i></span>`).join(' ');
+const ext = 'target="_blank" rel="noopener"';
+const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+
+export const groups = [];
+P.skills.forEach((s) => { let g = groups.find((x) => x.name === s.group); if (!g) groups.push((g = { name: s.group, items: [] })); g.items.push(s.name); });
+
+export function render(copy) {
+  const [first, ...rest] = P.name.split(' ');
+  document.body.insertAdjacentHTML('afterbegin', `
+  <a class="skip" href="#about">Skip to content</a>
+  <div class="loader" role="status"><span>Loading</span><b></b></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <header class="top"><a href="#home" class="mark">5H3NR0N</a>
+    <nav aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav></header>
+  <main>
+  <section id="home" class="home" data-scene>
+    <h1 class="split"><span class="line">${words(first)}</span> <span class="line">${words(rest[0])}</span></h1>
+    <div class="intro"><p>${esc(copy.intro)}</p><button type="button" class="btn" id="poke">${esc(copy.poke)}</button></div>
+  </section>
+  <section id="about" class="about" data-scene data-tone="${copy.tones?.about || ''}">
+    <h2 class="split rv">${words(copy.about)}</h2>
+    <div class="prose">${P.about.map((t) => `<p class="rv">${esc(t)}</p>`).join('')}
+    <dl class="facts rv">${P.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+  </section>
+  <section id="work" class="work" data-scene style="--n:${P.projects.length}">
+    <h2 class="vh">Work</h2>
+    <div class="stage">
+      ${P.projects.map((p, i) => `<article class="pj" aria-label="${esc(p.title)}">
+        <img class="fb" src="${esc(poster(p))}" alt="" loading="lazy">
+        <h3 class="split">${words(p.title)}</h3><p class="tag">${esc(p.tagline)}</p>
+        <div class="acts"><button type="button" class="btn" data-open="${i}">Details</button>
+        ${p.links.demo ? `<button type="button" class="btn alt" data-play="${i}" aria-pressed="false">Play demo</button>` : ''}
+        ${p.links.live ? `<a class="btn alt" href="${esc(p.links.live)}" ${ext}>Visit</a>` : ''}</div></article>`).join('')}
+      <nav class="jump" aria-label="Projects">${P.projects.map((p, i) => `<button type="button" data-jump="${i}">${esc(p.title)}</button>`).join('')}</nav>
+    </div>
+  </section>
+  <section id="toolkit" class="toolkit" data-scene data-tone="${copy.tones?.toolkit || ''}">
+    <div class="hold"><h2 class="split rv">${words(copy.toolkit)}</h2>
+    <ul class="groups">${groups.map((g, i) => `<li class="rv" data-g="${i}" tabindex="0"><h3>${esc(g.name)}</h3><p>${g.items.map((x) => `<span>${esc(x)}</span>`).join(' ')}</p></li>`).join('')}</ul></div>
+  </section>
+  <section id="writing" class="writing" data-scene data-tone="${copy.tones?.writing || ''}">
+    <h2 class="split rv">${words(copy.writing)}</h2>
+    <ul class="posts">${P.blog.posts.map((b) => `<li class="rv"><a href="${esc(b.url)}" ${ext} data-img="${esc(b.image)}"><h3>${esc(b.title)}</h3><p>${esc(b.summary)}</p><small>${esc(b.kind)}, ${fmtDate(b.date)}, ${b.minutes} min read</small></a></li>`).join('')}</ul>
+    <a class="btn alt rv" href="${esc(P.blog.url)}" ${ext}>All posts on Medium</a>
+  </section>
+  <section id="contact" class="contact" data-scene>
+    <h2 class="split rv">${words(copy.contact)}</h2>
+    <p class="rv">Open to internships and collaborations.</p>
+    <a class="btn mail rv" href="mailto:${esc(P.email)}">${esc(P.email)}</a>
+    <p class="soc rv">${P.socials.map((s) => `<a href="${esc(s.url)}" ${ext}>${esc(s.label)}</a>`).join('')}</p>
+    <footer>${esc(P.name)}, ${esc(P.location.split(',')[0])}</footer>
+  </section></main>
+  <img class="peek" alt="" hidden>
+  <dialog id="sheet" aria-labelledby="sheet-t"></dialog>`);
+  $$('.pj').forEach((a) => (a.inert = true));
+}
+
+/* Camera poses: {p,t} position and target, s: shift of the picture on screen, m: overrides for tall screens */
+export function pose(cam, a, b, k, w, h) {
+  const tall = w / h < 0.8, get = (o) => { const m = (tall && o.m) || {}; const z = m.z || 1, t = m.t || o.t, p = m.p || o.p; return { p: p.map((v, i) => t[i] + (v - t[i]) * z), t, s: m.s || o.s || [0, 0], f: m.f || o.f || 30 }; };
+  const A = get(a), B = get(b), L = (x, y) => x.map((v, i) => lerp(v, y[i], k));
+  const p = L(A.p, B.p), t = L(A.t, B.t), s = L(A.s, B.s);
+  cam.position.set(...p); cam.up.set(0, 1, 0); cam.fov = lerp(A.f, B.f, k); cam.aspect = w / h; cam.lookAt(...t);
+  cam.setViewOffset(w, h, -s[0] * w, -s[1] * h, w, h); cam.updateMatrixWorld();
+}
+
+export async function start(makeScene) {
+  const html = document.documentElement, canvas = $('#gl');
+  let scene = null, W = 1, H = 1, tops = [], heights = [], active = -1, playing = -1, video = null, last = 0, S = 0, w = 0, y0 = scrollY, vel = 0, raf = 0, slow = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+  const secs = $$('[data-scene]'), workI = secs.findIndex((s) => s.id === 'work'), arts = $$('.pj'), jumps = $$('[data-jump]');
+  const n = P.projects.length, mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, down: 0 };
+  const layout = () => { W = innerWidth; H = innerHeight; tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); scene?.resize(W, H, dpr); };
+  const targetS = () => { let s = 0; for (let i = 1; i < secs.length; i++) s += clamp((scrollY + H - tops[i]) / (H * 0.95)); return s; };
+  const workRaw = () => clamp((scrollY - tops[workI]) / Math.max(1, heights[workI] - H)) * (n - 1);
+  const targetW = () => { const r = workRaw(), f = Math.floor(r); return f + smooth(0.22, 0.78, r - f); };
+  const prog = () => secs.map((_, i) => clamp((scrollY + H * 0.6 - tops[i]) / Math.max(1, heights[i])));
+
+  function setActive(i) {
+    if (i === active) return; active = i;
+    arts.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('past', k < i); a.inert = html.classList.contains('nogl') ? false : k !== i; });
+    jumps.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    if (playing >= 0 && playing !== i) stop();
+  }
+  function stop() {
+    if (playing < 0) return; const b = $(`[data-play="${playing}"]`); b.setAttribute('aria-pressed', 'false'); b.textContent = 'Play demo';
+    scene?.play(playing, null); video.pause(); video.removeAttribute('src'); video.load(); playing = -1;
+  }
+  function play(i) {
+    const p = P.projects[i]; if (playing === i) return stop(); stop();
+    if (!scene) return open(i, true);
+    video ||= Object.assign(document.createElement('video'), { loop: true, playsInline: true, crossOrigin: 'anonymous' });
+    video.muted = !p.demoSound; video.src = asset(p.links.demo); playing = i;
+    const b = $(`[data-play="${i}"]`); b.setAttribute('aria-pressed', 'true'); b.textContent = 'Stop demo';
+    video.play().catch(() => { video.muted = true; return video.play(); }).catch(() => stop());
+    const v = video; v.addEventListener('playing', () => { if (playing === i) scene.play(i, v); }, { once: true });
+  }
+  const sheet = $('#sheet');
+  function open(i, auto) {
+    stop(); const p = P.projects[i], l = p.links;
+    sheet.innerHTML = `<div class="in"><button type="button" class="btn close" autofocus>Close</button>
+      <h2 id="sheet-t">${esc(p.title)}</h2><p class="lead">${esc(p.tagline)}</p>
+      ${l.demo ? `<video controls playsinline preload="none" poster="${esc(poster(p))}" src="${esc(asset(l.demo))}" ${p.demoSound ? '' : 'muted'}></video>` : `<img src="${esc(poster(p))}" alt="">`}
+      <div class="cols"><p>${esc(p.description)}</p><ul>${p.highlights.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <p class="tech">${p.tech.map((x) => `<span>${esc(x)}</span>`).join('')}</p>
+      <p class="acts">${l.live ? `<a class="btn" href="${esc(l.live)}" ${ext}>Visit the site</a>` : ''}${l.code ? `<a class="btn alt" href="${esc(l.code)}" ${ext}>Source on GitHub</a>` : ''}</p></div>`;
+    sheet.showModal(); sheet.scrollTop = 0; html.classList.add('locked'); if (auto) $('video', sheet)?.play().catch(() => {});
+  }
+  sheet.addEventListener('close', () => { html.classList.remove('locked'); $('video', sheet)?.pause(); });
+  const go = (y) => scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+  document.addEventListener('click', (e) => {
+    const t = e.target, b = t.closest('button,a');
+    if (!b) { if (t === sheet) return sheet.close(); if (!t.closest('dialog,li,p,h1,h2,h3') && scene) { const r = scene.click?.(mouse); if (r >= 0) open(r); } return; }
+    if (b.dataset.open) open(+b.dataset.open);
+    else if (b.dataset.play) play(+b.dataset.play);
+    else if (b.dataset.jump) html.classList.contains('nogl') ? arts[+b.dataset.jump].scrollIntoView() : go(tops[workI] + (+b.dataset.jump / (n - 1)) * (heights[workI] - H));
+    else if (b.classList.contains('close')) sheet.close();
+    else if (b.id === 'poke') scene?.poke();
+    else if (b.hash && b.getAttribute('href').startsWith('#')) { const el = $(b.hash); if (el) { e.preventDefault(); history.replaceState(null, '', b.hash); go(el.getBoundingClientRect().top + scrollY); el.tabIndex = -1; el.focus({ preventScroll: true }); } }
+  });
+  addEventListener('pointermove', (e) => { mouse.tx = (e.clientX / W) * 2 - 1; mouse.ty = 1 - (e.clientY / H) * 2; mouse.on = e.pointerType === 'mouse' ? 1 : 0; const pk = $('.peek'); if (!pk.hidden) pk.style.translate = `${e.clientX}px ${e.clientY}px`; }, { passive: true });
+  document.addEventListener('pointerleave', () => (mouse.on = 0));
+  $$('[data-img]').forEach((a) => { const pk = $('.peek'); a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; pk.src = a.dataset.img; pk.style.translate = `${e.clientX}px ${e.clientY}px`; pk.hidden = false; }); a.addEventListener('pointerleave', () => (pk.hidden = true)); });
+  $('.peek').addEventListener('error', (e) => (e.target.hidden = true));
+  $$('[data-g]').forEach((g) => { const f = (v) => () => scene?.group?.(v); g.addEventListener('pointerenter', f(+g.dataset.g)); g.addEventListener('focus', f(+g.dataset.g)); g.addEventListener('pointerleave', f(-1)); g.addEventListener('blur', f(-1)); });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  $$('.rv').forEach((x) => io.observe(x));
+
+  const tone = (s) => { const el = secs[Math.round(clamp(s, 0, secs.length - 1))]; html.dataset.tone = el.dataset.tone || ''; html.dataset.at = el.id; };
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016), raw = now - last; last = now;
+    if (sheet.open) return;
+    const still = reduce.matches, sT = targetS(), wT = targetW();
+    S = still ? Math.round(sT) : damp(S, sT, 5, dt); w = still ? Math.round(wT) : damp(w, wT, 5.5, dt);
+    vel = damp(vel, clamp((scrollY - y0) / (H * dt * 4), -1, 1), 7, dt); y0 = scrollY;
+    mouse.x = damp(mouse.x, mouse.tx, 6, dt); mouse.y = damp(mouse.y, mouse.ty, 6, dt);
+    const inWork = scrollY + H * 0.45 > tops[workI] && scrollY + H * 0.55 < tops[workI] + heights[workI];
+    setActive(inWork ? Math.round(wT) : -1); $('.stage').classList.toggle('live', inWork); tone(sT);
+    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing });
+    const hit = scene.hover ? scene.hover(mouse) : -1; document.body.style.cursor = hit >= 0 ? 'pointer' : '';
+    // Drop resolution on machines that cannot keep up
+    slow = raw > 26 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.35); slow = 0; scene.resize(W, H, dpr); }
+  }
+  const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
+  try {
+    layout(); const bar = $('.loader b'); let done = 0;
+    scene = makeScene(canvas, () => bar.style.setProperty('--p', ++done / n));
+    layout(); await Promise.race([Promise.all([scene.ready, document.fonts.ready]), new Promise((r) => setTimeout(r, 8000))]);
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); nogl('context lost'); });
+    layout(); S = targetS(); w = targetW(); last = performance.now(); scene.begin?.(S < 0.5 && !reduce.matches);
+    raf = requestAnimationFrame(frame); html.classList.add('ready');
+  } catch (e) { nogl(e); }
+  addEventListener('resize', layout); new ResizeObserver(layout).observe(document.body);
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && scene) { last = performance.now(); raf = requestAnimationFrame(frame); } });
+  if (location.hash) requestAnimationFrame(() => $(location.hash)?.scrollIntoView());
+}
