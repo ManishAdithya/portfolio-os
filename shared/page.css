@@ -38,7 +38,7 @@ html[data-at=work] .top a[href="#work"]::after,html[data-at=about] .top a[href="
 
 /* the ripple button: a living edge in the ribbon's colours, with rings going out like the ripple it sends */
 .rip{position:relative;display:inline-block}
-.rip::before,.rip::after{content:"";position:absolute;inset:0;border-radius:99px;border:2px solid var(--focus);opacity:0;animation:ring 3.4s cubic-bezier(.2,.6,.3,1) infinite}.rip::after{animation-delay:.55s;border-color:#ff6a1a}
+.rip::before,.rip::after{content:"";position:absolute;inset:0;border-radius:99px;border:2px solid var(--focus);opacity:0;pointer-events:none;animation:ring 3.4s cubic-bezier(.2,.6,.3,1) infinite}.rip::after{animation-delay:.55s;border-color:#ff6a1a}
 @keyframes ring{0%{inset:0;opacity:.75}55%,100%{inset:-20px -24px;opacity:0}}
 #poke{min-height:64px;padding:16px 34px 16px 28px;font-size:1.12em;background:linear-gradient(#0b0c10,#0b0c10) padding-box,conic-gradient(from var(--a),#ff6a1a,#ff6ab0,#2450ff,#8fa4ff,#fff,#ff6a1a) border-box;border:3px solid transparent;color:#fff;animation:spin 5s linear infinite;box-shadow:0 14px 34px -12px rgb(36 80 255/.5),0 6px 20px -8px rgb(255 106 26/.5)}
 #poke::before{display:none}#poke svg{width:34px;height:16px;overflow:visible}#poke path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;animation:sway 1.3s ease-in-out infinite alternate}#poke:hover{scale:1.06}

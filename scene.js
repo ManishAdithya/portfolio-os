@@ -1,7 +1,7 @@
 /* One band of liquid chrome. Every section is the same strip bent into a new curve:
    knot, close-up, path past the projects, coil, tall wave, ring. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp } from './shared/site.js?v=4';
+import { P, poster, pose, smooth, clamp, lerp, damp } from './shared/site.js?v=5';
 
 const TAU = Math.PI * 2, GAP = 12, END = GAP * (P.projects.length - 1);
 
