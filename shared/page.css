@@ -5,14 +5,13 @@ html.locked,html:not(.ready){overflow:hidden}
 body{font:500 clamp(17px,1.12vw,21px)/1.55 var(--body);overflow-x:clip}
 a{color:inherit}button{font:inherit;color:inherit}ul,dl,dd{padding:0;list-style:none}h1,h2,h3{text-wrap:balance}
 :focus-visible{outline:3px solid var(--focus);outline-offset:4px}[tabindex="-1"]:focus{outline:0}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .nogl #gl{display:none}
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .skip{position:fixed;left:16px;top:-80px;z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px}.skip:focus{top:16px}
 :root{--g:clamp(20px,3.4vw,72px)}
 section{position:relative;padding-inline:var(--g)}
 section>*,.stage>*{position:relative;z-index:2}
-.home>h1{z-index:0}
 
 /* header: no boxes, the page dissolves behind it once you scroll */
 .top{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:clamp(12px,1.7vw,28px) var(--g);pointer-events:none}
@@ -60,7 +59,6 @@ html[data-at=work] .top a[href="#work"]::after,html[data-at=about] .top a[href="
 .loader>*{transition:opacity .5s,translate .7s cubic-bezier(.5,0,.8,.4)}.ready .loader>*{opacity:0;translate:0 -26px}
 .ready .loader{clip-path:inset(0 0 100%);visibility:hidden}
 
-.home{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:70px}
 .home .intro{opacity:0;translate:0 28px;transition:opacity 1.4s 1.75s,translate 1.7s 1.75s cubic-bezier(.16,1,.3,1)}.ready .intro{opacity:1;translate:0 0}
 .about,.toolkit,.writing{padding-block:15svh 12svh;min-height:100svh}
 .prose{display:grid;gap:1.2em}
@@ -82,6 +80,14 @@ html[data-at=work] .top a[href="#work"]::after,html[data-at=about] .top a[href="
 .peek{position:fixed;left:0;top:0;z-index:9;width:300px;aspect-ratio:16/10;object-fit:cover;pointer-events:none;margin:-210px 0 0 24px;border-radius:14px;transition:translate .35s cubic-bezier(.2,.8,.2,1)}
 .soc a{padding:8px 0;font:500 1em var(--head)}
 footer{position:relative;z-index:2;padding:14px var(--g) 26px;text-align:center;font-size:15px;opacity:.75}
+
+/* data overlay: leads from the numbers to the 3D screen, and the thread that shows where you are */
+.leads{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}.leads.on{opacity:1}.leads path{fill:none;stroke:var(--ink);stroke-opacity:.42;stroke-width:1.5}.leads circle{fill:var(--ink);stroke:var(--bg);stroke-width:2;transition:opacity .3s}
+.thread{position:fixed;right:clamp(8px,1.15vw,22px);top:50%;translate:0 -50%;z-index:8;height:min(300px,42svh);width:14px;display:flex;flex-direction:column;justify-content:space-between}
+.thread svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.thread path{fill:none;stroke:var(--ink);stroke-opacity:.2;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round}.thread path+path{stroke:var(--focus);stroke-opacity:1;stroke-dasharray:var(--sp,0) 1.1;stroke-dashoffset:0}
+.thread a{position:relative;display:block;width:34px;height:34px;margin:-17px 0 -17px -10px;text-decoration:none}.thread a::before{content:"";position:absolute;left:13px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--bg);transition:scale .4s cubic-bezier(.2,1.6,.4,1),background-color .4s}.thread a:hover::before,.thread a:focus-visible::before{scale:1.6;background:var(--focus)}
+.thread span{position:absolute;right:38px;top:2px;padding:6px 13px;border-radius:99px;background:var(--ink);color:var(--bg);font:500 14px/1.3 var(--head);opacity:0;translate:8px 0;pointer-events:none;transition:opacity .25s,translate .4s}.thread a:hover span,.thread a:focus-visible span{opacity:1;translate:0}
+.nogl .thread,.nogl .leads{display:none}
 
 /* project details: the card opens into its own page */
 #sheet{border:0;padding:0;margin:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overscroll-behavior:contain;color-scheme:light;
@@ -120,7 +126,7 @@ footer{position:relative;z-index:2;padding:14px var(--g) 26px;text-align:center;
   .top nav a:not(.cta)::after{bottom:0}.top nav a:hover i{translate:0}
   .pj .acts .btn{padding-inline:clamp(15px,5vw,24px);min-height:50px}.pj .acts{flex-wrap:nowrap;gap:8px}
   .jump button{flex:1;height:44px;padding:0;font-size:0;opacity:1}.jump button::after{bottom:20px;height:4px;border-radius:9px;mask:none;clip-path:none;opacity:.2;transition:opacity .5s}.jump [aria-current]::after{opacity:1}
-  .peek{display:none}.posts a:hover{translate:0}
+  .peek,.thread,.leads{display:none}.posts a:hover{translate:0}
   .x{width:50px;height:50px;top:14px}.d-top{margin-top:4px;gap:14px}.d-top h2{font-size:clamp(46px,14.5vw,120px)}.d-tag{margin-bottom:18px}
   .d-top,.d-body,.next{grid-template-columns:minmax(0,1fr)}.screen{border-radius:18px;margin-inline:-6px}.go span{padding:15px 24px 15px 20px}
   .d-side{position:static;order:2}.d-side ul{display:flex;flex-wrap:wrap;gap:4px 18px}.d-side li{border:0!important;padding:3px 0}

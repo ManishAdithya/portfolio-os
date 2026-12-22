@@ -30,10 +30,10 @@ export function render(copy) {
   <header class="top"><a href="#home" class="mark" aria-label="5H3NR0N, back to start"><i class="logo"></i>5H3NR0N</a>
     <button type="button" class="menu" aria-expanded="false" aria-controls="nav"><span>Menu</span><span>Close</span></button><nav id="nav" aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"${h === 'contact' ? ' class="cta"' : ` aria-label="${t}"`}>${h === 'contact' ? t : `<span><i>${t}</i><i aria-hidden="true">${t}</i></span>`}</a>`).join('')}</nav></header>
   <main>
-  <section id="home" class="home" data-scene>
+  <section id="home" class="home" data-scene><div class="pin">
     <h1 class="split"><span class="line">${words(first)}</span> <span class="line">${words(rest[0])}</span></h1>
     <div class="intro"><p class="role">${esc(copy.role)}</p><p class="say">${esc(copy.intro)}</p><span class="rip"><button type="button" class="btn" id="poke"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M1 8c4-8 8-8 12 0s8 8 12 0 5-5 8 0"/></svg>${esc(copy.poke)}</button></span></div>
-  </section>
+  </div></section>
   <section id="about" class="about" data-scene data-tone="${copy.tones?.about || ''}">
     <h2 class="split rv">${words(copy.about)}</h2>
     <div class="prose">${P.about.map((t) => `<p class="rv">${esc(t)}</p>`).join('')}
@@ -45,6 +45,7 @@ export function render(copy) {
       ${P.projects.map((p, i) => `<article class="pj" aria-label="${esc(p.title)}">
         <img class="fb" src="${esc(poster(p))}" alt="" loading="lazy">
         <h3 class="split">${words(p.title)}</h3><p class="tag">${mark(p.tagline)}</p>
+        ${p.stats ? `<dl class="stats">${p.stats.map(([v, l], k) => `<div style="--k:${k}"><dt>${esc(l)}</dt><dd data-v="${esc(v)}">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <div class="acts"><button type="button" class="btn" data-open="${i}">Details</button>
         ${p.links.demo ? `<button type="button" class="btn alt" data-play="${i}" aria-pressed="false">Play demo</button>` : ''}
         ${p.links.live ? `<a class="btn alt" href="${esc(p.links.live)}" ${ext}>Visit${arrow}</a>` : ''}</div></article>`).join('')}
@@ -66,6 +67,8 @@ export function render(copy) {
     <a class="btn mail rv" href="mailto:${esc(P.email)}">${esc(P.email)}</a>
     <p class="soc rv">${P.socials.map((s) => `<a href="${esc(s.url)}" ${ext}>${esc(s.label)}</a>`).join('')}</p>
   </section><footer>${esc(P.name)}, ${esc(P.location.split(',')[0])}</footer></main>
+  <svg class="leads" aria-hidden="true"><path/><path/><path/><circle r="4"/><circle r="4"/><circle r="4"/></svg>
+  <nav class="thread" aria-label="Sections"><svg viewBox="0 0 14 300" preserveAspectRatio="none" aria-hidden="true"><path d="M7 0c-9 25-9 25 0 50s9 25 0 50-9 25 0 50 9 25 0 50-9 25 0 50 9 25 0 50"/><path pathLength="1" d="M7 0c-9 25-9 25 0 50s9 25 0 50-9 25 0 50 9 25 0 50-9 25 0 50 9 25 0 50"/></svg>${[['home', 'Start'], ['about', 'About'], ['work', 'Work'], ['toolkit', 'Skills'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"><span>${t}</span></a>`).join('')}</nav>
   <img class="peek" alt="" hidden>
   <dialog id="sheet" aria-labelledby="sheet-t"></dialog>`);
   $$('.pj').forEach((a) => (a.inert = true));
@@ -85,8 +88,9 @@ export async function start(makeScene) {
   let scene = null, W = 1, H = 1, tops = [], heights = [], active = -1, playing = -1, video = null, last = 0, S = 0, w = 0, y0 = scrollY, vel = 0, raf = 0, slow = 0, dpr = Math.min(devicePixelRatio || 1, 2);
   const secs = $$('[data-scene]'), workI = secs.findIndex((s) => s.id === 'work'), arts = $$('.pj'), jumps = $$('[data-jump]');
   const n = P.projects.length, mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, down: 0 };
-  let size = '';
-  const layout = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); if (scene && size !== `${W}x${H}`) { size = `${W}x${H}`; scene.resize(W, H, dpr); } };
+  let size = '', lettersKey = '';
+  const layout = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; dpr = Math.min(dpr, Math.max(1, Math.sqrt(2.6e6 / (W * H)))); tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); if (scene) { const pin = $('.pin').getBoundingClientRect(), tall = W / H < 0.8; html.classList.toggle('letters', !tall); const key = [W, H, document.fonts.check('600 20px "Clash Display"')].join(); if (key !== lettersKey) { lettersKey = key; scene.letters?.($$('h1 .line').map((l) => { const st = getComputedStyle(l), z = parseFloat(st.fontSize), r = l.querySelector('.w i'), b = l.getBoundingClientRect(); return { text: l.textContent.trim(), size: z, x: b.left - pin.left, w: b.width, base: b.top - pin.top + b.height / 2 + z * 0.35 }; })); } }
+    if (scene && size !== `${W}x${H}`) { size = `${W}x${H}`; scene.resize(W, H, dpr); } };
   const menu = (on) => { html.classList.toggle('menuing', on); $('.menu').setAttribute('aria-expanded', on); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('menuing')) { menu(false); $('.menu').focus(); } });
   matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').addEventListener('change', () => menu(false));
@@ -95,8 +99,15 @@ export async function start(makeScene) {
   const targetW = () => { const r = workRaw(), f = Math.floor(r); return f + smooth(0.22, 0.78, r - f); };
   const prog = () => secs.map((_, i) => clamp((scrollY + H * 0.6 - tops[i]) / Math.max(1, heights[i])));
 
+  const leads = $('.leads'), lp = $$('path', leads), lc = $$('circle', leads); let since = 0;
+  // numbers count up when their project arrives
+  const count = (el) => { const v = el.dataset.v, m = /^([\d.,]+)(.*)$/.exec(v); if (!m || reduce.matches || /D$/.test(v)) return (el.textContent = v); const to = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, t0 = performance.now(), my = active; const step = (now) => { const k = clamp((now - t0 - 250) / 1100), x = to * (1 - (1 - k) ** 4); el.textContent = k === 1 || my !== active ? v : x.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[1].includes(',') }) + m[2]; if (k < 1 && my === active) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  function lines(i) { // thin leads from each number to the edge of the 3D screen
+    const a = i >= 0 && W > 1100 && Math.abs(arts[i].parentNode.getBoundingClientRect().top) < 4 ? $$('.stats dd', arts[i]) : []; leads.classList.toggle('on', a.length > 0); if (!a.length) return; const go = clamp((performance.now() - since - 450) / 900);
+    a.forEach((el, k) => { const p = scene.anchor?.(i, 0.34 - k * 0.34); if (!p) return; const r = el.getBoundingClientRect(), x = r.right + 14, y = r.top + r.height * 0.55, q = smooth(0, 1, clamp(go * 1.5 - k * 0.2)), ex = p[0], ey = p[1], mx = x + (ex - x) * 0.45; lp[k].setAttribute('d', `M${x} ${y}H${mx - 14}Q${mx} ${y} ${mx + (ex - mx) * 0.2} ${y + (ey - y) * 0.3}L${ex} ${ey}`); lp[k].style.strokeDasharray = `${q * 1200} 2000`; lc[k].setAttribute('cx', ex); lc[k].setAttribute('cy', ey); lc[k].style.opacity = q > 0.95 ? 1 : 0; });
+  }
   function setActive(i) {
-    if (i === active) return; active = i;
+    if (i === active) return; active = i; since = performance.now(); if (i >= 0) $$('.stats dd', arts[i]).forEach(count);
     arts.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('past', k < i); a.inert = html.classList.contains('nogl') ? false : k !== i; });
     jumps.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
     if (playing >= 0 && playing !== i) stop();
@@ -165,11 +176,12 @@ export async function start(makeScene) {
     mouse.x = damp(mouse.x, mouse.tx, 6, dt); mouse.y = damp(mouse.y, mouse.ty, 6, dt);
     const inWork = scrollY + H * 0.45 > tops[workI] && scrollY + H * 0.55 < tops[workI] + heights[workI];
     setActive(inWork ? Math.round(wT) : -1); $('.stage').classList.toggle('live', inWork); tone(sT);
-    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, contact: (tops[secs.length - 1] - scrollY) / H, off: secs.map((_, i) => { const y = tops[i] - scrollY, end = i === workI ? Math.max(0, heights[i] - innerHeight) : 0; return (y > 0 ? y : Math.min(0, y + end)) / H; }) }); html.classList.toggle('scrolled', scrollY > 40);
-    html.classList.toggle('clear', (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
+    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, hp: clamp(scrollY / Math.max(1, heights[0] - H)), contact: (tops[secs.length - 1] - scrollY) / H, off: secs.map((_, i) => { const y = tops[i] - scrollY, end = i === workI ? Math.max(0, heights[i] - innerHeight) : 0; return (y > 0 ? y : Math.min(0, y + end)) / H; }) }); html.classList.toggle('scrolled', scrollY > 40); lines(active);
+    html.style.setProperty('--hp', clamp(scrollY / Math.max(1, heights[0] - H)).toFixed(3)); html.style.setProperty('--sp', clamp(sT / (secs.length - 1) + (Math.floor(sT) === workI ? (wT / Math.max(1, n - 1)) * 0 : 0)).toFixed(3));
+    html.classList.toggle('clear', scrollY < heights[0] - H * 0.9 || (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
     const hit = scene.hover ? scene.hover(mouse) : -1; document.body.style.cursor = hit >= 0 ? 'pointer' : '';
     // Drop resolution on machines that cannot keep up
-    slow = raw > 26 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && dpr > 1.25) { dpr = Math.max(1.25, dpr - 0.25); slow = 0; scene.resize(W, H, dpr); }
+    slow = raw > 19.5 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.4); if (slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.2); slow = 0; scene.resize(W, H, dpr); }
   }
   const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
   try {

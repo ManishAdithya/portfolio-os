@@ -47,6 +47,7 @@ window.PORTFOLIO = {
     { degree: "B.Tech, Computer Science and Engineering", school: "Amrita Vishwa Vidyapeetham, Amritapuri Campus", period: "" }
   ],
 
+  // stats: up to three [number, what it means] pairs shown beside the 3D screen.
   // tagline: put *stars* around the words to highlight.
   // color: any CSS color. icon: any Tabler icon name (https://tabler.io/icons)
   // Leave a link as "" to hide its button. links.demo: an animated demo (GIF, or an MP4/WebM video, played muted unless demoSound: true); image: a still, used when there is no demo.
@@ -55,10 +56,11 @@ window.PORTFOLIO = {
       id: "preptrack",
       title: "PrepTrack",
       tagline: "One classroom. *Everything you need.*",
+      stats: [["50", "students in the class it runs for"], ["5", "Helpful votes put an upload live"], ["3", "dashboards: student,  CR,  owner"]],
       description: "A study platform for one college class: notes, slides, previous year question papers and exam dates in one place, shared and reviewed by the students themselves. Live for the EEE 2024 batch at Amrita, with separate student, class representative (CR) and owner dashboards, a class forum and an exam countdown. Installable as an app (PWA) on laptops and phones.",
       tech: ["React", "Vite", "Tailwind CSS", "Node.js", "Express", "MongoDB", "JWT", "Vercel Blob"],
       year: "2026",
-      color: "#ff7a59",
+      color: "#f9c81e",
       icon: "school",
       highlights: [
         "Community review: uploads go live after CR approval or 5 Helpful votes",
@@ -72,10 +74,11 @@ window.PORTFOLIO = {
       id: "pyq-lens",
       title: "PYQ Lens",
       tagline: "Discover the *patterns* behind past papers.",
+      stats: [["0", "accounts or API keys needed"], ["100%", "on your own computer"], ["1", "SQLite file holds everything"]],
       description: "Give PYQ Lens a few years of previous year question papers for a subject, as PDFs or phone photos. It reads every question, groups them by topic, and shows which topics come up most, which are rising, which questions repeat, and what might be due this year. It runs on your own computer: no account, no API key, and your papers never leave your machine. You can also open it from your phone over home Wi-Fi or a hotspot and upload photos straight from the camera. Free and open source.",
       tech: ["Python", "FastAPI", "SQLAlchemy", "SQLite", "PyMuPDF", "RapidOCR", "scikit-learn", "React", "TypeScript", "Vite", "PWA", "Docker"],
       year: "2026",
-      color: "#3b9eff",
+      color: "#a6e22a",
       icon: "zoom-scan",
       highlights: [
         "Study-first ranking by how often a topic is asked, its marks and how recently",
@@ -91,6 +94,7 @@ window.PORTFOLIO = {
       id: "elzer0",
       title: "ElZer0",
       tagline: "Built for speed. *Powered by memory.*",
+      stats: [["1.54M", "SETs a second,  pipelined"], ["141", "tests,  run on every push"], ["0", "runtime dependencies"]],
       description: "A Redis-compatible in-memory data store written from scratch in Java 21, using only java.nio: no Netty, no Spring, no runtime dependencies. It speaks the real Redis wire protocol (RESP2), so redis-cli, redis-benchmark and client libraries like Jedis talk to it unchanged. Like Redis, it runs every command on a single event-loop thread, with strings, lists, hashes and sets, key expiry, persistence to disk, pub/sub, blocking pops and transactions.",
       tech: ["Java 21", "java.nio", "RESP2", "Maven", "JUnit", "Jedis", "Docker", "GitHub Actions"],
       year: "2026",
@@ -110,10 +114,11 @@ window.PORTFOLIO = {
       id: "sentra",
       title: "Sentra",
       tagline: "Step away. *Stay protected.*",
+      stats: [["99/100", "printed-photo attacks stopped"], ["12.4%", "equal error rate,  mask on"], ["1024", "bit code stored,  never a photo"]],
       description: "Win+L only protects you when you remember to press it, and presence sensors can't tell who is there. Sentra runs in the Windows tray and watches the webcam: it locks the PC when you walk away, when someone else sits down, or when a photo is held up to the camera, and covers your screens when someone behind you looks at them. It recognises you from the eye region alone (periocular biometrics), so it keeps working with a mask on. Everything runs on your own CPU, and only a revocable 1024-bit code is stored: no photo, no raw face data.",
       tech: ["Python", "MediaPipe", "DINOv2", "ONNX Runtime", "OpenCV", "scikit-learn", "BioHashing", "Windows DPAPI", "pytest"],
       year: "2026",
-      color: "#2fd6a0",
+      color: "#1fcf8f",
       icon: "shield-lock",
       highlights: [
         "Locks when you leave, when a stranger sits down or when no live face is confirmed",
@@ -129,10 +134,11 @@ window.PORTFOLIO = {
       id: "bhashify",
       title: "Bhashify",
       tagline: "Understand the conversation, *beyond translation.*",
+      stats: [["77%", "correct meaning,  unseen sentences"], ["96%", "right help article first"], ["83", "automated tests"]],
       description: "A Chrome extension for WhatsApp Web that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
       tech: ["Python", "FastAPI", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
       year: "2026",
-      color: "#ff8a1f",
+      color: "#fb7a30",
       icon: "language",
       highlights: [
         "Summaries of any period: deadlines, payments, who said what and your to-dos",
@@ -147,10 +153,11 @@ window.PORTFOLIO = {
       id: "quietweb",
       title: "QuietWeb",
       tagline: "Less noise. *More focus.*",
+      stats: [["4, 034", "tracker domains known offline"], ["1, 798", "organisations behind them"], ["0", "telemetry,  analytics or accounts"]],
       description: "A local-first Chrome extension that shows, in plain language, who a web page talks to and what it learns about you: trackers, fingerprinting, cookies, permissions and the web of third parties behind every page. It scores each site's privacy exposure with an itemised, explainable 0-100 score, and can block trackers with Chrome's own blocking engine. Everything happens on your device: no telemetry, no analytics, no accounts.",
       tech: ["TypeScript", "Chrome Extension (MV3)", "Declarative Net Request", "Canvas", "Vitest", "Playwright", "three.js", "GSAP"],
       year: "2026",
-      color: "#c6f24e",
+      color: "#4a6dff",
       icon: "eye-off",
       highlights: [
         "Every request classed as first-party, tracker, essential service or unknown",
@@ -166,10 +173,11 @@ window.PORTFOLIO = {
       id: "bvi-navigation",
       title: "BeyondVision",
       tagline: "Navigate the world *beyond vision.*",
+      stats: [["4.1 s", "earlier warning,  at best"], ["6", "tiers from camera to sound"], ["3D", "audio through headphones"]],
       description: "BeyondVision is a context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
       tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
       year: "2026",
-      color: "#22c7a9",
+      color: "#16c2dc",
       icon: "eye",
       highlights: [
         "Six-tier design: sensing, perception, hazard triage, memory, reasoning and spatial audio",
