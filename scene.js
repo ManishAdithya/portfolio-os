@@ -3,7 +3,7 @@
    skills and closes into a ring. The metal reflects what is really there: the letters, the
    project screens, the running videos. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=12';
+import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=13';
 
 const TAU = Math.PI * 2, n = P.projects.length, GAP = 13, END = GAP * (n - 1), CX = 2.35;
 const c3 = (h) => new THREE.Color(h), SILVER = c3('#e4e5e8'), NIGHT = c3('#0b0c11');
@@ -95,7 +95,7 @@ export default function makeScene(canvas, tick) {
   const metal = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, toneMapped: false, vertexShader: 'attribute vec3 aE;varying vec3 vN,vP,vE;void main(){vN=normal;vP=position;vE=aE;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 vN,vP,vE;${METAL}void main(){gl_FragColor=vec4(metal(vP,vN,vE),1.);}` });
   const band = new THREE.Mesh(geo, metal); band.frustumCulled = false; scene.add(band);
   const drop = new THREE.InstancedMesh(new THREE.SphereGeometry(1, small ? 20 : 36, small ? 14 : 24), new THREE.ShaderMaterial({ uniforms: uni, toneMapped: false, vertexShader: 'varying vec3 vN,vP;void main(){vec4 p=instanceMatrix*vec4(position,1.);vN=mat3(instanceMatrix)*normal;vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 vN,vP;${METAL}void main(){gl_FragColor=vec4(metal(vP,vN,vec3(0.,9.,1.)),1.);}` }), NB); drop.frustumCulled = false; scene.add(drop);
-  const B = [...Array(NB)].map((_, i) => ({ u: (i * 0.618) % 1, a: i * 2.4, r: 0.6 + ((i * 7) % 5) * 0.2, s: 0.075 + ((i * 13) % 7) * 0.018, p: new THREE.Vector3(), v: new THREE.Vector3(), first: true }));
+  const B = [...Array(NB)].map((_, i) => ({ u: (i * 0.618) % 1, a: i * 2.4, r: 0.6 + ((i * 7) % 5) * 0.2, s: 0.045 + ((i * 13) % 7) * 0.011, p: new THREE.Vector3(), v: new THREE.Vector3(), first: true }));
 
   /* --- the name, seen only as a reflection in the metal: the page draws the real letters --- */
   const names = [0, 1].map((i) => { const u = { map: { value: blank }, uR: { value: 1 }, uO: { value: 1 }, uDark: uni.uDark }; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform sampler2D map;uniform float uR,uO;void main(){float y=v.y+(1.-uR)*(1.+.35*v.x);float a=y>1.?0.:texture2D(map,vec2(v.x,y)).a;gl_FragColor=vec4(vec3(.0033,.0037,.0052),a*uO);}' })); m.visible = false; m.renderOrder = 2; scene.add(m); return { m, u, x: 0, y: 0 }; });
