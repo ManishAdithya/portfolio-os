@@ -89,8 +89,9 @@ export async function start(makeScene) {
   const secs = $$('[data-scene]'), workI = secs.findIndex((s) => s.id === 'work'), arts = $$('.pj'), jumps = $$('[data-jump]');
   const n = P.projects.length, mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, down: 0 };
   let size = '', lettersKey = '';
-  const layout = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; dpr = Math.min(dpr, Math.max(1, Math.sqrt(2.6e6 / (W * H)))); tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); if (scene) { const pin = $('.pin').getBoundingClientRect(), tall = W / H < 0.8; html.classList.toggle('letters', !tall); const key = [W, H, document.fonts.check('600 20px "Clash Display"')].join(); if (key !== lettersKey) { lettersKey = key; scene.letters?.($$('h1 .line').map((l) => { const st = getComputedStyle(l), z = parseFloat(st.fontSize), r = l.querySelector('.w i'), b = l.getBoundingClientRect(); return { text: l.textContent.trim(), size: z, x: b.left - pin.left, w: b.width, base: b.top - pin.top + b.height / 2 + z * 0.35 }; })); } }
-    if (scene && size !== `${W}x${H}`) { size = `${W}x${H}`; scene.resize(W, H, dpr); } };
+  const layout = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; dpr = Math.min(dpr, Math.max(1, Math.sqrt(2.6e6 / (W * H)))); tops = secs.map((s) => s.getBoundingClientRect().top + scrollY); heights = secs.map((s) => s.offsetHeight); if (scene && size !== `${W}x${H}`) { size = `${W}x${H}`; scene.resize(W, H, dpr); }
+    if (scene?.letters) { const pin = $('.pin').getBoundingClientRect(), tall = W / H < 0.8, key = [W, H, document.fonts.check('600 20px "Clash Display"')].join();
+      if (key !== lettersKey) { lettersKey = key; const drawn = !tall && scene.letters($$('h1 .line').map((l) => { const z = parseFloat(getComputedStyle(l).fontSize), b = l.getBoundingClientRect(); return { text: l.textContent.trim(), size: z, x: b.left - pin.left, w: b.width, base: b.top - pin.top + b.height / 2 + z * 0.35 }; })); html.classList.toggle('letters', !!drawn); } } };
   const menu = (on) => { html.classList.toggle('menuing', on); $('.menu').setAttribute('aria-expanded', on); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('menuing')) { menu(false); $('.menu').focus(); } });
   matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').addEventListener('change', () => menu(false));
@@ -178,12 +179,12 @@ export async function start(makeScene) {
     setActive(inWork ? Math.round(wT) : -1); $('.stage').classList.toggle('live', inWork); tone(sT);
     scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, hp: clamp(scrollY / Math.max(1, heights[0] - H)), contact: (tops[secs.length - 1] - scrollY) / H, off: secs.map((_, i) => { const y = tops[i] - scrollY, end = i === workI ? Math.max(0, heights[i] - innerHeight) : 0; return (y > 0 ? y : Math.min(0, y + end)) / H; }) }); html.classList.toggle('scrolled', scrollY > 40); lines(active);
     html.style.setProperty('--hp', clamp(scrollY / Math.max(1, heights[0] - H)).toFixed(3)); html.style.setProperty('--sp', clamp(sT / (secs.length - 1) + (Math.floor(sT) === workI ? (wT / Math.max(1, n - 1)) * 0 : 0)).toFixed(3));
-    html.classList.toggle('clear', scrollY < heights[0] - H * 0.9 || (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
+    html.classList.toggle('clear', scrollY < (heights[0] - H) * 0.3 || (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
     const hit = scene.hover ? scene.hover(mouse) : -1; document.body.style.cursor = hit >= 0 ? 'pointer' : '';
     // Drop resolution on machines that cannot keep up
     slow = raw > 19.5 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.4); if (slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.2); slow = 0; scene.resize(W, H, dpr); }
   }
-  const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
+  const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; html.classList.remove('letters'); html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
   try {
     layout(); const bar = $('.loader'); let done = 0, seen = false; try { seen = !!sessionStorage.seen; sessionStorage.seen = 1; } catch {}
     const hold = new Promise((r) => setTimeout(r, reduce.matches ? 0 : seen ? 900 : 2100));

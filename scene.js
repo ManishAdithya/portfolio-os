@@ -1,9 +1,9 @@
 /* One band of liquid metal carries the whole page.
-   It threads through the name, becomes an emblem around every project, coils into a list of
+   It threads through the name, spirals past every project, coils into a list of
    skills and closes into a ring. The metal reflects what is really there: the letters, the
    project screens, the running videos. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=7';
+import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=8';
 
 const TAU = Math.PI * 2, n = P.projects.length, GAP = 13, END = GAP * (n - 1), CX = 2.35;
 const c3 = (h) => new THREE.Color(h), SILVER = c3('#e4e5e8'), NIGHT = c3('#0b0c11');
@@ -11,37 +11,24 @@ const LZ = 1.45; // the letters stand a little in front of the band's middle: mo
 const RING = { x: 7, y: 4, w: 0.78 };
 
 /* ---------- shapes: f(u,t,out) point on the curve, tw twist, w half width, closed ends meet ---------- */
-const spline = (pts, closed) => { const L = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), closed, 'centripetal').getSpacedPoints(400);
-  return (u, o) => { const x = clamp(u) * 400, i = Math.min(399, Math.floor(x)), k = x - i, a = L[i], b = L[i + 1]; o[0] = lerp(a.x, b.x, k); o[1] = lerp(a.y, b.y, k); o[2] = lerp(a.z, b.z, k); }; };
-const loop = (f, k = 60) => [...Array(k)].map((_, i) => f((i / k) * TAU));
 const sg = (x, p) => Math.sign(x) * Math.abs(x) ** p;
 
 const knot = (u, t, o) => { const a = u * TAU, r = 1.15 * Math.cos(3 * a + 0.4 + Math.sin(t * 0.35) * 0.35), y = Math.sin(t * 0.16) * 0.3 - 0.32, x0 = (2.7 + r) * Math.cos(2 * a) * 1.12, y0 = (2.6 + r) * Math.sin(2 * a) * 0.98, z0 = 1.5 * Math.sin(3 * a + 0.4) + 0.5 * Math.sin(a);
   const c = Math.cos(y), s = Math.sin(y), x1 = x0 * c + z0 * s, z1 = z0 * c - x0 * s, y1 = y0 * 0.984 - z1 * 0.178, z2 = y0 * 0.178 + z1 * 0.984; o[0] = x1 * 0.955 - y1 * 0.296; o[1] = x1 * 0.296 + y1 * 0.955; o[2] = z2; };
 const knotTw = (u) => u * TAU * 2 + Math.sin(u * 2 * TAU) * 0.6;
 
-/* one emblem per project, drawn around its screen (which sits at 0,0,3.2) */
-const check = spline([[-5.3, 1.9, 0.6], [-5.2, -0.6, 1.4], [-4.3, -2.7, 2], [-2.4, -3.75, 2.2], [0.6, -2.5, 0.6], [4.2, 1.8, -0.8], [6.8, 4.6, -1.8], [11, 8.4, -4]]);
-const lens = spline([...Array(41)].map((_, i) => { const a = -0.85 - (i / 40) * TAU * 0.985; return [Math.cos(a) * 5.0, 0.35 + Math.sin(a) * 3.25, 2.4 + Math.cos(a) * 1.3 + i * 0.03]; }).concat([[4.9, -3.3, 3.6], [7.2, -5.2, 3.2], [10.5, -8, 2.4]]));
-const eye = spline(loop((a) => [Math.cos(a) * 6.3, sg(Math.sin(a), 1.3) * 3.75, 1.4 + 0.9 * Math.cos(2 * a)]), true);
-const bubble = spline([[-5.1, -4.5, 2.4]].concat(loop((a) => { const b = a - 2.2; return [sg(Math.cos(b), 0.7) * 5.15, 0.15 + sg(Math.sin(b), 0.7) * 3.1, 2 + 0.8 * Math.sin(2 * b)]; }, 46)), true);
-const EMBLEMS = {
-  preptrack: { f: (u, t, o) => check(u, o), tw: (u, t) => 0.5 + u * 4.4 + Math.sin(t * 0.4) * 0.12, w: () => 0.86, closed: 0 },
-  'pyq-lens': { f: (u, t, o) => lens(u, o), tw: (u) => 0.6 + u * 6.6, w: (u) => 0.5 + 0.14 * Math.sin(u * 9), closed: 0 },
-  elzer0: { f: (u, t, o) => { const a = u * TAU + t * 0.5; o[0] = Math.cos(a) * 6.0; o[1] = -Math.sin(a) * 2.75 + Math.cos(a) * 0.55; o[2] = 3 + Math.sin(a) * 4.4; }, tw: (u) => 1.2 + u * TAU, w: () => 0.42, closed: 1 },
-  sentra: { f: (u, t, o) => { eye(u, o); o[1] *= 1 - 0.75 * Math.max(0, Math.sin(t * 0.9)) ** 60; }, tw: (u) => 0.4 + u * TAU, w: () => 0.6, closed: 1 }, // it blinks
-  bhashify: { f: (u, t, o) => bubble(u, o), tw: (u) => 0.5 + u * TAU, w: () => 0.55, closed: 1 },
-  quietweb: { f: (u, t, o) => { const a = u * TAU, b = 5 * a + t * 0.35, r = 1 + 0.17 * Math.cos(b); o[0] = Math.cos(2 * a) * 5.5 * r; o[1] = Math.sin(2 * a) * 3.35 * r; o[2] = 1.6 + 1.5 * Math.sin(b); }, tw: (u) => u * TAU * 2, w: () => 0.34, closed: 1 },
-  'bvi-navigation': { f: (u, t, o) => { const x = u * 18.5 - 5.6, e = smooth(0, 0.22, u) * (0.72 + 0.28 * Math.sin(u * 7 - t * 0.8)); o[0] = x; o[1] = Math.sin(x * 1.32 - t * 1.1) * 4.0 * e; o[2] = 1.2 + Math.cos(x * 1.32 - t * 1.1) * 1.1; }, tw: (u) => 1.4 + u * 3, w: () => 0.5, closed: 0 } // the route, as sound
-};
-const wave = { f: (u, t, o) => { const x = (u - 0.5) * 34; o[0] = x; o[1] = Math.sin(x * 0.5 + 2) * 2; o[2] = Math.cos(x * 0.5) * 2.2 - 1.5; }, tw: (u) => u * 12, w: () => 1.1, closed: 0 };
-const EM = P.projects.map((p) => EMBLEMS[p.id] || wave);
+/* the projects hang on one long spiral strip. At rest it rises from below, clear of the text,
+   passes behind the screen and sweeps away on the right. spin turns it one full turn from
+   project to project, so it winds past like a screw thread. */
+const REACH = 21;
+const spiral = (w, tall) => { const k = w - Math.floor(w), spin = smooth(0.06, 0.94, k) * TAU, cx = tall ? 0 : CX, ry = tall ? 2.3 : 3.5, rz = tall ? 2.0 : 2.9, turn = TAU / (tall ? 8.6 : 11.4), mid = w * GAP + cx;
+  return { f: (u, t, o) => { const x = (u - 0.5) * 2 * REACH, a = x * turn - spin + Math.sin(t * 0.35) * 0.06, dip = tall ? 0 : Math.max(0, -5.15 - x); o[0] = mid + x; o[1] = -Math.sin(a) * ry - Math.min(14, dip * dip * 1.25); o[2] = 1.2 - Math.cos(a) * rz; }, w: () => (tall ? 0.6 : 0.86), closed: 0, along: [1, 0, 0] }; };
 
 const TURNS = 5, CR = 2.75, CH = 18, COILTW = TURNS * TAU * ((CH / TURNS) / Math.hypot(CH / TURNS, TAU * CR));
 const NODES = [
   { f: knot, tw: knotTw, w: (u) => 0.98 + 0.3 * Math.sin(u * 2 * TAU + 1), closed: 1 },
   { f: knot, tw: knotTw, w: (u) => 1.12 + 0.3 * Math.sin(u * 2 * TAU + 1), closed: 1 },
-  null, // work: whatever emblem the scroll position asks for
+  null, // work: the spiral, see above
   { f: (u, t, o, tall) => { if (tall) { const a = u * TAU * 3.5 + t * 0.35; o[0] = END + (u - 0.5) * 13; o[1] = Math.sin(a) * 2.1; o[2] = Math.cos(a) * 2.1; return; } const a = u * TAU * TURNS - t * 0.16; o[0] = END + Math.cos(a) * CR; o[1] = (u - 0.5) * CH; o[2] = -Math.sin(a) * CR; }, tw: (u, t, tall) => (tall ? 1.57 + u * 1.2 : COILTW * u), w: () => 1.02, closed: 0 },
   { f: (u, t, o, tall) => { if (tall) { const x = (u - 0.5) * 15, a = x * 0.8 + t * 0.3; o[0] = END + x; o[1] = Math.sin(a) * 1.9; o[2] = Math.cos(a) * 1.7; return; } const y = (u - 0.5) * 24, a = y * 0.62 + t * 0.25; o[0] = END + Math.sin(a) * 2.1 + Math.sin(y * 0.23) * 0.5; o[1] = y; o[2] = Math.cos(a) * 1.9; }, tw: (u) => u * 7, w: () => 1.2, closed: 0 },
   { f: (u, t, o) => { const a = u * TAU + 0.6, b = 1 + 0.03 * Math.sin(3 * a + t * 0.6); o[0] = END + Math.cos(a) * RING.x * b; o[1] = Math.sin(a) * RING.y * b; o[2] = Math.sin(2 * a + t * 0.4) * 0.9; }, tw: (u) => u * TAU + 0.6, w: (u) => RING.w * (1 + 0.2 * Math.sin(u * TAU * 2)), closed: 1 }
@@ -93,7 +80,7 @@ export default function makeScene(canvas, tick) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   gl.autoClear = false; if (gl.capabilities.maxTextures < 8) throw new Error('too few texture units');
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300);
-  const small = Math.min(screen.width, screen.height) < 700, N = small ? 420 : 760, M = small ? 16 : 26, NB = small ? 14 : 34;
+  const small = Math.min(screen.width, screen.height) < 700, N = small ? 420 : 760, M = small ? 16 : 26, NB = small ? 3 : 7;
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
 
   /* --- band --- */
@@ -167,13 +154,14 @@ export default function makeScene(canvas, tick) {
     const a = at(0), v = Math.atan2((y * s[2] - z * s[1]) * a[0] + (z * s[0] - x * s[2]) * a[1] + (x * s[1] - y * s[0]) * a[2], x * s[0] + y * s[1] + z * s[2]), r = FX.has(node) ? near(v, FX.get(node)) : v; FX.set(node, r); return r;
   }
   const total = (node, t) => { const fx = node.closed ? turn(node, t) : 0; return (u) => node.tw(u, t, tall) + fx * u; };
-  function workNode(w, t) { // the emblem for this scroll position, or one flowing into the next
-    const i = clamp(Math.floor(w), 0, n - 1), j = Math.min(n - 1, i + 1), k = smooth(0.12, 0.88, w - i), a = EM[i], b = EM[j], sc = tall ? 0.66 : 1, cx = tall ? 0 : CX, q = [0, 0, 0];
-    const put = (m, x, u, o) => { m.f(u, t, o, tall); o[0] = o[0] * sc + x * GAP + cx; o[1] *= tall ? sc * 0.84 : sc; o[2] = (o[2] - 3.2) * sc + 3.2; };
-    if (k < 0.001 || k > 0.999) { const m = k > 0.5 ? b : a, x = k > 0.5 ? j : i, tt = total(m, t); return { key: m, f: (u, _, o) => put(m, x, u, o), tot: tt, w: (u) => m.w(u) * sc, closed: m.closed }; }
-    const ta = total(a, t), tb = total(b, t), slim = 1 - 0.5 * Math.sin(k * Math.PI);
-    return { f: (u, _, o) => { put(a, i, u, o); put(b, j, u, q); const s = smooth(0, 1, clamp(k * 1.3 - u * 0.3)), arc = Math.sin(s * Math.PI); for (let d = 0; d < 3; d++) o[d] = lerp(o[d], q[d], s); o[1] += arc * Math.sin(u * TAU * 1.5 + 0.6) * 0.8; o[2] -= arc * 1.6; }, tot: (u) => lerp(ta(u), tb(u), k), w: (u) => lerp(a.w(u), b.w(u), k) * slim * sc, closed: lerp(a.closed, b.closed, k) };
+  const LAY = new Float32Array(241);
+  function lay(node, t) { // twist that keeps the strip's width along a given axis, so it lies like a coil
+    const k = 240, d = node.along, p = [0, 0, 0], q = [0, 0, 0]; let x = 0, y = 0.98, z = 0.2;
+    for (let i = 0; i <= k; i++) { node.f(clamp(i / k - 0.001), t, p, tall); node.f(clamp(i / k + 0.001), t, q, tall); let a = q[0] - p[0], b = q[1] - p[1], c = q[2] - p[2]; let l = 1 / (Math.hypot(a, b, c) || 1); a *= l; b *= l; c *= l; let e = x * a + y * b + z * c; x -= a * e; y -= b * e; z -= c * e; l = 1 / (Math.hypot(x, y, z) || 1); x *= l; y *= l; z *= l;
+      e = d[0] * a + d[1] * b + d[2] * c; const g = d[0] - a * e, h = d[1] - b * e, m = d[2] - c * e, an = Math.atan2((y * m - z * h) * a + (z * g - x * m) * b + (x * h - y * g) * c, x * g + y * h + z * m); LAY[i] = i ? near(an, LAY[i - 1]) : layA === undefined ? an : near(an, layA); }
+    layA = LAY[0]; return (u) => { const v = clamp(u) * k, i = Math.min(k - 1, Math.floor(v)); return lerp(LAY[i], LAY[i + 1], v - i); };
   }
+  let layA; const workNode = (w, t) => { const m = spiral(w, tall); return { f: m.f, tot: lay(m, t), w: m.w, closed: 0 }; };
   const resolve = (i, w, t) => { if (i === 2) return workNode(w, t); const m = NODES[i]; return { f: m.f, tot: total(m, t), w: m.w, closed: m.closed, key: m }; };
 
   function build(S, { t, mouse, still, dt, w }) {
@@ -209,14 +197,13 @@ export default function makeScene(canvas, tick) {
       for (let j = 0; j < M; j++) { const a = (q * M + j) * 3, b = (p * M + j) * 3, c = (i * M + ((j + 1) % M)) * 3, d = (i * M + ((j - 1 + M) % M)) * 3, ux = pos[a] - pos[b], uy = pos[a + 1] - pos[b + 1], uz = pos[a + 2] - pos[b + 2], wx = pos[c] - pos[d], wy = pos[c + 1] - pos[d + 1], wz = pos[c + 2] - pos[d + 2], x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = 1 / (Math.hypot(x, y, z) || 1), m = (i * M + j) * 3; nor[m] = x * l; nor[m + 1] = y * l; nor[m + 2] = z * l; } }
     for (const k of ['position', 'normal', 'aE']) geo.attributes[k].needsUpdate = true;
   }
-  function beads(S, { t, dt, still, w }) { // droplets that keep to the band, thrown off by a ripple
-    const loopy = 1 - smooth(0, 0.45, Math.abs(S - 2) + Math.abs(w - P.projects.findIndex((p) => p.id === 'elzer0')));
-    B.forEach((b, i) => { const u = (b.u + t * (0.006 + 0.1 * loopy)) % 1, k = Math.floor(u * N) * 3, wd = WD[k / 3], an = b.a + t * 0.3, r = (wd + b.r) * (1 - loopy * 0.25);
+  function beads(S, { t, dt, still }) { // a few droplets that keep to the band, thrown off by a ripple
+    B.forEach((b, i) => { const u = (b.u + t * 0.006) % 1, k = Math.floor(u * N) * 3, wd = WD[k / 3], an = b.a + t * 0.3, r = wd + b.r;
       vA.set(C[k] + AX[k] * r * Math.cos(an), C[k + 1] + AX[k + 1] * r * Math.cos(an) + Math.sin(an) * r * 0.5, C[k + 2] + AX[k + 2] * r * Math.cos(an) + Math.sin(an * 1.3) * 0.5);
       if (b.first || still || vA.distanceToSquared(b.p) > 160) { b.p.copy(vA); b.first = false; }
       if (burst) { vB.set(C[k], C[k + 1], C[k + 2]); vB.sub(b.p).multiplyScalar(-6); b.v.add(vB).add(vR.clone().multiplyScalar(Math.sin(i * 9.1) * 7)).addScaledVector(vU, Math.cos(i * 5.3) * 7); }
       b.v.addScaledVector(vB.copy(vA).sub(b.p), 16 * dt).multiplyScalar(Math.exp(-2.6 * dt)); b.p.addScaledVector(b.v, dt); if (!still) b.p.lerp(vA, 1 - Math.exp(-1.2 * dt));
-      const sp = b.v.length(), s = b.s * (1 + loopy * 0.5) * thin * smooth(0, 0.3, grow - u * 0.7); if (sp > 0.4) qi.setFromUnitVectors(vB.set(0, 1, 0), vA.copy(b.v).divideScalar(sp)); else qi.identity(); drop.setMatrixAt(i, m4.compose(b.p, qi, vB.set(s / (1 + sp * 0.03), s * (1 + sp * 0.07), s / (1 + sp * 0.03)))); });
+      const sp = b.v.length(), s = b.s * thin * smooth(0, 0.3, grow - u * 0.7); if (sp > 0.4) qi.setFromUnitVectors(vB.set(0, 1, 0), vA.copy(b.v).divideScalar(sp)); else qi.identity(); drop.setMatrixAt(i, m4.compose(b.p, qi, vB.set(s / (1 + sp * 0.03), s * (1 + sp * 0.07), s / (1 + sp * 0.03)))); });
     drop.instanceMatrix.needsUpdate = true; burst = 0;
   }
 
@@ -229,9 +216,9 @@ export default function makeScene(canvas, tick) {
     begin(intro) { if (intro) { grow = 0; reveal = 0; growing = true; } gl.compile(scene, cam); },
     resize(w, h, d) { W = w; H = h; tall = w / h < 0.8; const half = 5.36 * (w / h); RING.x = tall ? Math.min(half, 3.3) : Math.min(7.1, half * 0.8); RING.y = tall ? 3.95 : 4.0; RING.w = tall ? 0.4 : 0.78; gl.setPixelRatio(d); gl.setSize(w, h, false); const x = Math.round(w * d), y = Math.round(h * d); main.setSize(x, y); prev.setSize(x >> 1, y >> 1); g1.setSize(x >> 2, y >> 2); g2.setSize(x >> 2, y >> 2); uni.uRes.value.set(x, y); },
     /* line up the 3D letters with the invisible heading: rects in px inside the first screen */
-    letters(list) { nameOn = tall || !list ? 0 : 1; if (!nameOn) return; const U = (2 * (19 - LZ) * Math.tan((15 * Math.PI) / 180)) / H;
+    letters(list) { nameOn = tall || H < 2 || list.some((r) => !(r.w > 0)) ? 0 : 1; if (!nameOn) return false; const U = (2 * (19 - LZ) * Math.tan((15 * Math.PI) / 180)) / H;
       list.forEach((r, i) => { const q = names[i], pad = r.size * 0.12, w = r.w + pad * 2, h = r.size * 1.25, k = Math.min(3, 3800 / w); q.u.map.value.dispose?.(); q.u.map.value = textTexture((x, cw, ch) => { x.fillStyle = '#000'; x.font = `600 ${r.size * k}px "Clash Display",Arial`; x.letterSpacing = `${-0.028 * r.size * k}px`; x.textBaseline = 'alphabetic'; x.fillText(r.text, pad * k, ch * 0.76); }, Math.round(w * k), Math.round(h * k)); uni.tName.value[i] = q.u.map.value;
-        q.m.scale.set(w * U, h * U, 1); q.x = (r.x - pad + w / 2 - W / 2 - HERO.s[0] * W) * U; q.y = -(r.base - h * 0.76 + h / 2 - H / 2 - HERO.s[1] * H) * U; }); },
+        q.m.scale.set(w * U, h * U, 1); q.x = (r.x - pad + w / 2 - W / 2 - HERO.s[0] * W) * U; q.y = -(r.base - h * 0.76 + h / 2 - H / 2 - HERO.s[1] * H) * U; }); return true; },
     poke,
     play(i, v) { const c = cards[i]; if (v) { c.u.vid.value?.isVideoTexture && c.u.vid.value.dispose(); const t = new THREE.VideoTexture(v); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 16; c.u.vid.value = t; c.u.uVA.value = v.videoWidth / v.videoHeight || 1.7778; c.v = 1; } else c.v = 0; },
     rect(i) { const c = cards[i]; if (!c?.m.visible || c.a < 0.5) return null; const r = { l: 1e9, t: 1e9, r: 0, b: 0 }; for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const [X, Y] = point(vA.set(x, y, 0).applyMatrix4(c.m.matrixWorld)); r.l = Math.min(r.l, X); r.r = Math.max(r.r, X); r.t = Math.min(r.t, Y); r.b = Math.max(r.b, Y); } return r; },
