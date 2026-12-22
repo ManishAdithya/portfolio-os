@@ -9,7 +9,7 @@ h2{font-size:clamp(40px,5.4vw,118px);line-height:.98}
 .home{height:170svh;padding:0;display:block}.pin{position:sticky;top:0;height:100svh;padding:clamp(76px,10svh,120px) var(--g) clamp(20px,4svh,48px);display:flex;flex-direction:column;justify-content:center;overflow:clip}.pin>*{position:relative;z-index:2}
 .home h1 .line{display:block;width:fit-content}
 .home h1,.home .intro>*{opacity:calc(1 - var(--hp,0)*3.2);translate:0 calc(var(--hp,0)*-90px)}
-.home .role{font:600 clamp(20px,1.95vw,38px)/1.18 var(--head);letter-spacing:-.01em;margin-block:clamp(16px,3svh,34px) 10px}.home .say{max-width:33em}.home .rip{margin-top:clamp(18px,3svh,40px)}
+.home .role{font:600 clamp(20px,1.95vw,38px)/1.18 var(--head);letter-spacing:-.01em;margin-block:clamp(16px,3svh,34px) 10px}.home .say{max-width:33em}.home .start{margin-top:clamp(18px,3svh,40px)}
 .about h2{max-width:7.6em;margin-bottom:6svh}.about .prose{max-width:29em}
 .pj{top:clamp(92px,13svh,160px);bottom:clamp(24px,5svh,56px);display:flex;flex-direction:column;align-items:flex-start}.pj h3{font-size:clamp(44px,5.9vw,124px)}.pj .tag{margin-top:16px;max-width:13.5em;text-wrap:balance;font:600 clamp(22px,2.05vw,40px)/1.16 var(--head);letter-spacing:-.014em}
 .pj .acts{margin-top:auto}
@@ -30,7 +30,7 @@ h2{font-size:clamp(40px,5.4vw,118px);line-height:.98}
   h1{font-size:clamp(50px,16.4vw,150px)}h2{font-size:clamp(38px,11.4vw,96px)}
   .home{height:auto}.pin{position:relative;height:auto;min-height:100svh;overflow:visible;display:flex;flex-direction:column;justify-content:flex-end;padding:42svh var(--g) 4svh}.pin>*,.home h1 .line{position:relative!important;inset:auto!important}.home h1{z-index:2;line-height:.93}.home .intro{width:auto}.home h1,.home .intro>*{opacity:1;translate:none}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;padding:0}.stats dd{font-size:clamp(19px,5.6vw,38px)}.stats dt{font-size:13px;line-height:1.25}
-  .home .role{font-size:clamp(17px,5.05vw,38px);margin-block:12px 7px}.home .say{font-size:1em;line-height:1.48}.home .rip{margin-top:20px}
+  .home .role{font-size:clamp(17px,5.05vw,38px);margin-block:12px 7px}.home .say{font-size:1em;line-height:1.48}.home .start{margin-top:20px}
   .about,.toolkit,.writing{padding-block:46svh 9svh}.about h2,.toolkit h2,.writing h2{margin-bottom:26px}
   .about .prose,.groups,.posts{max-width:38em}.groups{gap:26px}.posts{gap:34px;margin-bottom:34px}
   .pj{top:58svh;bottom:62px}.pj h3{font-size:clamp(40px,12.4vw,104px)}.pj .tag{margin-top:8px;font-size:clamp(20px,5.7vw,40px)}.pj .acts{margin-top:auto}
@@ -40,6 +40,9 @@ h2{font-size:clamp(40px,5.4vw,118px);line-height:.98}
 @media(max-width:760px) and (max-height:730px){.stats{display:none}}
 @media(min-width:761px) and (min-aspect-ratio:4/5){.jump{padding:0 22px;margin-right:-6px;border-radius:99px;background:color-mix(in srgb,var(--bg) 66%,transparent);backdrop-filter:blur(16px) saturate(1.5)}}
 .pj .btn.alt:not([aria-pressed=true]){background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(14px) saturate(1.4)}
+.start,.reach{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.start .btn.alt{min-height:60px;padding-inline:30px}.reach{justify-content:center;gap:12px}
+@media(max-width:760px){.start{flex-wrap:nowrap;gap:10px}.start .btn.alt{min-height:58px;padding-inline:20px}.start #poke{min-height:58px;padding:14px 22px 14px 18px;font-size:1.04em}
+  .contact h2{font-size:clamp(29px,8.5vw,76px)}.contact .btn{min-height:48px;padding:12px 22px;font-size:.95em}.contact .soc{gap:2px 13px;font-size:.92em}.reach{gap:10px;max-width:16em}}
 /* project bar: always one line; on narrow windows it sits above the buttons instead of beside them */
 @media(min-width:761px) and (min-aspect-ratio:4/5){.jump{max-width:none;flex-wrap:nowrap;white-space:nowrap;gap:0 clamp(11px,1.3vw,24px);font-size:clamp(14px,1.02vw,19px)}}
 @media(min-width:761px) and (max-width:1240px) and (min-aspect-ratio:4/5){.jump{bottom:calc(clamp(24px,5svh,56px) + 64px)}}

@@ -21,6 +21,8 @@ P.skills.forEach((s) => { let g = groups.find((x) => x.name === s.group); if (!g
 groups.sort((a, b) => (b.name === 'AI / ML') - (a.name === 'AI / ML'));
 const arrow = `<svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`;
 
+const cv = (cls) => (P.resume ? `<a class="${cls}" href="${esc(asset(P.resume))}" ${ext} aria-label="Résumé, PDF, opens in a new tab">Résumé${arrow}</a>` : '');
+
 export function render(copy) {
   const [first, ...rest] = P.name.split(' ');
   document.body.insertAdjacentHTML('afterbegin', `
@@ -28,11 +30,11 @@ export function render(copy) {
   <div class="loader" role="status" aria-label="Loading"><i class="logo"></i><p>5H3NR0N</p><svg viewBox="0 0 230 26" aria-hidden="true"><defs><linearGradient id="lg"><stop stop-color="#2450ff"/><stop offset=".5" stop-color="#ff6ab0"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient></defs><path d="M2 13c14-22 22-11 36 0s22 11 36 0 22-11 36 0 22 11 36 0 22-11 36 0 22 11 46 0"/><path pathLength="1" d="M2 13c14-22 22-11 36 0s22 11 36 0 22-11 36 0 22 11 36 0 22-11 36 0 22 11 46 0"/></svg></div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <header class="top"><a href="#home" class="mark" aria-label="5H3NR0N, back to start"><i class="logo"></i>5H3NR0N</a>
-    <button type="button" class="menu" aria-expanded="false" aria-controls="nav"><span>Menu</span><span>Close</span></button><nav id="nav" aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"${h === 'contact' ? ' class="cta"' : ` aria-label="${t}"`}>${h === 'contact' ? t : `<span><i>${t}</i><i aria-hidden="true">${t}</i></span>`}</a>`).join('')}</nav></header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav"><span>Menu</span><span>Close</span></button><nav id="nav" aria-label="Main">${[['work', 'Work'], ['about', 'About'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"${h === 'contact' ? ' class="cta"' : ` aria-label="${t}"`}>${h === 'contact' ? t : `<span><i>${t}</i><i aria-hidden="true">${t}</i></span>`}</a>${h === 'writing' && P.resume ? `<a href="${esc(asset(P.resume))}" ${ext} aria-label="Résumé, PDF"><span><i>Résumé</i><i aria-hidden="true">Résumé</i></span></a>` : ''}`).join('')}</nav></header>
   <main>
   <section id="home" class="home" data-scene><div class="pin">
     <h1 class="split"><span class="line">${words(first)}</span> <span class="line">${words(rest[0])}</span></h1>
-    <div class="intro"><p class="role">${esc(copy.role)}</p><p class="say">${esc(copy.intro)}</p><span class="rip"><button type="button" class="btn" id="poke"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M1 8c4-8 8-8 12 0s8 8 12 0 5-5 8 0"/></svg>${esc(copy.poke)}</button></span></div>
+    <div class="intro"><p class="role">${esc(copy.role)}</p><p class="say">${esc(copy.intro)}</p><div class="start"><span class="rip"><button type="button" class="btn" id="poke"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M1 8c4-8 8-8 12 0s8 8 12 0 5-5 8 0"/></svg>${esc(copy.poke)}</button></span>${cv('btn alt')}</div></div>
   </div></section>
   <section id="about" class="about" data-scene data-tone="${copy.tones?.about || ''}">
     <h2 class="split rv">${words(copy.about)}</h2>
@@ -64,7 +66,7 @@ export function render(copy) {
   <section id="contact" class="contact" data-scene>
     <h2 class="split rv">${words(copy.contact)}</h2>
     <p class="rv">${esc(copy.open)}</p>
-    <a class="btn mail rv" href="mailto:${esc(P.email)}">${esc(P.email)}</a>
+    <div class="reach rv"><a class="btn mail" href="mailto:${esc(P.email)}">${esc(P.email)}</a>${cv('btn alt')}</div>
     <p class="soc rv">${P.socials.map((s) => `<a href="${esc(s.url)}" ${ext}>${esc(s.label)}</a>`).join('')}</p>
   </section><footer>${esc(P.name)}, ${esc(P.location.split(',')[0])}</footer></main>
   <svg class="leads" aria-hidden="true"><path/><path/><path/><circle r="4"/><circle r="4"/><circle r="4"/></svg>

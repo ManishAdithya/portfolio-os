@@ -33,6 +33,7 @@ window.PORTFOLIO = {
   ],
 
   email: "5h3nronpv@gmail.com",
+  resume: "assets/Manish-Adithya-Resume.pdf", // replace the file to update it; "" hides the buttons
   socials: [
     { label: "GitHub", url: "https://github.com/ManishAdithya", icon: "brand-github" },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/manish-adithya-p-v-215b32287/", icon: "brand-linkedin" },
@@ -44,7 +45,7 @@ window.PORTFOLIO = {
   experience: [],
 
   education: [
-    { degree: "B.Tech, Computer Science and Engineering", school: "Amrita Vishwa Vidyapeetham, Amritapuri Campus", period: "" }
+    { degree: "B.Tech, Computer Science and Engineering", school: "Amrita Vishwa Vidyapeetham, Amritapuri Campus", period: "2023 – 2027" }
   ],
 
   // stats: up to three [number, what it means] pairs shown beside the 3D screen.
@@ -56,8 +57,8 @@ window.PORTFOLIO = {
       id: "preptrack",
       title: "PrepTrack",
       tagline: "One classroom. *Everything you need.*",
-      stats: [["50", "students in the class it runs for"], ["5", "Helpful votes put an upload live"], ["3", "dashboards: student,  CR,  owner"]],
-      description: "A study platform for one college class: notes, slides, previous year question papers and exam dates in one place, shared and reviewed by the students themselves. Live for the EEE 2024 batch at Amrita, with separate student, class representative (CR) and owner dashboards, a class forum and an exam countdown. Installable as an app (PWA) on laptops and phones.",
+      stats: [["50", "students in the class it runs for"], ["5", "Helpful votes put an upload live"], ["3", "dashboards: student, CR, owner"]],
+      description: "A study platform for one college class: notes, slides, previous year question papers and exam dates in one place, shared and reviewed by the students themselves. Live for the EEE 2024 batch at Amrita, with separate student, class representative (CR) and owner dashboards, a class forum and an exam countdown. Installable as an app (PWA) on laptops and phones. A team project; I am the lead contributor.",
       tech: ["React", "Vite", "Tailwind CSS", "Node.js", "Express", "MongoDB", "JWT", "Vercel Blob"],
       year: "2026",
       color: "#f9c81e",
@@ -65,8 +66,8 @@ window.PORTFOLIO = {
       highlights: [
         "Community review: uploads go live after CR approval or 5 Helpful votes",
         "XP leaderboard, class forum and exam countdown",
-        "Roll-number sign-in with JWT, bcrypt and account lockout",
-        "Installable PWA, files stored on Vercel Blob"
+        "REST APIs with JWT and bcrypt sign-in, role-based access and account lockout",
+        "Push notifications and scheduled reminders; installable PWA, files on Vercel Blob"
       ],
       links: { demo: "assets/preptrack-demo.mp4", live: "https://preptrack-app.vercel.app", code: "https://github.com/ManishAdithya/PrepTrack" }
     },
@@ -94,14 +95,14 @@ window.PORTFOLIO = {
       id: "elzer0",
       title: "ElZer0",
       tagline: "Built for speed. *Powered by memory.*",
-      stats: [["1.54M", "SETs a second,  pipelined"], ["141", "tests,  run on every push"], ["0", "runtime dependencies"]],
+      stats: [["1.54M", "SETs a second, pipelined"], ["141", "tests, run on every push"], ["0", "runtime dependencies"]],
       description: "A Redis-compatible in-memory data store written from scratch in Java 21, using only java.nio: no Netty, no Spring, no runtime dependencies. It speaks the real Redis wire protocol (RESP2), so redis-cli, redis-benchmark and client libraries like Jedis talk to it unchanged. Like Redis, it runs every command on a single event-loop thread, with strings, lists, hashes and sets, key expiry, persistence to disk, pub/sub, blocking pops and transactions.",
       tech: ["Java 21", "java.nio", "RESP2", "Maven", "JUnit", "Jedis", "Docker", "GitHub Actions"],
       year: "2026",
       color: "#ff6a2b",
       icon: "database",
       highlights: [
-        "About 95% of Redis 7.4's throughput without pipelining, measured with redis-benchmark on the same laptop",
+        "98% of Redis 7.4's throughput on GET and SET (redis-benchmark, 50 clients, no pipelining)",
         "1.54 million SETs a second with pipelining, against 1.25 million for Redis 7.4 in the same test",
         "One event loop, no locks: partial reads and pipelined commands handled by a resumable parser",
         "Append-only file with three fsync policies and background rewrite, safe against a crash mid-write",
@@ -114,7 +115,7 @@ window.PORTFOLIO = {
       id: "sentra",
       title: "Sentra",
       tagline: "Step away. *Stay protected.*",
-      stats: [["99/100", "printed-photo attacks stopped"], ["12.4%", "equal error rate,  mask on"], ["1024", "bit code stored,  never a photo"]],
+      stats: [["99/100", "printed-photo attacks stopped"], ["12.4%", "equal error rate, mask on"], ["1024", "bit code stored, never a photo"]],
       description: "Win+L only protects you when you remember to press it, and presence sensors can't tell who is there. Sentra runs in the Windows tray and watches the webcam: it locks the PC when you walk away, when someone else sits down, or when a photo is held up to the camera, and covers your screens when someone behind you looks at them. It recognises you from the eye region alone (periocular biometrics), so it keeps working with a mask on. Everything runs on your own CPU, and only a revocable 1024-bit code is stored: no photo, no raw face data.",
       tech: ["Python", "MediaPipe", "DINOv2", "ONNX Runtime", "OpenCV", "scikit-learn", "BioHashing", "Windows DPAPI", "pytest"],
       year: "2026",
@@ -134,18 +135,18 @@ window.PORTFOLIO = {
       id: "bhashify",
       title: "Bhashify",
       tagline: "Understand the conversation, *beyond translation.*",
-      stats: [["77%", "correct meaning,  unseen sentences"], ["96%", "right help article first"], ["83", "automated tests"]],
-      description: "A Chrome extension for WhatsApp Web that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
-      tech: ["Python", "FastAPI", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
+      stats: [["97.1%", "correct meaning, unseen sentences"], ["96%", "right help article first"], ["88", "automated tests, run in CI"]],
+      description: "A web app and WhatsApp Web extension that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
+      tech: ["Python", "FastAPI", "JavaScript", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
       year: "2026",
       color: "#fb7a30",
       icon: "language",
       highlights: [
         "Summaries of any period: deadlines, payments, who said what and your to-dos",
-        "77% correct meaning on 140 held-out sentences, graded by a separate judge model",
+        "97.1% correct meaning on 140 held-out sentences, up from 77.1% by comparing models with a separate LLM judge",
         "Grounded support agent: right help article first 96% of the time, never guesses",
         "Telugu-script pivot, retrieved examples and parallel dialect detection, streamed over SSE",
-        "77 Python and 6 JavaScript tests, GitHub Actions CI, Docker image"
+        "Rate limits and automatic model fallback; 88 automated tests run in CI, Docker image"
       ],
       links: { demo: "assets/bhashify-demo.mp4", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
     },
@@ -153,7 +154,7 @@ window.PORTFOLIO = {
       id: "quietweb",
       title: "QuietWeb",
       tagline: "Less noise. *More focus.*",
-      stats: [["4, 034", "tracker domains known offline"], ["1, 798", "organisations behind them"], ["0", "telemetry,  analytics or accounts"]],
+      stats: [["4,034", "tracker domains known offline"], ["1,798", "organisations behind them"], ["0", "telemetry, analytics or accounts"]],
       description: "A local-first Chrome extension that shows, in plain language, who a web page talks to and what it learns about you: trackers, fingerprinting, cookies, permissions and the web of third parties behind every page. It scores each site's privacy exposure with an itemised, explainable 0-100 score, and can block trackers with Chrome's own blocking engine. Everything happens on your device: no telemetry, no analytics, no accounts.",
       tech: ["TypeScript", "Chrome Extension (MV3)", "Declarative Net Request", "Canvas", "Vitest", "Playwright", "three.js", "GSAP"],
       year: "2026",
@@ -173,7 +174,7 @@ window.PORTFOLIO = {
       id: "bvi-navigation",
       title: "BeyondVision",
       tagline: "Navigate the world *beyond vision.*",
-      stats: [["4.1 s", "earlier warning,  at best"], ["6", "tiers from camera to sound"], ["3D", "audio through headphones"]],
+      stats: [["4.1 s", "earlier warning, at best"], ["6", "tiers from camera to sound"], ["3D", "audio through headphones"]],
       description: "BeyondVision is a context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
       tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
       year: "2026",
@@ -279,6 +280,7 @@ window.PORTFOLIO = {
     { name: "OOP", group: "Languages and fundamentals" },
 
     { name: "React", group: "Web and backend" },
+    { name: "Tailwind CSS", group: "Web and backend" },
     { name: "Node.js", group: "Web and backend" },
     { name: "Express", group: "Web and backend" },
     { name: "FastAPI", group: "Web and backend" },
@@ -295,6 +297,7 @@ window.PORTFOLIO = {
     { name: "SQLAlchemy", group: "Databases and tools" },
     { name: "Docker", group: "Databases and tools" },
     { name: "Git", group: "Databases and tools" },
+    { name: "GitHub Actions", group: "Databases and tools" },
     { name: "Maven", group: "Databases and tools" },
     { name: "JUnit", group: "Databases and tools" },
     { name: "pytest", group: "Databases and tools" },
