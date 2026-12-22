@@ -4,7 +4,7 @@
    skills and closes into a ring. The metal reflects what is really there: the letters, the
    project screens, the running videos. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=19';
+import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=20';
 
 const TAU = Math.PI * 2, n = P.projects.length, GAP = 13, END = GAP * (n - 1), CX = 0;
 const c3 = (h) => new THREE.Color(h), SILVER = c3('#e4e5e8'), NIGHT = c3('#0b0c11');
@@ -22,38 +22,27 @@ const knotTw = (u) => u * TAU * 2 + Math.sin(u * 2 * TAU) * 0.6;
    passes behind the screen and sweeps away on the right. spin turns it one full turn from
    project to project, so it winds past like a screw thread. */
 const REACH = 21;
-const spiral = (w, tall) => { const k = w - Math.floor(w), spin = smooth(0.06, 0.94, k) * TAU, cx = tall ? 0 : CX, ry = tall ? 2.3 : 2.95, rz = tall ? 2.0 : 2.9, turn = TAU / (tall ? 8.6 : 11.4), mid = w * GAP + cx;
-  return { f: (u, t, o) => { const x = (u - 0.5) * 2 * REACH, a = x * turn - spin + Math.sin(t * 0.35) * 0.06; o[0] = mid + x; o[1] = -Math.sin(a) * ry; o[2] = -0.1 - Math.cos(a) * rz; }, w: () => (tall ? 0.6 : 0.92), closed: 0, along: [1, 0, 0] }; };
+const spiral = (w) => { const k = w - Math.floor(w), spin = smooth(0.06, 0.94, k) * TAU, ry = 2.95, rz = 2.9, turn = TAU / 11.4, mid = w * GAP + CX;
+  return { f: (u, t, o) => { const x = (u - 0.5) * 2 * REACH, a = x * turn - spin + Math.sin(t * 0.35) * 0.06; o[0] = mid + x; o[1] = -Math.sin(a) * ry; o[2] = -0.1 - Math.cos(a) * rz; }, w: () => 0.92, closed: 0, along: [1, 0, 0] }; };
 
-// phones and tall screens: the band has its own space above the text of each section
+const coil = { f: (u, t, o) => { const a = u * TAU * 3.1 + 1.9 + Math.sin(t * 0.22) * 0.3, r = 0.55 + 4.3 * u ** 0.85; o[0] = END + Math.cos(a) * r; o[1] = Math.sin(a) * r; o[2] = (0.5 - u) * 3.4 + Math.sin(a * 0.5 + t * 0.3) * 0.25; }, tw: () => 0, w: (u) => 0.5 + 0.55 * u, closed: 0, along: [0.35, 0.25, 1] }; // a wound spring, opening up from the middle
+const ring = { f: (u, t, o) => { const a = u * TAU + 0.6, b = 1 + 0.03 * Math.sin(3 * a + t * 0.6); o[0] = END + Math.cos(a) * RING.x * b; o[1] = Math.sin(a) * RING.y * b; o[2] = Math.sin(2 * a + t * 0.4) * 0.9; }, tw: (u) => u * TAU + 0.6, w: (u) => RING.w * (1 + 0.2 * Math.sin(u * TAU * 2)), closed: 1 };
+const banner = { f: (u, t, o) => { const x = (u - 0.5) * 34; o[0] = END + x; o[1] = Math.sin(x * 0.36 + t * 0.35) * 0.42; o[2] = Math.sin(x * 0.52 - t * 0.3) * 1.5; }, tw: () => 0, w: () => 1.02, closed: 0, along: [0, 1, 0.12] };
+const tied = { f: knot, tw: knotTw, w: (u) => 1.12 + 0.3 * Math.sin(u * 2 * TAU + 1), closed: 1 };
+// phones: the band sits in a frame of its own inside the page; one big loop, the knot, the banner, the spring, the ring
 const NODES = [
-  { f: knot, tw: knotTw, w: (u) => 0.98 + 0.3 * Math.sin(u * 2 * TAU + 1), closed: 1 },
-  { f: knot, tw: knotTw, w: (u) => 1.12 + 0.3 * Math.sin(u * 2 * TAU + 1), closed: 1 },
-  null, // work: the spiral, see above
-  { f: (u, t, o, tall) => { if (tall) { const a = u * TAU * 3.5 + t * 0.35; o[0] = END + (u - 0.5) * 13; o[1] = Math.sin(a) * 2.1; o[2] = Math.cos(a) * 2.1; return; } }, tw: (u) => 1.57 + u * 1.2, w: () => 1.02, closed: 0 },
-  // Team bi0s: a wound spring, opening up from the middle
-  { f: (u, t, o, tall) => { const a = u * TAU * 3.1 + 1.9 + Math.sin(t * 0.22) * 0.3, r = (0.55 + 4.3 * u ** 0.85) * (tall ? 0.72 : 1); o[0] = END + Math.cos(a) * r; o[1] = Math.sin(a) * r; o[2] = (0.5 - u) * 3.4 + Math.sin(a * 0.5 + t * 0.3) * 0.25; }, tw: () => 0, w: (u) => 0.5 + 0.55 * u, closed: 0, along: [0.35, 0.25, 1] },
-  { f: (u, t, o, tall) => { if (tall) { const x = (u - 0.5) * 15, a = x * 0.8 + t * 0.3; o[0] = END + x; o[1] = Math.sin(a) * 1.9; o[2] = Math.cos(a) * 1.7; return; } }, tw: (u) => u * 7, w: () => 1.2, closed: 0 },
-  { f: (u, t, o) => { const a = u * TAU + 0.6, b = 1 + 0.03 * Math.sin(3 * a + t * 0.6); o[0] = END + Math.cos(a) * RING.x * b; o[1] = Math.sin(a) * RING.y * b; o[2] = Math.sin(2 * a + t * 0.4) * 0.9; }, tw: (u) => u * TAU + 0.6, w: (u) => RING.w * (1 + 0.2 * Math.sin(u * TAU * 2)), closed: 1 }
-];
+  { f: (u, t, o) => { const s = (u - 0.5) * 2, a = TAU * smooth(-0.4, 0.4, s), r = 2.2; o[0] = 11 * s + r * Math.sin(a); o[1] = s * 1.5 + Math.sin(s * 5 + t * 0.35) * 0.3 + r * (1 - Math.cos(a)); o[2] = s * 3.6 + Math.sin(s * 4 - t * 0.28) * 0.5; }, tw: () => 0, w: (u) => 1.5 + 0.2 * Math.sin(u * TAU * 1.5), closed: 0, along: [0.62, 0.62, 0.8] },
+  tied, null, banner, coil, coil, ring];
+// what each frame must show: centre, direction to the camera, half width and half height
+const FRAMES = [{ t: [-1.15, 2.05, 0], d: [0, 0, 1], hw: 3.7, hh: 4.5 }, { t: [0, 0, 0], d: [0.33, 0.16, 0.93], hw: 5.3, hh: 5.0 }, null, { t: [END, 0, 0], d: [0, -0.04, 1], hw: 3.4, hh: 1.9 }, { t: [END, 0, 0], d: [-0.33, 0.18, 0.93], hw: 5.2, hh: 5.3 }, null, { t: [END, 0, 0], d: [0, 0, 1], hw: 1, hh: 5.36 }];
+const framed = (q, asp) => { const z = Math.max(q.hh, q.hw / asp) / Math.tan(Math.PI / 12) / Math.hypot(...q.d); return { p: q.t.map((v, i) => v + q.d[i] * z), t: q.t, s: [0, 0] }; };
 // wide screens: edge to edge under the name, a close knot on the left, the spiral behind the
 // project, a banner of skills across the top, the spring in the middle, a spine, and the ring
 const WIDE = [
   { f: (u, t, o) => { const s = (u - 0.5) * 2, a = TAU * 2 * smooth(-0.2, 0.62, s), r = lerp(2.45, 1.75, smooth(0, 0.55, s)); o[0] = 17 * s + r * Math.sin(a); o[1] = -1.75 + s * 1.1 + Math.sin(s * 5.2 + t * 0.32) * 0.42 + r * (1 - Math.cos(a)); o[2] = s * 3.4 + Math.sin(s * 4 - t * 0.25) * 0.5; }, tw: () => 0, w: (u) => 1.02 + 0.16 * Math.sin(u * TAU * 1.5), closed: 0, along: [0.42, 0.34, 1] },
-  NODES[1], null,
-  { f: (u, t, o) => { const x = (u - 0.5) * 34; o[0] = END + x; o[1] = Math.sin(x * 0.36 + t * 0.35) * 0.42; o[2] = Math.sin(x * 0.52 - t * 0.3) * 1.5; }, tw: () => 0, w: () => 1.02, closed: 0, along: [0, 1, 0.12] },
-  NODES[4],
+  tied, null, banner, coil,
   { f: (u, t, o) => { const y = (0.5 - u) * 24; o[0] = END + Math.sin(y * 0.42 + t * 0.3) * 0.5; o[1] = y; o[2] = Math.cos(y * 0.42 + t * 0.3) * 0.5; }, tw: (u, t) => u * 13 + t * 0.12, w: () => 0.86, closed: 0 },
-  NODES[6]];
-const HERO = { p: [0, 0, 19], t: [0, 0, 0], s: [0.215, 0.045], m: { z: 2.4, s: [0, -0.238] } };
-const POSES = [HERO,
-  { p: [-4.2, 2.8, 11.6], t: [0.3, 0.1, 0], s: [0.385, 0.04], m: { z: 3.3, s: [0.03, -0.25] } },
-  { fn: (w) => ({ p: [w * GAP + 0.2, 0.6, 20], t: [w * GAP + 0.2, 0.2, 0] }), s: [0.05, 0.045], m: { z: 1.28, s: [0.026, -0.165] } },
-  { p: [END - 2.2, 1.4, 14.6], t: [END, 0, 0], s: [0.25, 0], m: { z: 2.2, s: [0, -0.265] } },
-  { p: [END - 6.6, 3.1, 16.9], t: [END, 0, 0], s: [0.292, 0.03], m: { z: 1.5, s: [0, -0.265] } },
-  { p: [END + 1, 0, 15], t: [END, 0, 0], s: [0.34, 0], m: { z: 2.15, s: [0, -0.265] } },
-  { p: [END, 0, 20], t: [END, 0, 0], s: [0, 0], m: { s: [0, 0] } }];
-
+  ring];
 const WPOSES = [
   { hero: 1, p: [0, 0, 19], t: [0, 0, 0], s: [0, 0] },
   { fit: 2.12, p: [6.6, 3.2, 19], t: [0, 0, 0], s: [-0.264, 0.03] },
@@ -61,7 +50,7 @@ const WPOSES = [
   { p: [END, -0.6, 15.5], t: [END, 0, 0], s: [0, -0.275] },
   { fit: 1.78, p: [END - 8, 4, 25], t: [END, 0, 0], s: [0, 0.03] },
   { p: [END, 0, 15], t: [END, 0, 0], s: [-0.1, 0] },
-  POSES[6]];
+  { ring: 1, p: [END, 0, 20], t: [END, 0, 0], s: [0, 0] }];
 
 const BASE = ['#ff6a1a', '#2450ff', '#ff6ab0'].map(c3), MOOD = [BASE, BASE, null, ['#13b9a4', '#2450ff', '#ff8a4a'].map(c3), ['#19c8a8', '#3a5cff', '#ff6a2a'].map(c3), ['#ff5a2a', '#4a5cff', '#ff4f9a'].map(c3), BASE], PC = P.projects.map((p) => c3(p.color));
 
@@ -98,7 +87,7 @@ vec3 metal(vec3 P,vec3 N,vec3 E){
 
 function textTexture(draw, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 16; t.userData = { x, c, draw }; return t; }
 
-export default function makeScene(canvas, tick) {
+export default function makeScene(canvas, tick, phone) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   gl.autoClear = false; if (gl.capabilities.maxTextures < 8) throw new Error('too few texture units');
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300);
@@ -123,8 +112,8 @@ export default function makeScene(canvas, tick) {
   const names = [0, 1].map((i) => { const u = { map: { value: blank }, uR: { value: 1 }, uO: { value: 1 }, uDark: uni.uDark }; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform sampler2D map;uniform float uR,uO;void main(){float y=v.y+(1.-uR)*(1.+.35*v.x);float a=y>1.?0.:texture2D(map,vec2(v.x,y)).a;gl_FragColor=vec4(vec3(.0033,.0037,.0052),a*uO);}' })); m.visible = false; m.renderOrder = 2; scene.add(m); return { m, u, x: 0, y: 0 }; });
 
   /* --- project screens --- */
-  const plane = new THREE.PlaneGeometry(1, 1, 48, 14), cards = [], loader = new THREE.TextureLoader();
-  const ready = Promise.all([document.fonts.load('600 40px "Clash Display"').catch(() => {}), ...P.projects.map((p, i) => new Promise((res) => {
+  const plane = new THREE.PlaneGeometry(1, 1, 48, 14), cards = [], loads = [], loader = new THREE.TextureLoader();
+  const ready = Promise.all([document.fonts.load('600 40px "Clash Display"').catch(() => {}), ...P.projects.map((p, i) => {
     const u = { map: { value: blank }, vid: { value: blank }, uV: { value: 0 }, uBend: { value: 0 }, uTw: { value: 0 }, uO: { value: 0 }, uIA: { value: 1.7778 }, uVA: { value: 1.7778 }, uS: { value: new THREE.Vector2(6, 4) }, uG: { value: 0 } };
     const m = new THREE.Mesh(plane, new THREE.ShaderMaterial({ uniforms: u, transparent: true, side: THREE.DoubleSide, toneMapped: false,
       vertexShader: 'varying vec2 vU;uniform float uBend,uTw;void main(){vU=uv;vec3 p=position;float x=p.x*2.;p.z+=uBend*(1.-x*x)*1.6;float a=uTw*p.x;p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
@@ -135,17 +124,18 @@ export default function makeScene(canvas, tick) {
           vec3 c=mix(texture2D(map,fit(vU,uIA)).rgb,lin(texture2D(vid,fit(vU,uVA)).rgb),uV);
           float s=vU.x*.8+vU.y*.5-uG;c+=.02*(1.-uV)*exp(-s*s*60.);c+=.25*smoothstep(-.035,-.0,d);gl_FragColor=vec4(c,a*uO);}` }));
     m.visible = false; m.renderOrder = 3; scene.add(m); cards[i] = { m, u, a: 0, h: 0, v: 0 };
-    loader.load(poster(p), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; u.map.value = u.vid.value = t; u.uIA.value = t.image.width / t.image.height; gl.initTexture(t); tick(); res(); }, undefined, () => { tick(); res(); });
-  }))]).then(() => { engT.userData.draw(engT.userData.x, engT.userData.c.width, 160); engT.needsUpdate = true; });
+    const load = () => new Promise((res) => loader.load(poster(p), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; u.map.value = u.vid.value = t; u.uIA.value = t.image.width / t.image.height; gl.initTexture(t); tick(); res(); }, undefined, () => { tick(); res(); })); loads.push(load); if (phone) return tick();
+    return load();
+  })]).then(() => { engT.userData.draw(engT.userData.x, engT.userData.c.width, 160); engT.needsUpdate = true; });
 
   /* --- passes: shadow silhouette, picture, glow, final --- */
   const RT = (w, h, o) => new THREE.WebGLRenderTarget(w, h, o), low = { depthBuffer: false };
-  const ra = RT(256, 144, low), rb = RT(256, 144, low), hf = { type: THREE.HalfFloatType }, main = RT(4, 4, { ...hf, samples: small ? 2 : 4 }), prev = RT(4, 4, { ...hf, ...low }), g1 = RT(4, 4, { ...hf, ...low }), g2 = RT(4, 4, { ...hf, ...low });
+  const ra = RT(256, 144, low), rb = RT(256, 144, low), hf = { type: THREE.HalfFloatType }, main = RT(4, 4, { ...hf, samples: 4 }), prev = RT(4, 4, { ...hf, ...low }), g1 = RT(4, 4, { ...hf, ...low }), g2 = RT(4, 4, { ...hf, ...low });
   const sil = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, toneMapped: false }), qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
   const vs = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', pass = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: `varying vec2 v;${f}`, depthTest: false, depthWrite: false, toneMapped: false });
   const blur = pass({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t;uniform vec2 d;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-9;i<=9;i++){float f=float(i)/9.,k=exp(-f*f*2.6);s+=texture2D(t,v+d*f).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}');
-  const back = pass({ t: { value: ra.texture }, bg: { value: SILVER.clone() }, gc: { value: c3('#fff') }, gp: { value: new THREE.Vector2(0.6, 0.5) }, ga: { value: 0 }, dk: uni.uDark, asp: { value: 1.7 } }, `uniform sampler2D t;uniform vec3 bg,gc;uniform vec2 gp;uniform float ga,dk,asp;
-    void main(){vec2 q=(v-gp)*vec2(asp,1.);float d=dot(q,q);vec3 c=bg;c*=1.+.05*(1.-dk)*exp(-dot((v-vec2(.25,.9))*vec2(asp,1.),(v-vec2(.25,.9))*vec2(asp,1.))*1.6);
+  const back = pass({ t: { value: ra.texture }, bg: { value: SILVER.clone() }, gc: { value: c3('#fff') }, gp: { value: new THREE.Vector2(0.6, 0.5) }, ga: { value: 0 }, dk: uni.uDark, asp: { value: 1.7 }, lit: { value: 1 } }, `uniform sampler2D t;uniform vec3 bg,gc;uniform vec2 gp;uniform float ga,dk,asp,lit;
+    void main(){vec2 q=(v-gp)*vec2(asp,1.);float d=dot(q,q);vec3 c=bg;c*=1.+.05*lit*(1.-dk)*exp(-dot((v-vec2(.25,.9))*vec2(asp,1.),(v-vec2(.25,.9))*vec2(asp,1.))*1.6);
       vec3 tint=mix(c*mix(vec3(1.),gc*1.25+.12,.9),c+gc*.045+vec3(.004,.006,.02),dk);c=mix(c,tint,ga*exp(-d*2.4));
       float a=texture2D(t,v-vec2(.03,-.055)).r;c=mix(c,c*mix(vec3(.34,.35,.42),gc*.3+.1,ga*.5),a*.44*(1.-dk));gl_FragColor=vec4(c,1.);}`);
   const copy = pass({ t: { value: null } }, 'uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}');
@@ -157,7 +147,8 @@ export default function makeScene(canvas, tick) {
 
   /* --- liquid: a wave equation along the band --- */
   const NP = 240, wh = new Float32Array(NP * 3), wv = new Float32Array(NP * 3), wa = new Float32Array(NP * 3), near01 = new Float32Array(NP);
-  let W = 1, H = 1, wait = 0.6, thin = 1, grow = 1, growing = false, group = -1, engG = -1, tall = false, closedNow = 0, acc = 0, mx = 0, my = 0, burst = 0, nameOn = 0, reveal = 1;
+  let pace = 3.4, seat = -1; const seen = new Set();
+  let W = 1, H = 1, wait = 0.6, thin = 1, grow = 1, growing = false, group = -1, engG = -1, tall = !!phone, closedNow = 0, acc = 0, mx = 0, my = 0, burst = 0, nameOn = 0, reveal = 1;
   const C = new Float32Array((N + 1) * 3), T = new Float32Array((N + 1) * 3), F = new Float32Array((N + 1) * 3), WD = new Float32Array(N + 1), TW = new Float32Array(N + 1), AX = new Float32Array((N + 1) * 3), SL = new Float32Array(N + 1);
   const A = [0, 0, 0], Q = [0, 0, 0], vA = new THREE.Vector3(), vB = new THREE.Vector3(), vR = new THREE.Vector3(), vU = new THREE.Vector3(), m4 = new THREE.Matrix4(), qi = new THREE.Quaternion(), e = new THREE.Euler(), ray = new THREE.Raycaster(), col = BASE.map((c) => c.clone());
   function pluck(u, dir, amp, width = 7) { const c = u * NP; for (let i = 0; i < NP; i++) { let d = i - c; if (closedNow > 0.5) d -= Math.round(d / NP) * NP; const g = Math.exp(-(d * d) / (width * width)) * amp; wv[i * 3] += dir.x * g; wv[i * 3 + 1] += dir.y * g; wv[i * 3 + 2] += dir.z * g; } }
@@ -184,25 +175,25 @@ export default function makeScene(canvas, tick) {
     layA = LAY[0]; return (u) => { const v = clamp(u) * k, i = Math.min(k - 1, Math.floor(v)); return lerp(LAY[i], LAY[i + 1], v - i); };
   }
   const layOnly = (m, t) => { const keep = layA; layA = undefined; const f = lay(m, t), c = LAY.slice(); layA = keep; return (u) => { const v = clamp(u) * 240, i = Math.min(239, Math.floor(v)); return lerp(c[i], c[i + 1], v - i); }; };
-  let layA; const workNode = (w, t) => { const m = spiral(w, tall); return { f: m.f, tot: lay(m, t), w: m.w, closed: 0 }; };
+  let layA; const workNode = (w, t) => { const m = spiral(w); return { f: m.f, tot: lay(m, t), w: m.w, closed: 0 }; };
   const resolve = (i, w, t) => { if (i === 2) return workNode(w, t); const m = (tall ? NODES : WIDE)[i]; return { f: m.f, tot: m.along ? layOnly(m, t) : total(m, t), w: m.w, closed: m.closed, key: m }; };
 
   function build(S, { t, mouse, still, dt, w }) {
     const i0 = Math.min(NODES.length - 2, Math.floor(S)); let k = clamp((S - i0 - 0.08) / 0.84); if (k < 0.0015) k = 0; if (k > 0.9985) k = 1; // each shape is whole a little before and after its section settles
-    const a = k < 1 ? resolve(i0, w, t) : null, b = k > 0 ? resolve(i0 + 1, w, t) : null, na = a || b, nb = b || a, same = tall && i0 === 0;
+    const a = k < 1 ? resolve(i0, w, t) : null, b = k > 0 ? resolve(i0 + 1, w, t) : null, na = a || b, nb = b || a;
     vR.setFromMatrixColumn(cam.matrixWorld, 0); vU.setFromMatrixColumn(cam.matrixWorld, 1); const mw = m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, asp = W / H;
     closedNow = lerp(na.closed, nb.closed, k); if (!still) liquid(dt);
     const vx = (mouse.tx - mx) * asp, vy = mouse.ty - my; mx = mouse.tx; my = mouse.ty; const speed = clamp(Math.hypot(vx, vy), 0, 0.25), stir = mouse.on && !still && speed > 0.0008, calm = 1 - 0.75 * smooth(5.3, 5.95, S);
     let best = 9, bestU = 0; const tk = smooth(0, 1, k);
     for (let i = 0; i <= N; i++) {
-      const u = i / N, q = same ? k : k === 0 ? 0 : k === 1 ? 1 : smooth(0, 1, clamp(k * 1.28 - u * 0.28));
-      na.f(u, t, A, tall); if (q > 0 && nb !== na) { nb.f(u, t, Q, tall); const arc = same ? 0 : Math.sin(q * Math.PI) * 1.8; for (let d = 0; d < 3; d++) A[d] = lerp(A[d], Q[d], q); A[2] += arc; A[1] += arc * 0.45 * Math.sin(u * TAU * 2 + 1); }
+      const u = i / N, q = k === 0 ? 0 : k === 1 ? 1 : smooth(0, 1, clamp(k * 1.28 - u * 0.28));
+      na.f(u, t, A, tall); if (q > 0 && nb !== na) { nb.f(u, t, Q, tall); const arc = Math.sin(q * Math.PI) * 1.8; for (let d = 0; d < 3; d++) A[d] = lerp(A[d], Q[d], q); A[2] += arc; A[1] += arc * 0.45 * Math.sin(u * TAU * 2 + 1); }
       const x = u * NP - 0.5, j = Math.floor(x), f = x - j, wr = closedNow > 0.98, I = (m) => (wr ? (m + NP) % NP : clamp(m, 0, NP - 1)) * 3, p0 = I(j - 1), p1 = I(j), p2 = I(j + 1), p3 = I(j + 2);
       for (let d = 0; d < 3; d++) { const y0 = wh[p0 + d], y1 = wh[p1 + d], y2 = wh[p2 + d], y3 = wh[p3 + d]; A[d] += y1 + 0.5 * f * (y2 - y0 + f * (2 * y0 - 5 * y1 + 4 * y2 - y3 + f * (3 * (y1 - y2) + y3 - y0))); }
       const cw = mw[3] * A[0] + mw[7] * A[1] + mw[11] * A[2] + mw[15]; if (cw > 0.5) { const dx = ((mw[0] * A[0] + mw[4] * A[1] + mw[8] * A[2] + mw[12]) / cw - mouse.tx) * asp, dy = (mw[1] * A[0] + mw[5] * A[1] + mw[9] * A[2] + mw[13]) / cw - mouse.ty, r2 = dx * dx + dy * dy; if (r2 < best) { best = r2; bestU = u; }
         if (stir && r2 < 0.07 && i % 3 === 0) { const g = (1 - r2 / 0.07) ** 2 * calm * 19, m = Math.min(NP - 1, Math.floor(u * NP)) * 3; wv[m] += (vR.x * vx + vU.x * vy) * g; wv[m + 1] += (vR.y * vx + vU.y * vy) * g; wv[m + 2] += (vR.z * vx + vU.z * vy) * g + speed * g * 0.4; } }
       C[i * 3] = A[0]; C[i * 3 + 1] = A[1]; C[i * 3 + 2] = A[2];
-      WD[i] = lerp(na.w(u), nb.w(u), q) * lerp(smooth(0, 0.05, u) * smooth(0, 0.05, 1 - u), 1, smooth(0.975, 1, closedNow)) * thin * (same || k === 0 || k === 1 ? 1 : 1 - 0.6 * Math.sin(k * Math.PI) ** 0.8); TW[i] = lerp(na.tot(u), nb.tot(u), tk);
+      WD[i] = lerp(na.w(u), nb.w(u), q) * lerp(smooth(0, 0.05, u) * smooth(0, 0.05, 1 - u), 1, smooth(0.975, 1, closedNow)) * thin * (k === 0 || k === 1 ? 1 : 1 - 0.6 * Math.sin(k * Math.PI) ** 0.8); TW[i] = lerp(na.tot(u), nb.tot(u), tk);
     }
     near01.u = bestU;
     const shut = closedNow > 0.999; let len = 0;
@@ -236,13 +227,15 @@ export default function makeScene(canvas, tick) {
 
   return {
     ready,
-    begin(intro) { if (intro) { grow = 0; reveal = 0; growing = true; } gl.compile(scene, cam); },
-    resize(w, h, d) { W = w; H = h; tall = w / h < 0.8; const half = 5.36 * (w / h); RING.x = tall ? Math.min(half, 3.3) : Math.min(7.1, half * 0.8); RING.y = tall ? 3.95 : 4.0; RING.w = tall ? 0.4 : 0.78; gl.setPixelRatio(d); gl.setSize(w, h, false); const x = Math.round(w * d), y = Math.round(h * d); main.setSize(x, y); prev.setSize(x >> 1, y >> 1); g1.setSize(x >> 2, y >> 2); g2.setSize(x >> 2, y >> 2); uni.uRes.value.set(x, y); },
+    begin(intro) { if (intro) { grow = 0; reveal = 0; growing = true; pace = 3.4; wait = 0.6; } gl.compile(scene, cam); },
+    resize(w, h, d, ph) { W = w; H = h; tall = !!ph; if (!tall && phone) { phone = false; loads.forEach((f) => f()); } const half = 5.36 * (w / h); RING.x = tall ? Math.min(half * 0.96, 7.1) : Math.min(7.1, half * 0.8); RING.y = tall ? 3.8 : 4.0; RING.w = tall ? Math.min(0.78, 0.2 + half * 0.08) : 0.78; gl.setPixelRatio(d); gl.setSize(w, h, false); const x = Math.round(w * d), y = Math.round(h * d); main.setSize(x, y); prev.setSize(x >> 1, y >> 1); g1.setSize(x >> 2, y >> 2); g2.setSize(x >> 2, y >> 2); uni.uRes.value.set(x, y); },
     /* line up the mirrored letters with the heading: rects in px inside the first screen */
     letters(list) { nameOn = tall || H < 2 || list.some((r) => !(r.w > 0)) ? 0 : 1; if (!nameOn) return false; const U = (2 * (19 - LZ) * Math.tan((15 * Math.PI) / 180)) / H;
       list.forEach((r, i) => { const q = names[i], pad = r.size * 0.12, w = r.w + pad * 2, h = r.size * 1.25, k = Math.min(3, 3800 / w); q.u.map.value.dispose?.(); q.u.map.value = textTexture((x, cw, ch) => { x.fillStyle = '#000'; x.font = `600 ${r.size * k}px "Clash Display",Arial`; x.letterSpacing = `${-0.028 * r.size * k}px`; x.textBaseline = 'alphabetic'; x.fillText(r.text, pad * k, ch * 0.76); }, Math.round(w * k), Math.round(h * k)); uni.tName.value[i] = q.u.map.value;
         q.m.scale.set(w * U, h * U, 1); q.x = (r.x - pad + w / 2 - W / 2) * U; q.y = -(r.base - h * 0.76 + h / 2 - H / 2) * U; }); return true; },
     poke,
+    // phones: the canvas has moved into another section's frame; the band draws itself there the first time
+    seat(i, still) { if (i === seat) return; seat = i; wh.fill(0); wv.fill(0); B.forEach((b) => (b.first = true)); if (!seen.has(i) && !still && !(i === 0 && growing)) { grow = 0; wait = 0; pace = 1.7; growing = true; } else if (seen.has(i) || still) { grow = 1; growing = false; } seen.add(i); },
     play(i, v) { const c = cards[i]; if (v) { c.u.vid.value?.userData.video && c.u.vid.value.dispose(); const t = new THREE.VideoTexture(v); t.userData.video = v; t.update = () => {}; Object.defineProperty(t, 'needsUpdate', { set() {} }); /* it would copy every frame by itself: refresh() decides instead */ t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 16; c.u.vid.value = t; this.refresh(i); c.u.uVA.value = v.videoWidth / v.videoHeight || 1.7778; c.v = 1; } else c.v = 0; },
     rect(i) { const c = cards[i]; if (!c?.m.visible || c.a < 0.5) return null; const r = { l: 1e9, t: 1e9, r: 0, b: 0 }; for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const [X, Y] = point(vA.set(x, y, 0).applyMatrix4(c.m.matrixWorld)); r.l = Math.min(r.l, X); r.r = Math.max(r.r, X); r.t = Math.min(r.t, Y); r.b = Math.max(r.b, Y); } return r; },
     // copy the video's current frame into the card, only when the picture has moved on
@@ -254,27 +247,27 @@ export default function makeScene(canvas, tick) {
     click(m) { const i = pick(m); if (i < 0) poke(); return i; },
     update(o) {
       const { t, dt, w, vel, mouse, still, tone } = o; let S = o.S; const hp = tall ? 0 : o.hp || 0;
-      if (growing) { wait -= dt; if (wait < 0) grow = Math.min(1, grow + dt / 3.4); reveal = smooth(0.12, 0.62, grow); if (grow === 1) growing = false; }
+      if (growing) { wait -= dt; if (wait < 0) grow = Math.min(1, grow + dt / pace); reveal = smooth(0.12, 0.62, grow); if (grow === 1) growing = false; }
       const keep = grow; if (growing) grow = smooth(0, 1, grow) * 0.5 + (1 - (1 - grow) ** 2) * 0.5;
-      thin = 1; if (tall) { const f = S - Math.floor(S); thin = f ? smooth(0.03, 0.3, Math.abs(f - 0.5)) : 1; S = Math.round(S); }
-      const PS = tall ? POSES : WPOSES, i0 = Math.min(PS.length - 2, Math.floor(S)), k = smooth(0, 1, S - i0), carry = (q, i) => (tall ? { ...q, m: { ...q.m, s: [q.m.s[0], q.m.s[1] + o.off[i]] } } : q);
-      const dive = smooth(0, 1, hp), P0 = (q) => (q.hero ? { ...q, p: [lerp(0, 2.6, dive), lerp(0, 1.1, dive), lerp(19, 10.5, dive)], t: [lerp(0, 1.6, dive), lerp(0, 0.5, dive), 0] } : q.fit ? { ...q, p: q.p.map((v, i) => q.t[i] + (v - q.t[i]) * Math.max(1, (q.fit * H) / W)) } : q.fn ? { ...q, ...q.fn(w) } : q === POSES[6] ? { ...q, s: [0, o.contact], m: { s: [0, 0] } } : q);
-      pose(cam, carry(P0(PS[i0]), i0), carry(P0(PS[i0 + 1]), i0 + 1), k, W, H);
+      const i0 = Math.min(WPOSES.length - 2, Math.floor(S)), k = smooth(0, 1, S - i0);
+      const dive = smooth(0, 1, hp), P0 = (q) => (q.hero ? { ...q, p: [lerp(0, 2.6, dive), lerp(0, 1.1, dive), lerp(19, 10.5, dive)], t: [lerp(0, 1.6, dive), lerp(0, 0.5, dive), 0] } : q.fit ? { ...q, p: q.p.map((v, i) => q.t[i] + (v - q.t[i]) * Math.max(1, (q.fit * H) / W)) } : q.fn ? { ...q, ...q.fn(w) } : q.ring ? { ...q, s: [0, o.contact] } : q);
+      if (tall) { const q = framed(FRAMES[S], W / H); pose(cam, q, q, 0, W, H); } else pose(cam, P0(WPOSES[i0]), P0(WPOSES[i0 + 1]), k, W, H);
       if (!still) { cam.position.addScaledVector(vR.setFromMatrixColumn(cam.matrixWorld, 0), mouse.x * lerp(0.28, 0.75, smooth(0, 1, S))); cam.position.addScaledVector(vU.setFromMatrixColumn(cam.matrixWorld, 1), mouse.y * lerp(0.16, 0.45, smooth(0, 1, S))); cam.updateMatrixWorld(); }
       build(S, o); beads(S, o); grow = keep;
       // light and colour
       const mix = (q) => { if (MOOD[q]) return MOOD[q]; const f = clamp(Math.floor(w), 0, n - 1), a = PC[f], b = PC[Math.min(n - 1, f + 1)]; col[0].copy(a).lerp(b, w - f); col[1].copy(BASE[1]); col[2].copy(col[0]).lerp(BASE[2], 0.5); return col; };
       const a = mix(i0).map((c) => c.clone()), b = mix(i0 + 1); [uni.uA, uni.uB, uni.uC].forEach((x, j) => { vA.set(lerp(a[j].r, b[j].r, k), lerp(a[j].g, b[j].g, k), lerp(a[j].b, b[j].b, k)); if (group >= 0 && Math.round(S) === 3) { const q = PC[(group + j) % n]; vA.set(q.r, q.g, q.b); } x.value.r = damp(x.value.r, vA.x, 4, dt); x.value.g = damp(x.value.g, vA.y, 4, dt); x.value.b = damp(x.value.b, vA.z, 4, dt); });
-      uni.uDark.value = damp(uni.uDark.value, tone === 'dark' ? 1 : 0, 4, dt); const inW = tall ? (S === 2 ? thin : 0) : 1 - smooth(0.1, 0.6, Math.abs(S - 2)), bu = back.uniforms;
-      bu.bg.value.copy(SILVER).lerp(NIGHT, uni.uDark.value); bu.gc.value.copy(uni.uA.value).lerp(uni.uB.value, uni.uDark.value); bu.ga.value = inW * 0.8 + uni.uDark.value * 0.6; bu.asp.value = W / H; bu.gp.value.set(0.5, tall ? 0.66 : 0.52);
+      uni.uDark.value = tall ? +(tone === 'dark') : damp(uni.uDark.value, tone === 'dark' ? 1 : 0, 4, dt); const inW = tall ? 0 : 1 - smooth(0.1, 0.6, Math.abs(S - 2)), bu = back.uniforms;
+      bu.bg.value.copy(SILVER).lerp(NIGHT, uni.uDark.value); bu.gc.value.copy(uni.uA.value).lerp(uni.uB.value, uni.uDark.value); bu.ga.value = tall ? 0 : inW * 0.8 + uni.uDark.value * 0.6; bu.lit.value = +!tall; final.uniforms.vg.value = tall ? 0 : 0.1; // on phones the frame has exactly the page's colour, so it has no edges
+      bu.asp.value = W / H; bu.gp.value.set(0.5, 0.52);
       uni.uR.value.setFromMatrix4(m4.makeRotationFromEuler(e.set(mouse.y * 0.25 + vel * 0.5, Math.sin(t * 0.22) * 0.28 + mouse.x * 0.35 + S * 0.25 + w * 0.12, Math.sin(t * 0.17) * 0.12)));
-      const eg = tall ? 0 : 1 - smooth(0.12, 0.5, Math.abs(S - 3)); uni.uEng.value = eg; uni.uFlow.value = t * 0.004; if (eg > 0 && engG !== group) { engG = group; engT.userData.x && skills(group < 0 ? all.filter((_, i) => i % 2 === 0) : groups[group].items)(engT.userData.x, engT.userData.c.width, 160); engT.needsUpdate = true; }
+      const eg = 1 - smooth(0.12, 0.5, Math.abs(S - 3)); uni.uEng.value = eg; uni.uFlow.value = t * 0.004; if (eg > 0 && engG !== group) { engG = group; engT.userData.x && skills(group < 0 ? all.filter((_, i) => i % 2 === 0) : groups[group].items)(engT.userData.x, engT.userData.c.width, 160); engT.needsUpdate = true; }
       // the name
       const no = nameOn * (1 - smooth(0.1, 0.7, S)); uni.uNO.value = no * reveal * (1 - smooth(0, 0.35, hp)); names.forEach((q, i) => { if (no < 0.01) return; q.m.position.set(q.x + (i ? 1 : -1) * dive * 9, q.y + (i ? -1 : 1) * dive * 0.8, LZ + dive * 2); q.u.uR.value = smooth(0, 1, reveal * 1.4 - i * 0.4); q.u.uO.value = no; q.m.updateMatrixWorld(); uni.uNI.value[i].copy(q.m.matrixWorld).invert(); });
       // screens
-      const cw = tall ? 5.3 : 8.3; let top = null; cards.forEach((c, i) => { const d = w - i, ad = Math.abs(d); c.a = inW * (1 - smooth(0, 0.9, ad) * 0.35); c.m.visible = inW > 0.01 && ad < 1.3 && d < 0.8; if (!c.m.visible) return;
-        c.h = damp(c.h, c.hot || c.v ? 1 : 0, 8, dt); c.u.uV.value = damp(c.u.uV.value, c.v, 6, dt); const s = (0.58 + 0.42 * smooth(1, 0, ad)) * (0.7 + 0.3 * inW) * (1 + c.h * 0.04) * (c.v && !tall ? 1.05 : 1); c.sc = damp(c.sc || s, s, 8, dt); c.m.scale.set(cw * c.sc, cw * 0.5625 * c.sc, 1); c.u.uS.value.set(c.m.scale.x, c.m.scale.y);
-        const free = 1 - c.u.uV.value; c.m.position.set(i * GAP + (tall ? 0 : CX), (tall ? 0.2 : 0) + Math.sin(t * 0.7 + i) * 0.08 - d * 1.1 - (tall ? 0 : (1 - inW) * 5), 3.2 - ad * 3.2 + c.h * 0.4); c.m.rotation.set(-mouse.y * 0.12 * (1 - ad) * free, d * 0.8 + (mouse.x * 0.18 - 0.1) * free, -0.02 * free + d * 0.16);
+      const cw = 8.3; let top = null; cards.forEach((c, i) => { const d = w - i, ad = Math.abs(d); c.a = inW * (1 - smooth(0, 0.9, ad) * 0.35); c.m.visible = inW > 0.01 && ad < 1.3 && d < 0.8; if (!c.m.visible) return;
+        c.h = damp(c.h, c.hot || c.v ? 1 : 0, 8, dt); c.u.uV.value = damp(c.u.uV.value, c.v, 6, dt); const s = (0.58 + 0.42 * smooth(1, 0, ad)) * (0.7 + 0.3 * inW) * (1 + c.h * 0.04) * (c.v ? 1.05 : 1); c.sc = damp(c.sc || s, s, 8, dt); c.m.scale.set(cw * c.sc, cw * 0.5625 * c.sc, 1); c.u.uS.value.set(c.m.scale.x, c.m.scale.y);
+        const free = 1 - c.u.uV.value; c.m.position.set(i * GAP + CX, Math.sin(t * 0.7 + i) * 0.08 - d * 1.1 - (1 - inW) * 5, 3.2 - ad * 3.2 + c.h * 0.4); c.m.rotation.set(-mouse.y * 0.12 * (1 - ad) * free, d * 0.8 + (mouse.x * 0.18 - 0.1) * free, -0.02 * free + d * 0.16);
         c.u.uBend.value = vel * 0.5 + d * 0.35; c.u.uTw.value = vel * 0.45 + d * 0.5; c.u.uO.value = inW * (1 - smooth(d > 0 ? 0.42 : 0.8, d > 0 ? 0.78 : 1.3, ad)); c.u.uG.value = 0.65 + mouse.x * 0.7 + Math.sin(t * 0.4 + i) * 0.35; c.m.updateMatrixWorld(); if (ad <= 0.5) top = c; });
       uni.uCO.value = 0; if (top) { uni.uCI.value.copy(top.m.matrixWorld).invert(); uni.tCard.value = top.u.map.value; uni.tVid.value = top.u.vid.value; uni.uCV.value = top.u.uV.value; uni.uCO.value = inW * smooth(0.5, 0.25, Math.abs(w - cards.indexOf(top))); }
       // draw
