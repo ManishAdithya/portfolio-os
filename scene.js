@@ -22,7 +22,7 @@ const knotTw = (u) => u * TAU * 2 + Math.sin(u * 2 * TAU) * 0.6;
    project to project, so it winds past like a screw thread. */
 const REACH = 21;
 const spiral = (w, tall) => { const k = w - Math.floor(w), spin = smooth(0.06, 0.94, k) * TAU, cx = tall ? 0 : CX, ry = tall ? 2.3 : 3.5, rz = tall ? 2.0 : 2.9, turn = TAU / (tall ? 8.6 : 11.4), mid = w * GAP + cx;
-  return { f: (u, t, o) => { const x = (u - 0.5) * 2 * REACH, a = x * turn - spin + Math.sin(t * 0.35) * 0.06, dip = tall ? 0 : Math.max(0, -5.15 - x); o[0] = mid + x; o[1] = -Math.sin(a) * ry - Math.min(14, dip * dip * 1.25); o[2] = 1.2 - Math.cos(a) * rz; }, w: () => (tall ? 0.6 : 0.86), closed: 0, along: [1, 0, 0] }; };
+  return { f: (u, t, o) => { const x = (u - 0.5) * 2 * REACH, a = x * turn - spin + Math.sin(t * 0.35) * 0.06, dip = tall ? 0 : Math.max(0, -5.15 - x); o[0] = mid + x; o[1] = -Math.sin(a) * ry - Math.min(14, dip * dip * 1.25); o[2] = -0.1 - Math.cos(a) * rz; }, w: () => (tall ? 0.6 : 0.86), closed: 0, along: [1, 0, 0] }; };
 
 const TURNS = 5, CR = 2.75, CH = 18, COILTW = TURNS * TAU * ((CH / TURNS) / Math.hypot(CH / TURNS, TAU * CR));
 const NODES = [
