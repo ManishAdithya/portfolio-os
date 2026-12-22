@@ -65,3 +65,37 @@ h2{font-size:clamp(40px,5.4vw,118px);line-height:.98}
 @media(hover:hover){.xp-shots .rv:hover{z-index:1}.xp-shots .rv:hover .shot{--z:1.045;box-shadow:0 34px 70px -24px rgb(0 0 0/.75),0 0 60px -18px rgb(25 200 168/.55)}.xp-shots .rv:hover img{scale:1.05}.xp-shots .rv:hover .shot::after{opacity:1;animation:spin 5s linear infinite}.xp-shots>div:has(.rv:hover) .rv:not(:hover) .shot{filter:brightness(.45) saturate(.7)}}
 @media(prefers-reduced-motion:reduce){.xp-shots .rv:hover .shot{--z:1}.xp-shots .rv:hover img{scale:none}}
 @media(max-width:760px),(max-aspect-ratio:4/5){.xp-shots{margin-top:44px}.shot{border-radius:14px}.xp-shots .rv[style]:first-child{flex:0 0 100%}}
+
+/* ---- wide screens: every section is composed around where the ribbon runs ---- */
+@media(min-width:761px) and (min-aspect-ratio:4/5){
+  /* text leaves before the ribbon crosses its place */
+  section:not(.home,.contact){opacity:calc(1 - var(--out,0))}
+  /* opening: name above, ribbon edge to edge, introduction along the bottom */
+  .pin{justify-content:space-between;padding-top:clamp(92px,14svh,170px);padding-bottom:clamp(24px,5svh,60px)}
+  h1{font-size:clamp(54px,min(9vw,19svh),216px)}
+  .home .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) auto;gap:clamp(24px,3.6vw,76px);align-items:end}
+  .home .role{margin:0;text-wrap:balance}.home .say{max-width:none}.home .start{margin:0;flex-wrap:nowrap}
+  @media(max-width:1240px){.home .say{font-size:.92em;line-height:1.45}}
+  /* about: the knot fills the left, words on the right */
+  .about{padding-left:49%;display:grid;align-content:center;padding-block:15svh 6svh}.about h2{max-width:none;margin-bottom:3.4svh;font-size:clamp(34px,min(4.5vw,7.8svh),100px)}.about .prose{max-width:40em;gap:.9em;font-size:.97em;line-height:1.5}
+  .facts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:14px 24px}.facts dd{font-size:1.05em}
+  /* work: the project is centre stage, its story along the bottom */
+  .pj{left:var(--g);right:var(--g);width:auto;top:auto;bottom:calc(clamp(18px,3svh,40px) + 74px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(8px,1.6svh,18px) 5vw;align-items:end}
+  .pj h3{font-size:clamp(38px,min(5vw,10svh),112px)}.pj .tag{order:2;margin:0;max-width:none;align-self:center;font-size:clamp(19px,min(1.75vw,3.4svh),36px)}
+  .stats{order:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0;padding:0;align-items:start}.stats dd{font-size:clamp(26px,min(2.6vw,5svh),56px)}.stats dt{line-height:1.25;font-size:.86em}
+  .pj .acts{order:3;margin:0;flex-wrap:nowrap}
+  .jump{left:50%;right:auto;translate:-50% 0;margin:0;bottom:clamp(14px,2.4svh,34px)!important}
+  /* skills: the banner runs across the top */
+  .toolkit{align-content:end;padding-block:42svh 6svh}.toolkit h2{margin-bottom:3.6svh;font-size:clamp(34px,min(4.4vw,8.4svh),100px)}
+  .groups{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3.4svh,40px) 4vw;max-width:none}.groups h3{font-size:1.25em}
+  /* team bi0s: the spring in the middle, words on both sides */
+  .xp{padding-block:0 9svh}.xp-main{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) 38vw minmax(0,1fr);align-items:center}
+  .xp-main h2{max-width:none;margin-bottom:3.6svh;font-size:clamp(32px,min(3.7vw,7.4svh),84px)}.xp-main .hl{font-size:1.16em}
+  .xp-top{display:grid;gap:clamp(20px,4svh,44px);max-width:none;margin:0}.xp-did{grid-column:3;max-width:none;gap:clamp(18px,4svh,44px)}
+  .xp-shots{margin-top:2svh}.xp-shots h3{max-width:13em}
+  /* writing: the ribbon is the spine between title and posts */
+  .writing{display:grid;grid-template-columns:32vw minmax(0,1fr);column-gap:17vw;align-items:start}.writing h2{grid-row:1/3;position:sticky;top:20svh;max-width:none;margin:0;font-size:clamp(34px,min(4.1vw,8.4svh),92px)}
+  .posts{max-width:none;margin-bottom:36px}.writing>.btn{justify-self:start;grid-column:2}
+}
+.nogl .about{padding-left:var(--g)}.nogl .toolkit{padding-top:14svh}.nogl .pj{width:auto}
+@media(min-width:761px) and (min-aspect-ratio:4/5){.nogl .pj{grid-template-columns:42vw minmax(0,1fr);gap:14px 4vw}.nogl .pj>*{order:0;grid-column:2;align-self:start}.nogl .pj .fb{grid-column:1;grid-row:1/5;margin:0}}

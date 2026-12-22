@@ -59,9 +59,9 @@ export function render(copy) {
     <ul class="groups">${groups.map((g, i) => `<li class="rv" data-g="${i}" tabindex="0"><h3>${esc(g.name)}</h3><p>${g.items.map((x) => `<span>${esc(x)}</span>`).join(' ')}</p></li>`).join('')}</ul></div>
   </section>
   ${P.experience.map((x) => `<section id="bi0s" class="xp" data-scene data-tone="dark">
-    <h2 class="split rv">${words(x.heading)}</h2>
-    <div class="xp-top rv"><p class="xp-role">${esc(x.role)}<small>${esc(x.when)}, ${esc(x.where)}</small></p><p class="xp-num"><b>${esc(x.number)}</b><span>${esc(x.meaning)}</span></p></div>
-    <ul class="xp-did">${x.did.map(([h, t]) => `<li class="rv"><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('')}</ul>
+    <div class="xp-main"><div><h2 class="split rv">${words(x.heading)}</h2>
+    <div class="xp-top rv"><p class="xp-role">${esc(x.role)}<small>${esc(x.when)}, ${esc(x.where)}</small></p><p class="xp-num"><b>${esc(x.number)}</b><span>${esc(x.meaning)}</span></p></div></div>
+    <ul class="xp-did">${x.did.map(([h, t]) => `<li class="rv"><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('')}</ul></div>
     ${x.photos?.length ? `<div class="xp-shots"><h3 class="rv">${esc(x.photosTitle)}</h3><div>${x.photos.map(([f, r, alt]) => `<div class="rv" style="--r:${r}"><div class="shot"><img src="${esc(asset(f))}" alt="${esc(alt)}" loading="lazy" decoding="async"></div></div>`).join('')}</div></div>` : ''}
   </section>`).join('')}
   <section id="writing" class="writing" data-scene data-tone="${copy.tones?.writing || ''}">
@@ -74,8 +74,7 @@ export function render(copy) {
     <p class="rv">${esc(copy.open)}</p>
     <div class="reach rv"><a class="btn mail" href="mailto:${esc(P.email)}">${esc(P.email)}</a>${cv('btn alt')}</div>
     <p class="soc rv">${P.socials.map((s) => `<a href="${esc(s.url)}" ${ext}>${esc(s.label)}</a>`).join('')}</p>
-  </section><footer>${esc(P.name)}, ${esc(P.location.split(',')[0])}</footer></main>
-  <svg class="leads" aria-hidden="true"><path/><path/><path/><circle r="4"/><circle r="4"/><circle r="4"/></svg>
+  </section><footer><span>Designed &amp; built by <b>Manish Adithya</b></span> <i>·</i> <span>© 2026</span></footer></main>
   <nav class="thread" aria-label="Sections"><svg viewBox="0 0 14 300" preserveAspectRatio="none" aria-hidden="true"><path d="M7 0c-9 25-9 25 0 50s9 25 0 50-9 25 0 50 9 25 0 50-9 25 0 50 9 25 0 50"/><path pathLength="1" d="M7 0c-9 25-9 25 0 50s9 25 0 50-9 25 0 50 9 25 0 50-9 25 0 50 9 25 0 50"/></svg>${[['home', 'Start'], ['about', 'About'], ['work', 'Work'], ['toolkit', 'Skills'], ['bi0s', 'Team bi0s'], ['writing', 'Writing'], ['contact', 'Contact']].map(([h, t]) => `<a href="#${h}"><span>${t}</span></a>`).join('')}</nav>
   <img class="peek" alt="" hidden>
   <dialog id="sheet" aria-labelledby="sheet-t"></dialog>`);
@@ -108,15 +107,10 @@ export async function start(makeScene) {
   const targetW = () => { const r = workRaw(), f = Math.floor(r); return f + smooth(0.22, 0.78, r - f); };
   const prog = () => secs.map((_, i) => clamp((scrollY + H * 0.6 - tops[i]) / Math.max(1, heights[i])));
 
-  const leads = $('.leads'), lp = $$('path', leads), lc = $$('circle', leads); let since = 0;
   // numbers count up when their project arrives
   const count = (el) => { const v = el.dataset.v, m = /^([\d.,]+)(.*)$/.exec(v); if (!m || reduce.matches || /D$/.test(v)) return (el.textContent = v); const to = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, t0 = performance.now(), my = active; const step = (now) => { const k = clamp((now - t0 - 250) / 1100), x = to * (1 - (1 - k) ** 4); el.textContent = k === 1 || my !== active ? v : x.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[1].includes(',') }) + m[2]; if (k < 1 && my === active) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  function lines(i) { // thin leads from each number to the edge of the 3D screen
-    const a = i >= 0 && W > 1100 && Math.abs(arts[i].parentNode.getBoundingClientRect().top) < 4 ? $$('.stats dd', arts[i]) : []; leads.classList.toggle('on', a.length > 0); if (!a.length) return; const go = clamp((performance.now() - since - 450) / 900);
-    a.forEach((el, k) => { const p = scene.anchor?.(i, 0.34 - k * 0.34); if (!p) return; const r = el.getBoundingClientRect(), x = r.right + 14, y = r.top + r.height * 0.55, q = smooth(0, 1, clamp(go * 1.5 - k * 0.2)), ex = p[0], ey = p[1], mx = x + (ex - x) * 0.45; lp[k].setAttribute('d', `M${x} ${y}H${mx - 14}Q${mx} ${y} ${mx + (ex - mx) * 0.2} ${y + (ey - y) * 0.3}L${ex} ${ey}`); lp[k].style.strokeDasharray = `${q * 1200} 2000`; lc[k].setAttribute('cx', ex); lc[k].setAttribute('cy', ey); lc[k].style.opacity = q > 0.95 ? 1 : 0; });
-  }
   function setActive(i) {
-    if (i === active) return; active = i; since = performance.now(); if (i >= 0) $$('.stats dd', arts[i]).forEach(count);
+    if (i === active) return; active = i; if (i >= 0) $$('.stats dd', arts[i]).forEach(count);
     arts.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('past', k < i); a.inert = html.classList.contains('nogl') ? false : k !== i; });
     jumps.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
     if (playing >= 0 && playing !== i) stop();
@@ -182,7 +176,8 @@ export async function start(makeScene) {
   $$('.shot').forEach((s) => { const box = s.parentNode, lean = (x, y) => { s.style.setProperty('--ry', `${x * 9}deg`); s.style.setProperty('--rx', `${y * -7}deg`); };
     box.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || reduce.matches) return; const r = box.getBoundingClientRect(); lean((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); });
     box.addEventListener('pointerleave', () => lean(0, 0)); });
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  const waiting = new Set(), nth = (x) => secs.indexOf(x.closest('[data-scene]')); // on wide screens words wait until the ribbon has cleared their place
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); if (scene && !reduce.matches && W / H >= 0.8) waiting.add(e.target); else e.target.classList.add('in'); }), { rootMargin: '0px 0px -5% 0px' });
   $$('section:not(.contact) .rv').forEach((x) => io.observe(x));
   // the contact text waits until the ring has formed around it
   const outro = $('.contact');
@@ -191,6 +186,8 @@ export async function start(makeScene) {
   const tone = (s) => { const el = secs[Math.round(clamp(s, 0, secs.length - 1))]; html.dataset.tone = el.dataset.tone || ''; html.dataset.at = el.id; };
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    // a demo playing at rest gets the graphics chip first: the scene behind it draws about 30 times a second
+    const easy = playing >= 0 && !sheet.open && scrollY === y0 && video?.classList.contains('on'); if (easy && now - last < 30) return;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016), raw = now - last; last = now;
     if (sheet.open) return;
     const still = reduce.matches, sT = targetS(), wT = targetW();
@@ -199,14 +196,14 @@ export async function start(makeScene) {
     mouse.x = damp(mouse.x, mouse.tx, 6, dt); mouse.y = damp(mouse.y, mouse.ty, 6, dt);
     const inWork = scrollY + H * 0.45 > tops[workI] && scrollY + H * 0.55 < tops[workI] + heights[workI];
     setActive(inWork ? Math.round(wT) : -1); $('.stage').classList.toggle('live', inWork); tone(sT);
-    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, hp: clamp(scrollY / Math.max(1, heights[0] - H)), contact: (tops[secs.length - 1] - scrollY) / H, off: secs.map((_, i) => { const y = tops[i] - scrollY, end = i === workI ? Math.max(0, heights[i] - innerHeight) : 0; return (y > 0 ? y : Math.min(0, y + end)) / H; }) }); overlay(); html.classList.toggle('scrolled', scrollY > 40); lines(active);
+    scene.update({ t: still ? 0 : now / 1000, dt, S, w, vel: still ? 0 : vel, mouse, prog: prog(), still, tone: html.dataset.tone, playing, hp: clamp(scrollY / Math.max(1, heights[0] - H)), contact: (tops[secs.length - 1] - scrollY) / H, off: secs.map((_, i) => { const y = tops[i] - scrollY, end = i === workI ? Math.max(0, heights[i] - innerHeight) : 0; return (y > 0 ? y : Math.min(0, y + end)) / H; }) }); overlay(); html.classList.toggle('scrolled', scrollY > 40); if (!still && W / H >= 0.8) secs.forEach((s, i) => { const v = Math.max(smooth(0.14, 0.52, S - i), 1 - smooth(0.4, 0.72, S - i + 1)).toFixed(3); if (s.dataset.out !== v) { s.dataset.out = v; s.style.setProperty('--out', v); } }); for (const x of waiting) if (S > nth(x) - 0.45) { x.classList.add('in'); waiting.delete(x); }
     html.style.setProperty('--hp', clamp(scrollY / Math.max(1, heights[0] - H)).toFixed(3)); html.style.setProperty('--sp', clamp(sT / (secs.length - 1) + (Math.floor(sT) === workI ? (wT / Math.max(1, n - 1)) * 0 : 0)).toFixed(3));
     html.classList.toggle('clear', scrollY < (heights[0] - H) * 0.3 || (scrollY > tops[workI] - 10 && scrollY < tops[workI] + heights[workI] - H + 10) || tops[secs.length - 1] - scrollY < H * 0.06);
     const hit = scene.hover ? scene.hover(mouse) : -1; document.body.style.cursor = hit >= 0 ? 'pointer' : '';
     // Drop resolution on machines that cannot keep up
-    slow = raw > 19.5 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.4); if (slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.2); slow = 0; scene.resize(W, H, dpr); }
+    slow = easy ? slow : raw > 19.5 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.4); if (slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.2); slow = 0; scene.resize(W, H, dpr); }
   }
-  const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; html.classList.remove('letters'); html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
+  const nogl = (e) => { console.warn('3D unavailable, showing the plain page', e); cancelAnimationFrame(raf); scene = null; waiting.forEach((x) => x.classList.add('in')); secs.forEach((s) => s.style.removeProperty('--out')); html.classList.remove('letters'); html.classList.add('nogl', 'ready'); arts.forEach((a) => { a.inert = false; a.classList.add('on'); }); layout(); };
   try {
     layout(); const bar = $('.loader'); let done = 0, seen = false; try { seen = !!sessionStorage.seen; sessionStorage.seen = 1; } catch {}
     const hold = new Promise((r) => setTimeout(r, reduce.matches ? 0 : seen ? 900 : 2100));
