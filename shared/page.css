@@ -7,6 +7,7 @@ a{color:inherit}button{font:inherit;color:inherit}ul,dl,dd{padding:0;list-style:
 :focus-visible{outline:3px solid var(--focus);outline-offset:4px}[tabindex="-1"]:focus{outline:0}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .nogl #gl{display:none}
+.live-video{position:fixed;left:0;top:0;z-index:1;object-fit:cover;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}.live-video.on{opacity:1;visibility:visible;transition:opacity .3s}
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .skip{position:fixed;left:16px;top:-80px;z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px}.skip:focus{top:16px}
 :root{--g:clamp(20px,3.4vw,72px)}

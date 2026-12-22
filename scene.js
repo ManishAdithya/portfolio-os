@@ -3,7 +3,7 @@
    skills and closes into a ring. The metal reflects what is really there: the letters, the
    project screens, the running videos. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=17';
+import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=18';
 
 const TAU = Math.PI * 2, n = P.projects.length, GAP = 13, END = GAP * (n - 1), CX = 2.35;
 const c3 = (h) => new THREE.Color(h), SILVER = c3('#e4e5e8'), NIGHT = c3('#0b0c11');
@@ -30,6 +30,8 @@ const NODES = [
   { f: knot, tw: knotTw, w: (u) => 1.12 + 0.3 * Math.sin(u * 2 * TAU + 1), closed: 1 },
   null, // work: the spiral, see above
   { f: (u, t, o, tall) => { if (tall) { const a = u * TAU * 3.5 + t * 0.35; o[0] = END + (u - 0.5) * 13; o[1] = Math.sin(a) * 2.1; o[2] = Math.cos(a) * 2.1; return; } const a = u * TAU * TURNS - t * 0.16; o[0] = END + Math.cos(a) * CR; o[1] = (u - 0.5) * CH; o[2] = -Math.sin(a) * CR; }, tw: (u, t, tall) => (tall ? 1.57 + u * 1.2 : COILTW * u), w: () => 1.02, closed: 0 },
+  // Team bi0s: a wound spring, opening up from the middle
+  { f: (u, t, o, tall) => { const a = u * TAU * 3.1 + 1.9 + Math.sin(t * 0.22) * 0.3, r = (0.55 + 4.3 * u ** 0.85) * (tall ? 0.72 : 1); o[0] = END + Math.cos(a) * r; o[1] = Math.sin(a) * r; o[2] = (0.5 - u) * 3.4 + Math.sin(a * 0.5 + t * 0.3) * 0.25; }, tw: () => 0, w: (u) => 0.5 + 0.55 * u, closed: 0, along: [0.35, 0.25, 1] },
   { f: (u, t, o, tall) => { if (tall) { const x = (u - 0.5) * 15, a = x * 0.8 + t * 0.3; o[0] = END + x; o[1] = Math.sin(a) * 1.9; o[2] = Math.cos(a) * 1.7; return; } const y = (u - 0.5) * 24, a = y * 0.62 + t * 0.25; o[0] = END + Math.sin(a) * 2.1 + Math.sin(y * 0.23) * 0.5; o[1] = y; o[2] = Math.cos(a) * 1.9; }, tw: (u) => u * 7, w: () => 1.2, closed: 0 },
   { f: (u, t, o) => { const a = u * TAU + 0.6, b = 1 + 0.03 * Math.sin(3 * a + t * 0.6); o[0] = END + Math.cos(a) * RING.x * b; o[1] = Math.sin(a) * RING.y * b; o[2] = Math.sin(2 * a + t * 0.4) * 0.9; }, tw: (u) => u * TAU + 0.6, w: (u) => RING.w * (1 + 0.2 * Math.sin(u * TAU * 2)), closed: 1 }
 ];
@@ -38,10 +40,11 @@ const POSES = [HERO,
   { p: [-4.2, 2.8, 11.6], t: [0.3, 0.1, 0], s: [0.385, 0.04], m: { z: 3.3, s: [0.03, -0.25] } },
   { fn: (w) => ({ p: [w * GAP + 0.2, 0.6, 20], t: [w * GAP + 0.2, 0.2, 0] }), s: [0.05, 0.045], m: { z: 1.28, s: [0.026, -0.165] } },
   { p: [END - 2.2, 1.4, 14.6], t: [END, 0, 0], s: [0.25, 0], m: { z: 2.2, s: [0, -0.265] } },
+  { p: [END - 6.6, 3.1, 16.9], t: [END, 0, 0], s: [0.292, 0.03], m: { z: 1.5, s: [0, -0.265] } },
   { p: [END + 1, 0, 15], t: [END, 0, 0], s: [0.34, 0], m: { z: 2.15, s: [0, -0.265] } },
   { p: [END, 0, 20], t: [END, 0, 0], s: [0, 0], m: { s: [0, 0] } }];
 
-const BASE = ['#ff6a1a', '#2450ff', '#ff6ab0'].map(c3), MOOD = [BASE, BASE, null, ['#13b9a4', '#2450ff', '#ff8a4a'].map(c3), ['#ff5a2a', '#4a5cff', '#ff4f9a'].map(c3), BASE], PC = P.projects.map((p) => c3(p.color));
+const BASE = ['#ff6a1a', '#2450ff', '#ff6ab0'].map(c3), MOOD = [BASE, BASE, null, ['#13b9a4', '#2450ff', '#ff8a4a'].map(c3), ['#19c8a8', '#3a5cff', '#ff6a2a'].map(c3), ['#ff5a2a', '#4a5cff', '#ff4f9a'].map(c3), BASE], PC = P.projects.map((p) => c3(p.color));
 
 /* ---------- the metal ---------- */
 const METAL = /* glsl */`
@@ -161,15 +164,16 @@ export default function makeScene(canvas, tick) {
       e = d[0] * a + d[1] * b + d[2] * c; const g = d[0] - a * e, h = d[1] - b * e, m = d[2] - c * e, an = Math.atan2((y * m - z * h) * a + (z * g - x * m) * b + (x * h - y * g) * c, x * g + y * h + z * m); LAY[i] = i ? near(an, LAY[i - 1]) : layA === undefined ? an : near(an, layA); }
     layA = LAY[0]; return (u) => { const v = clamp(u) * k, i = Math.min(k - 1, Math.floor(v)); return lerp(LAY[i], LAY[i + 1], v - i); };
   }
+  const layOnly = (m, t) => { const keep = layA; layA = undefined; const f = lay(m, t), c = LAY.slice(); layA = keep; return (u) => { const v = clamp(u) * 240, i = Math.min(239, Math.floor(v)); return lerp(c[i], c[i + 1], v - i); }; };
   let layA; const workNode = (w, t) => { const m = spiral(w, tall); return { f: m.f, tot: lay(m, t), w: m.w, closed: 0 }; };
-  const resolve = (i, w, t) => { if (i === 2) return workNode(w, t); const m = NODES[i]; return { f: m.f, tot: total(m, t), w: m.w, closed: m.closed, key: m }; };
+  const resolve = (i, w, t) => { if (i === 2) return workNode(w, t); const m = NODES[i]; return { f: m.f, tot: m.along ? layOnly(m, t) : total(m, t), w: m.w, closed: m.closed, key: m }; };
 
   function build(S, { t, mouse, still, dt, w }) {
     const i0 = Math.min(NODES.length - 2, Math.floor(S)); let k = clamp(S - i0); if (k < 0.0015) k = 0; if (k > 0.9985) k = 1;
     const a = k < 1 ? resolve(i0, w, t) : null, b = k > 0 ? resolve(i0 + 1, w, t) : null, na = a || b, nb = b || a, same = i0 === 0;
     vR.setFromMatrixColumn(cam.matrixWorld, 0); vU.setFromMatrixColumn(cam.matrixWorld, 1); const mw = m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, asp = W / H;
     closedNow = lerp(na.closed, nb.closed, k); if (!still) liquid(dt);
-    const vx = (mouse.tx - mx) * asp, vy = mouse.ty - my; mx = mouse.tx; my = mouse.ty; const speed = clamp(Math.hypot(vx, vy), 0, 0.25), stir = mouse.on && !still && speed > 0.0008, calm = 1 - 0.75 * smooth(4.3, 4.95, S);
+    const vx = (mouse.tx - mx) * asp, vy = mouse.ty - my; mx = mouse.tx; my = mouse.ty; const speed = clamp(Math.hypot(vx, vy), 0, 0.25), stir = mouse.on && !still && speed > 0.0008, calm = 1 - 0.75 * smooth(5.3, 5.95, S);
     let best = 9, bestU = 0; const tk = smooth(0, 1, k);
     for (let i = 0; i <= N; i++) {
       const u = i / N, q = same ? k : k === 0 ? 0 : k === 1 ? 1 : smooth(0, 1, clamp(k * 1.28 - u * 0.28));
@@ -220,8 +224,12 @@ export default function makeScene(canvas, tick) {
       list.forEach((r, i) => { const q = names[i], pad = r.size * 0.12, w = r.w + pad * 2, h = r.size * 1.25, k = Math.min(3, 3800 / w); q.u.map.value.dispose?.(); q.u.map.value = textTexture((x, cw, ch) => { x.fillStyle = '#000'; x.font = `600 ${r.size * k}px "Clash Display",Arial`; x.letterSpacing = `${-0.028 * r.size * k}px`; x.textBaseline = 'alphabetic'; x.fillText(r.text, pad * k, ch * 0.76); }, Math.round(w * k), Math.round(h * k)); uni.tName.value[i] = q.u.map.value;
         q.m.scale.set(w * U, h * U, 1); q.x = (r.x - pad + w / 2 - W / 2 - HERO.s[0] * W) * U; q.y = -(r.base - h * 0.76 + h / 2 - H / 2 - HERO.s[1] * H) * U; }); return true; },
     poke,
-    play(i, v) { const c = cards[i]; if (v) { c.u.vid.value?.isVideoTexture && c.u.vid.value.dispose(); const t = new THREE.VideoTexture(v); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 16; c.u.vid.value = t; c.u.uVA.value = v.videoWidth / v.videoHeight || 1.7778; c.v = 1; } else c.v = 0; },
+    play(i, v) { const c = cards[i]; if (v) { c.u.vid.value?.userData.video && c.u.vid.value.dispose(); const t = new THREE.VideoTexture(v); t.userData.video = v; t.update = () => {}; Object.defineProperty(t, 'needsUpdate', { set() {} }); /* it would copy every frame by itself: refresh() decides instead */ t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 16; c.u.vid.value = t; this.refresh(i); c.u.uVA.value = v.videoWidth / v.videoHeight || 1.7778; c.v = 1; } else c.v = 0; },
     rect(i) { const c = cards[i]; if (!c?.m.visible || c.a < 0.5) return null; const r = { l: 1e9, t: 1e9, r: 0, b: 0 }; for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const [X, Y] = point(vA.set(x, y, 0).applyMatrix4(c.m.matrixWorld)); r.l = Math.min(r.l, X); r.r = Math.max(r.r, X); r.t = Math.min(r.t, Y); r.b = Math.max(r.b, Y); } return r; },
+    // copy the video's current frame into the card, only when the picture has moved on
+    refresh(i) { const t = cards[i]?.u.vid.value, v = t?.userData.video; if (v && v.readyState > 1 && t.userData.at !== v.currentTime) { t.userData.at = v.currentTime; t.version++; t.source.needsUpdate = true; } },
+    // the playing card's place on screen once it faces the viewer, so the page can lay the real video over it
+    flat(i, w, vel) { const c = cards[i]; if (!c?.v || c.u.uV.value < 0.985 || Math.abs(w - i) > 0.012 || Math.abs(vel) > 0.02) return null; const r = this.rect(i); return r && { ...r, round: (0.22 / c.m.scale.x) * (r.r - r.l) }; },
     anchor(i, y) { const c = cards[i]; return c?.m.visible ? point(vA.set(-0.5, y, 0).applyMatrix4(c.m.matrixWorld)) : null; },
     group(g) { group = g; if (g >= 0) pluck(near01.u || 0.5, vA.copy(vU), 5); },
     hover(m) { const i = m.on ? pick(m) : -1; cards.forEach((c, k) => (c.hot = k === i)); return i; },
@@ -232,7 +240,7 @@ export default function makeScene(canvas, tick) {
       const keep = grow; if (growing) grow = smooth(0, 1, grow) * 0.5 + (1 - (1 - grow) ** 2) * 0.5;
       thin = 1; if (tall) { const f = S - Math.floor(S); thin = f ? smooth(0.03, 0.3, Math.abs(f - 0.5)) : 1; S = Math.round(S); }
       const i0 = Math.min(POSES.length - 2, Math.floor(S)), k = smooth(0, 1, S - i0), carry = (q, i) => (tall ? { ...q, m: { ...q.m, s: [q.m.s[0], q.m.s[1] + o.off[i]] } } : q);
-      const dive = smooth(0, 1, hp), P0 = (q) => (q === HERO ? { ...q, p: [lerp(0, -1.4, dive), lerp(0, 0.7, dive), lerp(19, 9.2, dive)], t: [lerp(0, 0.2, dive), 0, 0], s: [lerp(HERO.s[0], 0.22, dive), HERO.s[1]] } : q.fn ? { ...q, ...q.fn(w) } : q === POSES[5] ? { ...q, s: [0, o.contact], m: { s: [0, 0] } } : q);
+      const dive = smooth(0, 1, hp), P0 = (q) => (q === HERO ? { ...q, p: [lerp(0, -1.4, dive), lerp(0, 0.7, dive), lerp(19, 9.2, dive)], t: [lerp(0, 0.2, dive), 0, 0], s: [lerp(HERO.s[0], 0.22, dive), HERO.s[1]] } : q.fn ? { ...q, ...q.fn(w) } : q === POSES[6] ? { ...q, s: [0, o.contact], m: { s: [0, 0] } } : q);
       pose(cam, carry(P0(POSES[i0]), i0), carry(P0(POSES[i0 + 1]), i0 + 1), k, W, H);
       if (!still) { cam.position.addScaledVector(vR.setFromMatrixColumn(cam.matrixWorld, 0), mouse.x * lerp(0.28, 0.75, smooth(0, 1, S))); cam.position.addScaledVector(vU.setFromMatrixColumn(cam.matrixWorld, 1), mouse.y * lerp(0.16, 0.45, smooth(0, 1, S))); cam.updateMatrixWorld(); }
       build(S, o); beads(S, o); grow = keep;

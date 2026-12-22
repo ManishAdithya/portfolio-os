@@ -42,7 +42,22 @@ window.PORTFOLIO = {
 
   // Add jobs or internships here when you have them. The section hides while this is empty.
   // Example: { role: "Intern", company: "Company", period: "2026", points: ["What you did"] }
-  experience: [],
+  experience: [{
+    heading: "Security research at *Team bi0s*",
+    role: "Security Researcher, Android Security Team", when: "2024 – 2025", where: "Amritapuri, Kerala",
+    number: "60%+", meaning: "of Hack The Box mobile challenges solved",
+    did: [
+      ["Reverse engineering", "Took Android malware apart to map how it persisted and exfiltrated what people typed."],
+      ["Competing", "Played capture the flag competitions with the team."],
+      ["Teaching", "Ran workshops for juniors and wrote technical blogs on malware analysis, CTFs and Frida."]
+    ],
+    photosTitle: "With the team at Nullcon Goa, March 2025",
+    photos: [ // file, width / height, description
+      ["assets/bi0s-nullcon-1.webp", 800 / 450, "Team bi0s on stage behind large white NULLCON letters"],
+      ["assets/bi0s-nullcon-2.webp", 1, "Team bi0s around a sign that reads hacker in Hindi, at the BITS Pilani Goa campus"],
+      ["assets/bi0s-nullcon-3.webp", 800 / 600, "Three people in conference lanyards smiling for a selfie at Nullcon"]
+    ]
+  }],
 
   education: [
     { degree: "B.Tech, Computer Science and Engineering", school: "Amrita Vishwa Vidyapeetham, Amritapuri Campus", period: "2023 – 2027" }
