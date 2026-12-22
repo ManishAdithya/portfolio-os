@@ -3,7 +3,7 @@
    skills and closes into a ring. The metal reflects what is really there: the letters, the
    project screens, the running videos. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=10';
+import { P, poster, pose, smooth, clamp, lerp, damp, groups } from './shared/site.js?v=12';
 
 const TAU = Math.PI * 2, n = P.projects.length, GAP = 13, END = GAP * (n - 1), CX = 2.35;
 const c3 = (h) => new THREE.Color(h), SILVER = c3('#e4e5e8'), NIGHT = c3('#0b0c11');
@@ -80,7 +80,7 @@ export default function makeScene(canvas, tick) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   gl.autoClear = false; if (gl.capabilities.maxTextures < 8) throw new Error('too few texture units');
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300);
-  const small = Math.min(screen.width, screen.height) < 700, N = small ? 420 : 760, M = small ? 16 : 26, NB = small ? 6 : 14;
+  const small = Math.min(screen.width, screen.height) < 700, N = small ? 420 : 760, M = small ? 16 : 26, NB = small ? 8 : 18;
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
 
   /* --- band --- */
@@ -95,7 +95,7 @@ export default function makeScene(canvas, tick) {
   const metal = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, toneMapped: false, vertexShader: 'attribute vec3 aE;varying vec3 vN,vP,vE;void main(){vN=normal;vP=position;vE=aE;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 vN,vP,vE;${METAL}void main(){gl_FragColor=vec4(metal(vP,vN,vE),1.);}` });
   const band = new THREE.Mesh(geo, metal); band.frustumCulled = false; scene.add(band);
   const drop = new THREE.InstancedMesh(new THREE.SphereGeometry(1, small ? 20 : 36, small ? 14 : 24), new THREE.ShaderMaterial({ uniforms: uni, toneMapped: false, vertexShader: 'varying vec3 vN,vP;void main(){vec4 p=instanceMatrix*vec4(position,1.);vN=mat3(instanceMatrix)*normal;vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 vN,vP;${METAL}void main(){gl_FragColor=vec4(metal(vP,vN,vec3(0.,9.,1.)),1.);}` }), NB); drop.frustumCulled = false; scene.add(drop);
-  const B = [...Array(NB)].map((_, i) => ({ u: (i * 0.618) % 1, a: i * 2.4, r: 0.35 + ((i * 7) % 5) * 0.16, s: 0.045 + ((i * 13) % 7) * 0.017, p: new THREE.Vector3(), v: new THREE.Vector3(), first: true }));
+  const B = [...Array(NB)].map((_, i) => ({ u: (i * 0.618) % 1, a: i * 2.4, r: 0.6 + ((i * 7) % 5) * 0.2, s: 0.075 + ((i * 13) % 7) * 0.018, p: new THREE.Vector3(), v: new THREE.Vector3(), first: true }));
 
   /* --- the name, seen only as a reflection in the metal: the page draws the real letters --- */
   const names = [0, 1].map((i) => { const u = { map: { value: blank }, uR: { value: 1 }, uO: { value: 1 }, uDark: uni.uDark }; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform sampler2D map;uniform float uR,uO;void main(){float y=v.y+(1.-uR)*(1.+.35*v.x);float a=y>1.?0.:texture2D(map,vec2(v.x,y)).a;gl_FragColor=vec4(vec3(.0033,.0037,.0052),a*uO);}' })); m.visible = false; m.renderOrder = 2; scene.add(m); return { m, u, x: 0, y: 0 }; });
@@ -199,7 +199,7 @@ export default function makeScene(canvas, tick) {
   }
   function beads(S, { t, dt, still }) { // a few droplets that keep to the band, thrown off by a ripple
     B.forEach((b, i) => { const u = (b.u + t * 0.006) % 1, k = Math.floor(u * N) * 3, wd = WD[k / 3], an = b.a + t * 0.3, r = wd + b.r;
-      vA.set(C[k] + AX[k] * r * Math.cos(an), C[k + 1] + AX[k + 1] * r * Math.cos(an) + Math.sin(an) * r * 0.5, C[k + 2] + AX[k + 2] * r * Math.cos(an) + Math.sin(an * 1.3) * 0.5);
+      vA.set(C[k] + AX[k] * r * Math.cos(an), C[k + 1] + AX[k + 1] * r * Math.cos(an) + Math.sin(an) * r * 0.8, 0.8 + C[k + 2] + AX[k + 2] * r * Math.cos(an) + Math.sin(an * 1.3) * 0.5);
       if (b.first || still || vA.distanceToSquared(b.p) > 160) { b.p.copy(vA); b.first = false; }
       if (burst) { vB.set(C[k], C[k + 1], C[k + 2]); vB.sub(b.p).multiplyScalar(-6); b.v.add(vB).add(vR.clone().multiplyScalar(Math.sin(i * 9.1) * 7)).addScaledVector(vU, Math.cos(i * 5.3) * 7); }
       b.v.addScaledVector(vB.copy(vA).sub(b.p), 16 * dt).multiplyScalar(Math.exp(-2.6 * dt)); b.p.addScaledVector(b.v, dt); if (!still) b.p.lerp(vA, 1 - Math.exp(-1.2 * dt));
