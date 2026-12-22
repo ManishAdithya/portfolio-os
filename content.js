@@ -47,13 +47,14 @@ window.PORTFOLIO = {
     { degree: "B.Tech, Computer Science and Engineering", school: "Amrita Vishwa Vidyapeetham, Amritapuri Campus", period: "" }
   ],
 
+  // tagline: put *stars* around the words to highlight.
   // color: any CSS color. icon: any Tabler icon name (https://tabler.io/icons)
   // Leave a link as "" to hide its button. links.demo: an animated demo (GIF, or an MP4/WebM video, played muted unless demoSound: true); image: a still, used when there is no demo.
   projects: [
     {
       id: "preptrack",
       title: "PrepTrack",
-      tagline: "Study hub for a college class, run by its students",
+      tagline: "One classroom. *Everything you need.*",
       description: "A study platform for one college class: notes, slides, previous year question papers and exam dates in one place, shared and reviewed by the students themselves. Live for the EEE 2024 batch at Amrita, with separate student, class representative (CR) and owner dashboards, a class forum and an exam countdown. Installable as an app (PWA) on laptops and phones.",
       tech: ["React", "Vite", "Tailwind CSS", "Node.js", "Express", "MongoDB", "JWT", "Vercel Blob"],
       year: "2026",
@@ -70,7 +71,7 @@ window.PORTFOLIO = {
     {
       id: "pyq-lens",
       title: "PYQ Lens",
-      tagline: "Find out what your exam keeps asking",
+      tagline: "Discover the *patterns* behind past papers.",
       description: "Give PYQ Lens a few years of previous year question papers for a subject, as PDFs or phone photos. It reads every question, groups them by topic, and shows which topics come up most, which are rising, which questions repeat, and what might be due this year. It runs on your own computer: no account, no API key, and your papers never leave your machine. You can also open it from your phone over home Wi-Fi or a hotspot and upload photos straight from the camera. Free and open source.",
       tech: ["Python", "FastAPI", "SQLAlchemy", "SQLite", "PyMuPDF", "RapidOCR", "scikit-learn", "React", "TypeScript", "Vite", "PWA", "Docker"],
       year: "2026",
@@ -87,27 +88,28 @@ window.PORTFOLIO = {
       links: { demo: "assets/pyq-lens-demo.mp4", live: "https://pyq-lens.vercel.app", code: "https://github.com/ManishAdithya/pyq-lens" }
     },
     {
-      id: "bhashify",
-      title: "Bhashify",
-      tagline: "Your Telugu group chat, in English",
-      description: "A Chrome extension for WhatsApp Web that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
-      tech: ["Python", "FastAPI", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
+      id: "elzer0",
+      title: "ElZer0",
+      tagline: "Built for speed. *Powered by memory.*",
+      description: "A Redis-compatible in-memory data store written from scratch in Java 21, using only java.nio: no Netty, no Spring, no runtime dependencies. It speaks the real Redis wire protocol (RESP2), so redis-cli, redis-benchmark and client libraries like Jedis talk to it unchanged. Like Redis, it runs every command on a single event-loop thread, with strings, lists, hashes and sets, key expiry, persistence to disk, pub/sub, blocking pops and transactions.",
+      tech: ["Java 21", "java.nio", "RESP2", "Maven", "JUnit", "Jedis", "Docker", "GitHub Actions"],
       year: "2026",
-      color: "#ff8a1f",
-      icon: "language",
+      color: "#ff6a2b",
+      icon: "database",
       highlights: [
-        "Summaries of any period: deadlines, payments, who said what and your to-dos",
-        "77% correct meaning on 140 held-out sentences, graded by a separate judge model",
-        "Grounded support agent: right help article first 96% of the time, never guesses",
-        "Telugu-script pivot, retrieved examples and parallel dialect detection, streamed over SSE",
-        "77 Python and 6 JavaScript tests, GitHub Actions CI, Docker image"
+        "About 95% of Redis 7.4's throughput without pipelining, measured with redis-benchmark on the same laptop",
+        "1.54 million SETs a second with pipelining, against 1.25 million for Redis 7.4 in the same test",
+        "One event loop, no locks: partial reads and pipelined commands handled by a resumable parser",
+        "Append-only file with three fsync policies and background rewrite, safe against a crash mid-write",
+        "Lazy and active key expiry, pub/sub, BLPOP and MULTI/EXEC transactions",
+        "141 tests, including a real server driven by Jedis and raw sockets, run in CI on every push"
       ],
-      links: { demo: "assets/bhashify-demo.mp4", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
+      links: { demo: "assets/elzer0-demo.mp4", live: "https://elzer0.vercel.app", code: "https://github.com/ManishAdithya/ElZer0" }
     },
     {
       id: "sentra",
       title: "Sentra",
-      tagline: "A screen guard that knows who is sitting at your PC",
+      tagline: "Step away. *Stay protected.*",
       description: "Win+L only protects you when you remember to press it, and presence sensors can't tell who is there. Sentra runs in the Windows tray and watches the webcam: it locks the PC when you walk away, when someone else sits down, or when a photo is held up to the camera, and covers your screens when someone behind you looks at them. It recognises you from the eye region alone (periocular biometrics), so it keeps working with a mask on. Everything runs on your own CPU, and only a revocable 1024-bit code is stored: no photo, no raw face data.",
       tech: ["Python", "MediaPipe", "DINOv2", "ONNX Runtime", "OpenCV", "scikit-learn", "BioHashing", "Windows DPAPI", "pytest"],
       year: "2026",
@@ -124,9 +126,27 @@ window.PORTFOLIO = {
       links: { demo: "assets/sentra-demo.mp4", live: "https://sentra-auth.vercel.app", code: "https://github.com/ManishAdithya/Sentra" }
     },
     {
+      id: "bhashify",
+      title: "Bhashify",
+      tagline: "Understand the conversation, *beyond translation.*",
+      description: "A Chrome extension for WhatsApp Web that tells people who don't speak Telugu what their Telugu group chat said. Pick a time range and get an English summary: the important details (deadlines, exams, payments, links), who said what, and what you need to do. Any message can be translated right inside the chat. Behind it is an LLM backend that understands Telugu the way people actually type it: in English letters mixed with English (\"Telglish\"), with no fixed spelling, in any dialect. It comes with a hand-reviewed dataset and an evaluation pipeline that measures how well it really works.",
+      tech: ["Python", "FastAPI", "Chrome Extension", "GPT-OSS-120B", "Gemini", "Groq", "RAG", "SSE", "Docker", "Vercel"],
+      year: "2026",
+      color: "#ff8a1f",
+      icon: "language",
+      highlights: [
+        "Summaries of any period: deadlines, payments, who said what and your to-dos",
+        "77% correct meaning on 140 held-out sentences, graded by a separate judge model",
+        "Grounded support agent: right help article first 96% of the time, never guesses",
+        "Telugu-script pivot, retrieved examples and parallel dialect detection, streamed over SSE",
+        "77 Python and 6 JavaScript tests, GitHub Actions CI, Docker image"
+      ],
+      links: { demo: "assets/bhashify-demo.mp4", live: "https://bhashify.vercel.app/", code: "https://github.com/ManishAdithya/Bhashify" }
+    },
+    {
       id: "quietweb",
       title: "QuietWeb",
-      tagline: "See what the web sees",
+      tagline: "Less noise. *More focus.*",
       description: "A local-first Chrome extension that shows, in plain language, who a web page talks to and what it learns about you: trackers, fingerprinting, cookies, permissions and the web of third parties behind every page. It scores each site's privacy exposure with an itemised, explainable 0-100 score, and can block trackers with Chrome's own blocking engine. Everything happens on your device: no telemetry, no analytics, no accounts.",
       tech: ["TypeScript", "Chrome Extension (MV3)", "Declarative Net Request", "Canvas", "Vitest", "Playwright", "three.js", "GSAP"],
       year: "2026",
@@ -144,9 +164,9 @@ window.PORTFOLIO = {
     },
     {
       id: "bvi-navigation",
-      title: "BVI Navigation",
-      tagline: "A navigation assistant for blind and visually impaired people that remembers the route",
-      description: "A context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
+      title: "BeyondVision",
+      tagline: "Navigate the world *beyond vision.*",
+      description: "BeyondVision is a context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
       tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
       year: "2026",
       color: "#22c7a9",
@@ -223,41 +243,59 @@ window.PORTFOLIO = {
     ]
   },
 
-  // level: 0-100 (rough self-rating). group is used for sections in the Task Manager.
+  // Shown in "What I work with", in this order.
   skills: [
-    { name: "Python",     level: 90, group: "Languages" },
-    { name: "Java",       level: 75, group: "Languages" },
-    { name: "JavaScript", level: 78, group: "Languages" },
+    { name: "Machine Learning", group: "AI / ML" },
+    { name: "Computer Vision", group: "AI / ML" },
+    { name: "Transfer Learning", group: "AI / ML" },
+    { name: "YOLO", group: "AI / ML" },
+    { name: "OpenCV", group: "AI / ML" },
+    { name: "DINOv2", group: "AI / ML" },
+    { name: "scikit-learn", group: "AI / ML" },
+    { name: "ONNX Runtime", group: "AI / ML" },
+    { name: "sentence-transformers", group: "AI / ML" },
+    { name: "NumPy", group: "AI / ML" },
 
-    { name: "Machine Learning",  level: 82, group: "AI / ML" },
-    { name: "Deep Learning",     level: 75, group: "AI / ML" },
-    { name: "Computer Vision",   level: 80, group: "AI / ML" },
-    { name: "NLP and LLMs",      level: 80, group: "AI / ML" },
-    { name: "PyTorch",           level: 75, group: "AI / ML" },
-    { name: "OpenCV",            level: 80, group: "AI / ML" },
-    { name: "YOLO",              level: 78, group: "AI / ML" },
-    { name: "Scikit-learn",      level: 75, group: "AI / ML" },
-    { name: "NumPy / Pandas",    level: 85, group: "AI / ML" },
-    { name: "Prompt Engineering", level: 82, group: "AI / ML" },
+    { name: "Prompt Engineering", group: "LLMs" },
+    { name: "RAG", group: "LLMs" },
+    { name: "LLM-as-a-judge Evaluation", group: "LLMs" },
+    { name: "Gemini API", group: "LLMs" },
+    { name: "Groq API", group: "LLMs" },
 
-    { name: "React.js",   level: 78, group: "Frameworks" },
-    { name: "Express.js", level: 70, group: "Frameworks" },
-    { name: "Flask",      level: 72, group: "Frameworks" },
-    { name: "Full Stack Development", level: 75, group: "Frameworks" },
+    { name: "Java", group: "Languages and fundamentals" },
+    { name: "Python", group: "Languages and fundamentals" },
+    { name: "JavaScript", group: "Languages and fundamentals" },
+    { name: "TypeScript", group: "Languages and fundamentals" },
+    { name: "SQL", group: "Languages and fundamentals" },
+    { name: "Data Structures and Algorithms", group: "Languages and fundamentals" },
+    { name: "OOP", group: "Languages and fundamentals" },
 
-    { name: "PostgreSQL",     level: 70, group: "Databases and tools" },
-    { name: "SQLite",         level: 72, group: "Databases and tools" },
-    { name: "Room Database",  level: 68, group: "Databases and tools" },
-    { name: "Git",            level: 82, group: "Databases and tools" },
-    { name: "Docker",         level: 65, group: "Databases and tools" },
-    { name: "Android Studio", level: 72, group: "Databases and tools" },
+    { name: "React", group: "Web and backend" },
+    { name: "Node.js", group: "Web and backend" },
+    { name: "Express", group: "Web and backend" },
+    { name: "FastAPI", group: "Web and backend" },
+    { name: "Flask", group: "Web and backend" },
+    { name: "REST APIs", group: "Web and backend" },
+    { name: "WebSockets", group: "Web and backend" },
+    { name: "SSE", group: "Web and backend" },
+    { name: "JWT", group: "Web and backend" },
+    { name: "java.nio", group: "Web and backend" },
 
-    { name: "Android App Hacking",    level: 75, group: "Security" },
-    { name: "Penetration Testing",    level: 72, group: "Security" },
-    { name: "Vulnerability Analysis", level: 72, group: "Security" },
-    { name: "Malware Analysis",       level: 65, group: "Security" },
-    { name: "Frida / Objection",      level: 72, group: "Security" },
-    { name: "HTTP Toolkit",           level: 75, group: "Security" }
+    { name: "MongoDB", group: "Databases and tools" },
+    { name: "PostgreSQL", group: "Databases and tools" },
+    { name: "SQLite", group: "Databases and tools" },
+    { name: "SQLAlchemy", group: "Databases and tools" },
+    { name: "Docker", group: "Databases and tools" },
+    { name: "Git", group: "Databases and tools" },
+    { name: "Maven", group: "Databases and tools" },
+    { name: "JUnit", group: "Databases and tools" },
+    { name: "pytest", group: "Databases and tools" },
+
+    { name: "Reverse Engineering", group: "Security" },
+    { name: "Android Malware Analysis", group: "Security" },
+    { name: "Penetration Testing", group: "Security" },
+    { name: "Frida / Objection", group: "Security" },
+    { name: "Biometrics", group: "Security" }
   ],
 
   // Files shown in the Recycle Bin. Have fun with these.

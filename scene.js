@@ -1,7 +1,7 @@
 /* One band of liquid chrome. Every section is the same strip bent into a new curve:
    knot, close-up, path past the projects, coil, tall wave, ring. */
 import * as THREE from 'three';
-import { P, poster, pose, smooth, clamp, lerp, damp } from './shared/site.js?v=5';
+import { P, poster, pose, smooth, clamp, lerp, damp } from './shared/site.js?v=6';
 
 const TAU = Math.PI * 2, GAP = 12, END = GAP * (P.projects.length - 1);
 
@@ -166,10 +166,10 @@ export default function makeScene(canvas, tick) {
       uni.uDark.value = damp(uni.uDark.value, tone === 'dark' ? 1 : 0, 3.5, dt);
       uni.uR.value.setFromMatrix4(m4.makeRotationFromEuler(e.set(mouse.y * 0.25 + vel * 0.5, Math.sin(t * 0.22) * 0.28 + mouse.x * 0.35 + S * 0.25, Math.sin(t * 0.17) * 0.12)));
       // cards
-      const near = tall ? (S === 2 ? thin : 0) : 1 - smooth(0.08, 0.5, Math.abs(S - 2)), cw = tall ? 5.15 : 7.5, big = tall ? 1 : 1.06;
+      const near = tall ? (S === 2 ? thin : 0) : 1 - smooth(0.08, 0.5, Math.abs(S - 2)), cw = tall ? 5.3 : 7.9, big = tall ? 1 : 1.06;
       cards.forEach((c, i) => { const d = w - i, ad = Math.abs(d); c.a = near * (1 - smooth(0.0, 0.9, ad) * 0.35); c.m.visible = near > 0.01 && ad < 1.8; if (!c.m.visible) return;
         c.h = damp(c.h, c.hot || c.v ? 1 : 0, 8, dt); c.u.uV.value = damp(c.u.uV.value, c.v, 6, dt); const s = (0.62 + 0.38 * smooth(1, 0, ad)) * (0.7 + 0.3 * near) * (1 + c.h * 0.04) * (c.v ? big : 1);
-        c.sc = damp(c.sc || s, s, 8, dt); c.m.scale.set(cw * c.sc, cw * 0.61 * c.sc, 1); c.u.uS.value.set(c.m.scale.x, c.m.scale.y);
+        c.sc = damp(c.sc || s, s, 8, dt); c.m.scale.set(cw * c.sc, cw * 0.5625 * c.sc, 1); c.u.uS.value.set(c.m.scale.x, c.m.scale.y);
         c.m.position.set(i * GAP + (tall ? 0 : 1.75), (tall ? 0.2 : -0.1) + Math.sin(t * 0.7 + i) * 0.1 - d * 0.9 - (tall ? 0 : (1 - near) * 5), 3.2 - ad * 2.4 + c.h * 0.4); const free = 1 - c.u.uV.value; c.m.rotation.set(-mouse.y * 0.1 * (1 - ad) * free, d * 0.75 + (mouse.x * 0.14 - 0.1) * free, -0.03 * free + d * 0.16);
         c.u.uBend.value = vel * 0.55 + d * 0.35; c.u.uTw.value = vel * 0.5 + d * 0.5; c.u.uO.value = near * (1 - smooth(1.1, 1.7, ad)); c.u.uG.value = 0.65 + mouse.x * 0.7 + Math.sin(t * 0.4 + i) * 0.35; });
       // draw

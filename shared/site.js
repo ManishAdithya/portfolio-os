@@ -2,7 +2,7 @@
 export const P = window.PORTFOLIO;
 const ROOT = document.documentElement.dataset.root || '';
 export const asset = (p) => (/^https?:/.test(p) ? p : ROOT + p);
-export const poster = (p) => asset(`assets/${p.id}-cover.jpg`);
+export const poster = (p) => asset(`assets/${p.id}-cover.webp`);
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -10,7 +10,9 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const damp = (a, b, l, dt) => lerp(a, b, 1 - Math.exp(-l * dt));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const words = (s) => s.split(' ').map((w, i) => `<span class="w"><i style="--i:${i}">${esc(w)}</i></span>`).join(' ');
+// *stars* mark the words to highlight
+const words = (s) => { let i = 0; return s.split(/(\*[^*]+\*)/).filter((x) => x.trim()).map((part) => { const hot = part[0] === '*', t = part.replaceAll('*', '').trim().split(' ').map((w) => `<span class="w"><i style="--i:${i++}">${esc(w)}</i></span>`).join(' '); return hot ? `<em class="hl">${t}</em>` : t; }).join(' '); };
+const mark = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em class="hl">$1</em>');
 const ext = 'target="_blank" rel="noopener"';
 const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 
@@ -42,7 +44,7 @@ export function render(copy) {
     <div class="stage">
       ${P.projects.map((p, i) => `<article class="pj" aria-label="${esc(p.title)}">
         <img class="fb" src="${esc(poster(p))}" alt="" loading="lazy">
-        <h3 class="split">${words(p.title)}</h3><p class="tag">${esc(p.tagline)}</p>
+        <h3 class="split">${words(p.title)}</h3><p class="tag">${mark(p.tagline)}</p>
         <div class="acts"><button type="button" class="btn" data-open="${i}">Details</button>
         ${p.links.demo ? `<button type="button" class="btn alt" data-play="${i}" aria-pressed="false">Play demo</button>` : ''}
         ${p.links.live ? `<a class="btn alt" href="${esc(p.links.live)}" ${ext}>Visit${arrow}</a>` : ''}</div></article>`).join('')}
@@ -118,7 +120,7 @@ export async function start(makeScene) {
     sheet.style.setProperty('--pc', p.color);
     if (r && !sheet.open) [['--ct', r.t], ['--cr', W - r.r], ['--cb', H - r.b], ['--cl', r.l]].forEach(([k, v]) => sheet.style.setProperty(k, `${Math.max(0, v)}px`));
     sheet.innerHTML = `<div class="d"><button type="button" class="x close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2 2 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
-      <header class="d-top"><h2 id="sheet-t">${esc(p.title)}</h2><div style="--k:1"><p>${esc(p.tagline)}</p><div class="acts">${l.live ? `<a class="btn" href="${esc(l.live)}" ${ext}>Visit the site${arrow}</a>` : ''}${l.code ? `<a class="btn alt" href="${esc(l.code)}" ${ext}>Source${arrow}</a>` : ''}</div></div></header>
+      <header class="d-top"><h2 id="sheet-t">${esc(p.title)}</h2><div style="--k:1"><p class="d-tag">${mark(p.tagline)}</p><div class="acts">${l.live ? `<a class="btn" href="${esc(l.live)}" ${ext}>Visit the site${arrow}</a>` : ''}${l.code ? `<a class="btn alt" href="${esc(l.code)}" ${ext}>Source${arrow}</a>` : ''}</div></div></header>
       <div class="screen" style="--k:2"><img src="${esc(poster(p))}" alt="">${l.demo ? '<button type="button" class="go"><span><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M1 1v20l18-10z" fill="currentColor"/></svg>Watch the demo</span></button>' : ''}</div>
       <div class="d-body" style="--k:3"><aside class="d-side"><h3>Built with</h3><ul>${p.tech.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></aside>
       <div><p class="d-lead">${esc(p.description)}</p><h3>What it does well</h3><ul class="d-high">${p.highlights.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>

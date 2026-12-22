@@ -17,7 +17,7 @@ Profile information, projects, skills, write-ups, and links come from **`content
 | `shared/site.js` | Fills the page from `content.js`, tracks scrolling, runs demos and project details |
 | `shared/page.css` | Structure and text motion |
 | `shared/vendor/` | three.js, with its MIT licence |
-| `assets/` | Project covers and demo videos |
+| `assets/` | Project covers (`<id>-cover.webp`, 16:9) and demo videos |
 | `serve.mjs` | Local preview server, restricted to public site files |
 | `sw.js` | Only removes the old Portfolio OS offline cache from returning visitors' browsers |
 
