@@ -3,14 +3,13 @@
 :root{--h1:#1f45f5;--h2:#c4287f;--h3:#e04a08}
 :root[data-tone=dark]{--h1:#6d8bff;--h2:#ff6ab0;--h3:#ff8a4a;--bg:#0b0c11;--ink:#eceef4;--focus:#5f7cff;color-scheme:dark}
 h1,h2,.pj h3{font-family:var(--head);font-weight:600;letter-spacing:-.028em;line-height:.95}
-h1{font-size:clamp(54px,min(16.6vw,37svh),420px);line-height:.86;letter-spacing:-.028em}
+h1{font-size:clamp(54px,min(9.6vw,22svh),230px);line-height:.92;letter-spacing:-.028em;margin-left:-.045em}
 h2{font-size:clamp(40px,5.4vw,118px);line-height:.98}
-/* first screen: a poster. The name fills it corner to corner and the ribbon runs through the letters */
-.home{height:185svh;padding:0;display:block}.pin{position:sticky;top:0;height:100svh;overflow:clip}.pin>*{position:absolute;z-index:2}
-.home h1{inset:0;z-index:0}.home h1 .line{position:absolute;white-space:nowrap}.home h1 .line:first-child{left:calc(var(--g) - .05em);top:clamp(76px,10.5svh,130px)}.home h1 .line:last-child{right:calc(var(--g) - .02em);bottom:clamp(20px,5svh,70px)}
-.letters h1 i{color:transparent}
-.home .intro{left:var(--g);bottom:clamp(24px,5svh,58px);width:min(25.5em,33vw)}.home .intro>*{opacity:calc(1 - var(--hp,0)*4);translate:0 calc(var(--hp,0)*-90px)}
-.home .role{font:600 clamp(20px,1.7vw,34px)/1.16 var(--head);letter-spacing:-.01em;margin-bottom:10px}.home .say{font-size:.95em}.home .rip{margin-top:clamp(16px,2.6svh,30px)}
+/* first screen: name and introduction on the left, the ribbon on the right */
+.home{height:170svh;padding:0;display:block}.pin{position:sticky;top:0;height:100svh;padding:clamp(76px,10svh,120px) var(--g) clamp(20px,4svh,48px);display:flex;flex-direction:column;justify-content:center;overflow:clip}.pin>*{position:relative;z-index:2}
+.home h1 .line{display:block;width:fit-content}
+.home h1,.home .intro>*{opacity:calc(1 - var(--hp,0)*3.2);translate:0 calc(var(--hp,0)*-90px)}
+.home .role{font:600 clamp(20px,1.95vw,38px)/1.18 var(--head);letter-spacing:-.01em;margin-block:clamp(16px,3svh,34px) 10px}.home .say{max-width:33em}.home .rip{margin-top:clamp(18px,3svh,40px)}
 .about h2{max-width:7.6em;margin-bottom:6svh}.about .prose{max-width:29em}
 .pj{top:clamp(92px,13svh,160px);bottom:clamp(24px,5svh,56px);display:flex;flex-direction:column;align-items:flex-start}.pj h3{font-size:clamp(44px,5.9vw,124px)}.pj .tag{margin-top:16px;max-width:13.5em;text-wrap:balance;font:600 clamp(22px,2.05vw,40px)/1.16 var(--head);letter-spacing:-.014em}
 .pj .acts{margin-top:auto}
@@ -29,7 +28,7 @@ h2{font-size:clamp(40px,5.4vw,118px);line-height:.98}
 @media(max-width:760px),(max-aspect-ratio:4/5){
   body{font-size:clamp(16px,4.2vw,22px)}
   h1{font-size:clamp(50px,16.4vw,150px)}h2{font-size:clamp(38px,11.4vw,96px)}
-  .home{height:auto}.pin{position:relative;height:auto;min-height:100svh;overflow:visible;display:flex;flex-direction:column;justify-content:flex-end;padding:42svh var(--g) 4svh}.pin>*,.home h1 .line{position:relative!important;inset:auto!important}.home h1{z-index:2;line-height:.93}.home .intro{width:auto}.home .intro>*{opacity:1;translate:none}
+  .home{height:auto}.pin{position:relative;height:auto;min-height:100svh;overflow:visible;display:flex;flex-direction:column;justify-content:flex-end;padding:42svh var(--g) 4svh}.pin>*,.home h1 .line{position:relative!important;inset:auto!important}.home h1{z-index:2;line-height:.93}.home .intro{width:auto}.home h1,.home .intro>*{opacity:1;translate:none}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;padding:0}.stats dd{font-size:clamp(19px,5.6vw,38px)}.stats dt{font-size:13px;line-height:1.25}
   .home .role{font-size:clamp(17px,5.05vw,38px);margin-block:12px 7px}.home .say{font-size:1em;line-height:1.48}.home .rip{margin-top:20px}
   .about,.toolkit,.writing{padding-block:46svh 9svh}.about h2,.toolkit h2,.writing h2{margin-bottom:26px}
