@@ -2,6 +2,7 @@
 import { WIDE, TALL } from './stops.js';
 import { makeGuide } from './guide.js';
 import { soundSwitch } from './sound.js';
+import { makeClaw } from './claw.js';
 const P = window.PORTFOLIO, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), stars = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, flowQ = matchMedia('(max-width:820px),(max-aspect-ratio:1/1),(max-height:520px)'), X = P.experience?.[0], posts = P.blog?.posts || [], out = 'target="_blank" rel="noopener"';
@@ -116,8 +117,8 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = 
 lay(); measure(); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; new ResizeObserver(() => { measure(); }).observe($('#main'));
 const land = () => { const id = location.hash.slice(1); if (ids.includes(id)) goTo(id, { focus: false, push: false }); }; // a link to a section opens there, with everyone already in place
 let opened = false; const openUp = () => { if (opened) return; opened = true; if (!S) land(); where(true); root.classList.remove('loading'); root.classList.add('ready'); setTimeout(() => $('#load')?.remove(), 900); };
-// the seven orbs on the way in: one for each step of the loading, never two at the same moment
-const orbs = $$('#load b'); let due = 0, shown = 0, allLit; const litUp = new Promise((r) => (allLit = r)), light = () => { if (shown >= due) return void (ticking = 0); orbs[shown++]?.classList.add('on'); const e = $('#load .lit'); if (e) e.style.opacity = (shown / 7) ** 1.5; if (shown === 7) return setTimeout(allLit, 350); ticking = setTimeout(light, 140); }; let ticking = 0; const step = () => { due++; if (!ticking) light(); };
+// the four claw marks on the way in: they follow the seven steps of the loading, and never land two at a time
+const claw = makeClaw($('#load'), still); let due = 0, shown = 0, busy = 0, allCut; const marked = new Promise((r) => (allCut = r)), slash = () => { if (shown >= Math.ceil(due * 4 / 7)) return void (busy = 0); claw.cut(); if (++shown === 4) return setTimeout(allCut, 520); busy = setTimeout(slash, 300); }, step = () => { due++; if (!busy) slash(); };
 step();
 const giveUp = setTimeout(() => { root.classList.add('flat'); openUp(); }, 15000);
 try {
@@ -128,9 +129,10 @@ try {
   let free; const quiet = new Promise((r) => (free = r)); if (!flow) S.pictures(Math.max(0, stops[cur]?.project ?? 0), quiet); if (!film) free();
   // sound from the first drop of rain. Browsers keep a page silent until it is clicked, so where that is so, the way in is a click
   const soon = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]); await soon(sound.begin(), 250);
-  if (!still) await litUp; const way = $('#load');
+  if (!still) await marked; const way = $('#load');
   if (film && sound.blocked()) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Enter the storm'; way.append(b); way.classList.add('wait'); b.focus({ preventScroll: true }); await soon(new Promise((r) => { way.onclick = () => { sound.begin().then(r); setTimeout(r, 600); }; }), 10000); way.onclick = null; }
-  if (film) { root.classList.add('intro'); way.classList.remove('wait'); way.classList.add('merge'); await new Promise((r) => setTimeout(r, 600)); sound.strike(0, 1, 1.3); await new Promise((r) => setTimeout(r, 330)); }
-  setTimeout(() => { if (film) { root.classList.add('intro'); const done = () => { setTimeout(free, 1500); root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound') && !(sound.blocked() && e.type !== 'wheel' && e.type !== 'touchmove')) S.skip(); }; S.begin(done); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })); } openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still || film ? 0 : 260);
+  // the marks tear open onto his closed eye, and it opens as the last of the dark leaves the screen
+  let torn; if (film) { root.classList.add('intro'); way.classList.remove('wait'); torn = claw.tear(); sound.strike(0, 1, 1.3); sound.voice('growl'); await new Promise((r) => setTimeout(r, 380)); }
+  setTimeout(() => { if (film) { root.classList.add('intro'); const done = () => { setTimeout(free, 1500); root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound') && !(sound.blocked() && e.type !== 'wheel' && e.type !== 'touchmove')) S.skip(); }; S.begin(done); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })); torn.then(openUp); } else openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still || film ? 0 : 260);
   window.storm = { S, info: () => ({ dpr, cur, key, covered }) };
 } catch (e) { console.warn('The storm scene could not start:', e); clearTimeout(giveUp); root.classList.add('flat'); openUp(); }

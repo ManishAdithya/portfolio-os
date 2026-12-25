@@ -19,6 +19,7 @@ Profile information, projects, skills, write-ups, and links come from **`content
 | `storm/flight.js` | The flight path, and bending the body along it |
 | `storm/dragon.js`, `storm/porunga.js` | The two dragons |
 | `storm/spine.js`, `storm/hover.js` | Porunga: his body and arms, and how he behaves |
+| `storm/claw.js` | The loading screen: claw marks, and tearing them open |
 | `storm/intro.js` | The opening |
 | `storm/*.bin` | Sculpted heads, made by `node tools/bake.mjs` |
 | `storm/guide.js` | What Porunga knows and how he answers |
