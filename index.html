@@ -1,33 +1,32 @@
 <!doctype html>
-<html lang="en" data-root="">
+<html lang="en" class="loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Manish Adithya | AI/ML &amp; SDE</title>
-  <meta name="description" content="Portfolio of Manish Adithya P V: AI/ML systems and software development, strung along one ribbon of liquid metal.">
-  <meta name="theme-color" content="#e4e5e8">
+  <meta name="description" content="Portfolio of Manish Adithya P V (5H3NR0N): AI/ML systems and software development, guarded by a storm dragon.">
+  <meta name="theme-color" content="#04080a">
+  <meta property="og:title" content="Manish Adithya | AI/ML &amp; SDE"><meta property="og:image" content="https://5h3nron.vercel.app/assets/storm.webp">
   <link rel="icon" type="image/png" href="assets/icon-96.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&display=swap">
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Dots&display=swap">
-  <link rel="stylesheet" href="shared/page.css?v=20"><link rel="stylesheet" href="style.css?v=20">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Zen+Dots&display=swap">
+  <link rel="stylesheet" href="storm/site.css?v=38">
   <script type="importmap">{"imports":{"three":"./shared/vendor/three.module.min.js"}}</script>
-  <script src="content.js?v=20"></script>
+  <link rel="modulepreload" href="shared/vendor/three.module.min.js"><link rel="modulepreload" href="storm/scene.js">
+  <script src="content.js?v=38"></script>
 </head>
 <body>
-  <noscript>This page needs JavaScript. You can reach Manish at 5h3nronpv@gmail.com.</noscript>
-  <script type="module">
-    import { render, start } from './shared/site.js?v=20';
-    render({
-      role: 'AI/ML and Software Development',
-      intro: 'I build machine learning systems and the software around them: computer vision that runs on an ordinary laptop, language tools that understand Telugu the way people really type it, and full-stack apps a whole class uses. I like taking things apart to see how they work, then building them better.',
-      poke: 'Send a ripple', about: 'One thread through all of it: *Curiosity*', toolkit: 'What I work with',
-      writing: 'Taking apps apart, *In Writing*', contact: "Let's Build Something", open: 'Open to AI/ML and SDE internships and collaborations.', tones: { writing: 'dark' }
-    });
-    start((await import('./scene.js?v=20')).default);
-  </script>
+  <noscript><style>#load{display:none}</style><p class="nojs">This page needs JavaScript. You can reach Manish at 5h3nronpv@gmail.com.</p></noscript>
+  <div id="load" role="status" aria-label="Loading"><svg viewBox="0 0 120 400" aria-hidden="true"><path pathLength="1" d="M66 0 48 74 78 96 40 190 84 208 52 292 70 304 44 400"/></svg></div>
+  <a class="skip" href="#work">Skip to the projects</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header id="top"></header>
+  <main id="main"></main>
+  <nav id="rail" aria-label="Sections"></nav>
+  <button id="bot" type="button"><span>Ask Porunga</span></button>
+  <dialog id="sheet" aria-labelledby="sheet-t"></dialog>
+  <dialog id="film" aria-label="Demo"></dialog>
+  <script type="module" src="storm/site.js?v=38"></script>
 </body>
 </html>
