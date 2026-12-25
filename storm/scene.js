@@ -73,10 +73,13 @@ export async function makeScene(canvas, { small, stops, flow, tall, covers, stil
   function draw() { gl.setRenderTarget(main); gl.render(scene, cam); run(bright, g1); for (const s of small ? [0.02, 0.07] : [0.012, 0.04, 0.09]) { bU.t.value = g1.texture; bU.d.value.set(s / Math.max(1, asp.value / 1.78), 0); run(blur, g2); bU.t.value = g2.texture; bU.d.value.set(0, s * asp.value); run(blur, g1); } run(fin, null); }
 
   /* the journey */
-  let path = makePath(stops); const A = V(), B = V(), D = V(), X = V(), Y = V(), Z = V(), tmp = V();
+  let road = makePath(stops), path = road;
+  // from the first page straight to the projects he skips About's loop. This road matches the main one up to the first page and again at each stop after About, so he changes over unseen
+  const shortcut = () => { if (stops[1]?.name !== 'about') return null; const r = makePath(stops.filter((_, i) => i !== 1)); r.at.splice(1, 0, r.at[0]); r.looks.splice(1, 0, r.looks[0]); return r; }; let short = shortcut();
+  const A = V(), B = V(), D = V(), X = V(), Y = V(), Z = V(), tmp = V();
   const st = { k: -1, h: 0, v: 0, cy: 0, cz: 17, cx: 0, boardOn: 0, bx: 1.7, ry: -0.16, mix: 0, project: -1, next: -1, talk: 0, talkTo: 0, up: V(0, 1, 0), roar: 0, homeK: 0, shake: 0, by: 0 };
   function go(k, { cut } = {}) {
-    if (k === st.k) return; if (film && k !== st.k && st.k >= 0) endFilm(); const was = st.k; st.k = k; const to = path.at[k], far = to - st.h, s = stops[k];
+    if (k === st.k) return; if (film && k !== st.k && st.k >= 0) endFilm(); const was = st.k; st.k = k; const early = st.h <= road.at[0] + 3; if (path === short && k < 2) { path = road; if (!early) cut = true; } else if (short && path === road && k === 2 && was >= 0 && !cut && !still && early) path = short; const to = path.at[k], far = to - st.h, s = stops[k];
     if (still) { lit.fill(1); st.h = to; st.v = 0; return; }
     if (was < 0 || cut || far < -1 || far > 235) { st.h = to - 58; st.v = 30; if (was >= 0) { flash(1); post.veil.value = 0.55; } }
     if (was >= 0) { hit((Math.random() - 0.5) * 16, -9, 1); }
@@ -95,7 +98,7 @@ export async function makeScene(canvas, { small, stops, flow, tall, covers, stil
   }
   const sizeFor = () => Math.max(1, 1.70 / Math.max(asp.value, 0.01));
   function update({ t, dt, mouse, part = 0, hot = false, near: near2 = false }) {
-    if (st.k < 0) return; const s = stops[st.k], to = path.at[st.k]; time.value = still ? 3 : t;
+    if (st.k < 0) return; if (path !== road && Math.abs(path.at[st.k] + part * 0.9 - st.h) < 0.4 && Math.abs(st.v) < 0.6) { st.h += road.at[st.k] - path.at[st.k]; path = road; } const s = stops[st.k], to = path.at[st.k]; time.value = still ? 3 : t;
     // fly: fast out, long glide in
     if (!still) { const gap = to + part * 0.9 - st.h, want = clamp(gap * 1.2, -3, 34 + Math.max(0, gap - 70) * 0.3); st.v = damp(st.v, want, 4.4, dt); st.h += st.v * dt; } else st.h = to;
     if (film) { film.t += dt; film.pre?.(); } rainT.value += dt * rainRate; const flying = clamp((Math.abs(st.v) - 3) / 30); LIMBS.value.set(still ? 0 : t, damp(LIMBS.value.y, flying, 3, dt), Math.min(1, st.roar), 0); wind.value = damp(wind.value, flying, 3, dt);     // the head looks where it flies, and settles into its pose
@@ -118,7 +121,7 @@ export async function makeScene(canvas, { small, stops, flow, tall, covers, stil
   }
   const roar = () => { if (still) return; st.roar = 1.2; st.shake = 2.2; flash(1); hit(-7, -9, 1.6); setTimeout(() => hit(7.5, -9, 1.2), 160); setTimeout(() => hit(1.5, -10, 1), 380); };
   const strikeAt = (px, py) => { if (still) return; tmp.set((px / W) * 2 - 1, 1 - (py / H) * 2, 0.5).unproject(cam).sub(cam.position); const k = (-6 - cam.position.z) / tmp.z; hit(cam.position.x + tmp.x * k, -6, 1.2, cam.position.y + tmp.y * k + 7); flash(0.7); st.shake = 0.7; };
-  function route(list, o) { stops = list; flow = o.flow; tall = o.tall; path = makePath(stops); st.k = -1; st.next = -1; hover.reset(); }
+  function route(list, o) { stops = list; flow = o.flow; tall = o.tall; path = road = makePath(stops); short = shortcut(); st.k = -1; st.next = -1; hover.reset(); }
   const project = (x, y, z) => { tmp.set(x, y, z).project(cam); return [(tmp.x * 0.5 + 0.5) * W, (0.5 - tmp.y * 0.5) * H]; };
   return { hover, resize, update, go, hit, flash, roar, strikeAt, route, gl, get path() { return path; }, st, draw,
     warm, pictures: async (first = 0, wait) => { await pic(first); const u = bd; if (st.project === first || st.project < 0) { u.a.value = u.b.value = pics[first]; } await wait; for (let i = 0; i < covers.length; i++) if (i !== first) { await pic(i); await breathe(); if (st.project === i) u.a.value = u.b.value = pics[i]; } },
