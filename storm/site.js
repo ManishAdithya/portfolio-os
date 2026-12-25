@@ -47,7 +47,7 @@ const seen = new IntersectionObserver((l) => l.forEach((e) => e.isIntersecting &
 /* getting around: near sections fly, far ones cut on a lightning strike */
 function goTo(id, { focus = true, push = true } = {}) {
   const i = ids.indexOf(id); if (i < 0) return; const e = flow && id === 'work' ? $('#gate') : secs[i], y = flow ? e.getBoundingClientRect().top + scrollY - (id === 'home' || id === 'work' || id === 'porunga' || id === 'contact' ? 0 : 56) : tops[i] + (i ? 2 : 0), far = flow ? Math.abs(y - scrollY) > innerHeight * 2.5 : Math.abs(i - cur) > 2; closeMenu();
-  if (far) S?.flash(1); scrollTo({ top: y, behavior: flow && !far && !still ? 'smooth' : 'instant' }); if (!flow || far) where(far); if (push && location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+  if (far) S?.flash(1); scrollTo({ top: y, behavior: S && flow && !far && !still ? 'smooth' : 'instant' }); if (!flow || far) where(far); if (push && location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
   if (focus) { secs[i].tabIndex = -1; secs[i].focus({ preventScroll: true }); }
 }
 addEventListener('popstate', () => goTo(location.hash.slice(1) || 'home', { push: false }));
@@ -113,14 +113,15 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = 
 
 /* opening */
 lay(); measure(); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; new ResizeObserver(() => { measure(); }).observe($('#main'));
-const bolt = $('#load path'), bar = (x) => { bolt.style.strokeDashoffset = 1 - x; }; bar(0.06);
-let opened = false; const openUp = () => { if (opened) return; opened = true; const id = location.hash.slice(1); if (ids.includes(id)) goTo(id, { focus: false, push: false }); where(true); root.classList.remove('loading'); root.classList.add('ready'); setTimeout(() => $('#load')?.remove(), 900); };
+const land = () => { const id = location.hash.slice(1); if (ids.includes(id)) goTo(id, { focus: false, push: false }); }; // a link to a section opens there, with everyone already in place
+let opened = false; const openUp = () => { if (opened) return; opened = true; if (!S) land(); where(true); root.classList.remove('loading'); root.classList.add('ready'); setTimeout(() => $('#load')?.remove(), 900); };
 const giveUp = setTimeout(() => { root.classList.add('flat'); openUp(); }, 15000);
 try {
-  await Promise.race([Promise.all([document.fonts.load('400 40px "Zen Dots"', '5H3NR0N'), document.fonts.load('500 16px Sora')]), new Promise((r) => setTimeout(r, 3500))]); bar(0.16);
+  await Promise.race([Promise.all([document.fonts.load('400 40px "Zen Dots"', '5H3NR0N'), document.fonts.load('500 16px Sora')]), new Promise((r) => setTimeout(r, 3500))]);
   const { makeScene } = await import('./scene.js'), small = flow || matchMedia('(pointer:coarse)').matches; dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5); top = dpr;
-  const heard = sound.prepare(); S = await makeScene(canvas, { small, stops, flow, tall, covers: P.projects.map((p) => `assets/${p.id}-cover.webp`), still, onStrike: sound.strike, progress: (x) => bar(0.16 + x * 0.8) }); await heard; clearTimeout(giveUp); root.classList.remove('flat'); size(true);
-  if (!flow) S.pictures(0); key = null; cur = -1; where(true); S.update({ t: performance.now() / 1000, dt: 0.016, mouse, part, hot }); bar(1); const film = !still && root.dataset.at === 'home' && !location.hash.slice(1).match(/^(?!home$)./);
-  setTimeout(() => { if (film) { root.classList.add('intro'); const done = () => { root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound')) S.skip(); }; S.begin(done); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })); } openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still ? 0 : 260);
+  const heard = sound.prepare(); const scene = await makeScene(canvas, { small, stops, flow, tall, covers: P.projects.map((p) => `assets/${p.id}-cover.webp`), still, onStrike: sound.strike }); scene.resize(innerWidth, innerHeight, dpr); await scene.warm(); await heard; clearTimeout(giveUp); measure(); land(); S = scene; root.classList.remove('flat'); size(true);
+  key = null; cur = -1; where(true); S.update({ t: performance.now() / 1000, dt: 0.016, mouse, part, hot }); const film = !still && root.dataset.at === 'home' && !location.hash.slice(1).match(/^(?!home$)./);
+  let free; const quiet = new Promise((r) => (free = r)); if (!flow) S.pictures(Math.max(0, stops[cur]?.project ?? 0), quiet); if (!film) free();
+  setTimeout(() => { if (film) { root.classList.add('intro'); const done = () => { free(); root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound')) S.skip(); }; S.begin(done); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })); } openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still ? 0 : 260);
   window.storm = { S, info: () => ({ dpr, cur, key, covered }) };
 } catch (e) { console.warn('The storm scene could not start:', e); clearTimeout(giveUp); root.classList.add('flat'); openUp(); }
