@@ -44,13 +44,17 @@ vec3 limb(vec3 p,inout vec3 n){if(lim.z<.01)return p;float k=lim.z,s=lim.y,h=lim
 float grip=.42*sin(t*1.15+h)*(1.-f)-.25*f-r*.7,elbow=.42*sin(t*.95+h*1.7)*(1.-f)+f*(.55+.3*sin(t*3.+h))-r*.5,swing=.26*sin(t*.8+h)*(1.-f)+f*(.5+.42*sin(t*3.+h+.9)),lift=.2*sin(t*.63+h*1.4)*(1.-f)+.12*f*sin(t*2.+h)+r*.55;
 turn(q.yz,m.yz,vec2(-1.25,-.35),-grip*w3);turn(q.yz,m.yz,vec2(-.55,.55),-elbow*w2);turn(q.yz,m.yz,vec2(-.1,0.),-swing*w1);turn(q.xy,m.xy,vec2(.35,-.1),lift*w1);
 n=vec3(-m.z,m.y,-m.x*s);return vec3(lim.x-q.z*k,q.y*k,-q.x*k*s);}`;
+/* the lower jaw: everything on the head below the line of the mouth swings on a hinge at the back of it. x: how far, in radians */
+export const JAWS = { value: 0 };
+const HINGE = `uniform float jw;float jawOf(vec3 p){float l=-.31-.21*max(p.x,0.);return smoothstep(l+.035,l-.035,p.y)*smoothstep(.05,.5,p.x)*(1.-smoothstep(.5,.7,abs(p.z)));}
+void swing(inout vec3 p,inout vec3 n){float a=-jw*jawOf(p),c=cos(a),s=sin(a);mat2 R=mat2(c,s,-s,c);p.xy=vec2(-.05,-.32)+R*(p.xy-vec2(-.05,-.32));n.xy=R*n.xy;}`;
 /* a copy of a material that follows the body (bent) or just drifts with the air */
 export function airborne(mat, body, time, bent) {
   const m = mat.clone();
   if (m.isShaderMaterial) { m.uniforms.tm = time; m.vertexShader = 'uniform float tm;' + SWAY + m.vertexShader.replace('gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);', 'vec4 q0=modelMatrix*vec4(position,1.);q0.xyz+=sw(q0.xyz,tm);gl_Position=projectionMatrix*viewMatrix*q0;'); return m; }
-  m.onBeforeCompile = (s) => { s.uniforms.tm = time; if (bent) { s.uniforms.bT = { value: body.tex }; s.uniforms.lm = LIMBS; }
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float tm;' + SWAY + (bent ? bendCode(N, BODY) + LIMB : ''));
+  m.onBeforeCompile = (s) => { s.uniforms.tm = time; if (bent) { s.uniforms.bT = { value: body.tex }; s.uniforms.lm = LIMBS; } else s.uniforms.jw = JAWS;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float tm;' + SWAY + (bent ? bendCode(N, BODY) + LIMB : HINGE));
     if (bent) s.vertexShader = s.vertexShader.replace('#include <defaultnormal_vertex>', 'vec3 tn=objectNormal,bp=position,bq;mat3 bF;\n#ifdef USE_INSTANCING\nmat3 im=mat3(instanceMatrix);tn/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));tn=im*tn;bp=(instanceMatrix*vec4(position,1.)).xyz;\n#else\nbp=limb(bp,tn);\n#endif\nbend(bp,bq,bF);vec3 transformedNormal=(viewMatrix*vec4(bF*tn,0.)).xyz;').replace('#include <project_vertex>', 'vec4 mvPosition=vec4(bq+sw(bq,tm),1.);mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;');
-    else s.vertexShader = s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition=modelMatrix*vec4(transformed,1.);mvPosition.xyz+=sw(mvPosition.xyz,tm);mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;'); };
+    else s.vertexShader = s.vertexShader.replace('#include <defaultnormal_vertex>', 'vec3 jp=position;swing(jp,objectNormal);\n#include <defaultnormal_vertex>').replace('#include <begin_vertex>', 'vec3 transformed=jp;').replace('#include <project_vertex>', 'vec4 mvPosition=modelMatrix*vec4(transformed,1.);mvPosition.xyz+=sw(mvPosition.xyz,tm);mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;'); };
   m.customProgramCacheKey = () => 'air' + (bent ? 1 : 0); return m;
 }

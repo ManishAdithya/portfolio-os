@@ -89,7 +89,7 @@ $('#bot').onclick = callPorunga;
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); goTo(a.hash.slice(1)); return; }
   const b = e.target.closest('[data-do]'); if (!b) return; const v = b.dataset.v;
-  ({ wake: () => { S?.roar(); setTimeout(() => goTo('work'), S && !still ? 850 : 0); }, porunga: callPorunga, demo: () => play(v), details: () => details(v), close: () => b.closest('dialog').close() })[b.dataset.do]?.();
+  ({ wake: () => { if (S?.rouse(() => { root.classList.remove('intro'); b.textContent = 'Wake him again'; })) root.classList.add('intro'); }, porunga: callPorunga, demo: () => play(v), details: () => details(v), close: () => b.closest('dialog').close() })[b.dataset.do]?.();
 });
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('a,button,input,dialog,.text,.say,.t,figure,.facts')) S?.strikeAt(e.clientX, e.clientY); });
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mouse.tx = (e.clientX / innerWidth - 0.5) * 2; mouse.ty = -(e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
@@ -119,7 +119,7 @@ const giveUp = setTimeout(() => { root.classList.add('flat'); openUp(); }, 15000
 try {
   await Promise.race([Promise.all([document.fonts.load('400 40px "Zen Dots"', '5H3NR0N'), document.fonts.load('500 16px Sora')]), new Promise((r) => setTimeout(r, 3500))]);
   const { makeScene } = await import('./scene.js'), small = flow || matchMedia('(pointer:coarse)').matches; dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5); top = dpr;
-  const heard = sound.prepare(); const scene = await makeScene(canvas, { small, stops, flow, tall, covers: P.projects.map((p) => `assets/${p.id}-cover.webp`), still, onStrike: sound.strike }); scene.resize(innerWidth, innerHeight, dpr); await scene.warm(); await heard; clearTimeout(giveUp); measure(); land(); S = scene; root.classList.remove('flat'); size(true);
+  const heard = sound.prepare(); const scene = await makeScene(canvas, { small, stops, flow, tall, covers: P.projects.map((p) => `assets/${p.id}-cover.webp`), still, onStrike: sound.strike, onVoice: sound.voice }); scene.resize(innerWidth, innerHeight, dpr); await scene.warm(); await heard; clearTimeout(giveUp); measure(); land(); S = scene; root.classList.remove('flat'); size(true);
   key = null; cur = -1; where(true); S.update({ t: performance.now() / 1000, dt: 0.016, mouse, part, hot }); const film = !still && root.dataset.at === 'home' && !location.hash.slice(1).match(/^(?!home$)./);
   let free; const quiet = new Promise((r) => (free = r)); if (!flow) S.pictures(Math.max(0, stops[cur]?.project ?? 0), quiet); if (!film) free();
   setTimeout(() => { if (film) { root.classList.add('intro'); const done = () => { free(); root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound')) S.skip(); }; S.begin(done); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })); } openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still ? 0 : 260);
