@@ -127,12 +127,15 @@ try {
   const heard = sound.prepare(); const scene = await makeScene(canvas, { small, stops, flow, tall, covers: P.projects.map((p) => `assets/${p.id}-cover.webp`), still, onStrike: sound.strike, onVoice: sound.voice, onStep: step }); step(); scene.resize(innerWidth, innerHeight, dpr); await scene.warm(); step(); await heard; step(); clearTimeout(giveUp); measure(); land(); S = scene; root.classList.remove('flat'); size(true);
   key = null; cur = -1; where(true); S.update({ t: performance.now() / 1000, dt: 0.016, mouse, part, hot }); const film = !still && root.dataset.at === 'home' && !location.hash.slice(1).match(/^(?!home$)./);
   let free; const quiet = new Promise((r) => (free = r)); if (!flow) S.pictures(Math.max(0, stops[cur]?.project ?? 0), quiet); if (!film) free();
+  // he is already there, alive, behind the claw marks
+  const done = () => { setTimeout(free, 1500); root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound') && !(sound.blocked() && e.type !== 'wheel' && e.type !== 'touchmove')) S.skip(); };
+  if (film) { S.prowl(done); last = performance.now(); requestAnimationFrame(frame); requestAnimationFrame(() => requestAnimationFrame(claw.live)); }
   // sound from the first drop of rain. Browsers keep a page silent until it is clicked, so where that is so, the way in is a click
   const soon = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]); await soon(sound.begin(), 250);
   if (!still) await marked; const way = $('#load');
   if (film && sound.blocked()) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Enter the storm'; way.append(b); way.classList.add('wait'); b.focus({ preventScroll: true }); await soon(new Promise((r) => { way.onclick = () => { sound.begin().then(r); setTimeout(r, 600); }; }), 10000); way.onclick = null; }
-  // the marks tear open onto his closed eye, and it opens as the last of the dark leaves the screen
-  let torn; if (film) { root.classList.add('intro'); way.classList.remove('wait'); torn = claw.tear(); sound.strike(0, 1, 1.3); sound.voice('growl'); await new Promise((r) => setTimeout(r, 380)); }
-  setTimeout(() => { if (film) { root.classList.add('intro'); const done = () => { setTimeout(free, 1500); root.classList.remove('intro'); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => removeEventListener(e, skip)); }, skip = (e) => { if (!e.target.closest?.('#sound') && !(sound.blocked() && e.type !== 'wheel' && e.type !== 'touchmove')) S.skip(); }; S.begin(done); ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })); torn.then(openUp); } else openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still || film ? 0 : 260);
+  // the marks tear open while the camera goes in to his eye. It closes, the last of the dark leaves the screen, and it opens
+  if (film) { root.classList.add('intro'); way.classList.remove('wait'); claw.tear().then(openUp); S.enter(); sound.strike(0, 1, 1.3); sound.voice('growl'); setTimeout(() => ['wheel', 'keydown', 'pointerdown', 'touchmove'].forEach((e) => addEventListener(e, skip, { passive: true })), 400); }
+  else setTimeout(() => { openUp(); drawnFor = null; last = performance.now(); requestAnimationFrame(frame); }, still ? 0 : 260);
   window.storm = { S, info: () => ({ dpr, cur, key, covered }) };
 } catch (e) { console.warn('The storm scene could not start:', e); clearTimeout(giveUp); root.classList.add('flat'); openUp(); }

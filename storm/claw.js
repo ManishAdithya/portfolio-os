@@ -1,4 +1,4 @@
-/* The way in: four claw marks slash through the dark as the site loads, with the dragon moving behind them. Entering tears them open until nothing of the dark is left.
+/* The way in: four claw marks slash through the dark as the site loads, with the live scene moving behind them. Entering tears them open until nothing of the dark is left.
    While the scene is being built only opacity and transform move, so it stays smooth; the tearing is drawn frame by frame, once the building is over. */
 const { sin, min, max, PI } = Math, sat = (x) => min(1, max(0, x)), ss = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const DARK = '#020506', MARKS = [[480, 56, 264, 512, 21], [664, 20, 400, 580, 32], [848, 24, 584, 588, 33], [1016, 68, 800, 520, 23]];   // from, to, half the width
@@ -9,7 +9,7 @@ float edge(vec2 p,vec4 a,vec4 b){float t=(p.y-a.y)/(a.w*2.*b.x)+.5,c=clamp(t,0.,
 float h=(b.y*sx*(1.+1.5*k)+k*k*R.x*.62)*pow(max(sin(pow(c,.72)*3.14159),0.),.85),q=(abs(x+-o*1.2*e*sx*(1.+5.*k))-h)*a.w/length(a.zw),f=abs(t-c)*2.*b.x*length(a.zw);return f>0.?length(vec2(max(q,0.),f)):q;}
 void main(){vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D;float d=1e5;for(int i=0;i<4;i++)d=min(d,edge(p,m[i],n[i]));float o=max(d,0.)/(u*(1.+k)),g=(.72*exp(-o/5.5)+.16*exp(-o/16.))*(1.-smoothstep(12.,27.,o)),l=1.-smoothstep(.9,2.2,d);vec3 c=mix(vec3(.008,.02,.024)+vec3(.21,1.,.75)*g,vec3(.8,1.,.95),l*.9);float a=smoothstep(-.6,.6,d);gl_FragColor=vec4(min(c,1.)*a,a);}`;
 export function makeClaw(el, still) {
-  const cover = el.querySelector('canvas'), gl = cover.getContext('webgl', { antialias: false }), g = gl ? null : cover.getContext('2d'), behind = el.querySelector('.behind'); let W, H, D, cuts = [], open = 0, tearing = false;
+  const cover = el.querySelector('canvas'), gl = cover.getContext('webgl', { antialias: false }), g = gl ? null : cover.getContext('2d'); let W, H, D, cuts = [], open = 0, tearing = false;
   const at = {}; if (gl) {
     const prog = gl.createProgram(); [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, SHADER]].forEach(([type, src]) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); gl.attachShader(prog, x); });
     gl.linkProgram(prog); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); ['R', 'D', 'k', 'sx', 'u', 'm', 'n'].forEach((v) => (at[v] = gl.getUniformLocation(prog, v)));
@@ -38,13 +38,13 @@ export function makeClaw(el, still) {
     const u = min(W / 1000, H / 720) + 0.25; cuts = MARKS.map((_, i) => { const p = outline(i, 0), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), m = 32 * u + 4, x = Math.floor(min(...xs) - m), y = Math.floor(min(...ys) - m), w = Math.ceil(max(...xs) + m) - x, h = Math.ceil(max(...ys) + m) - y, d = document.createElement('div'); d.className = `mark${i < open ? ' cut' : ''}`; d.innerHTML = svg('lid', p, x, y, w, h, `fill="${DARK}" stroke="${DARK}" stroke-width="${62 * u}" stroke-linejoin="round"`) + svg('slash', p, x, y, w, h, 'fill="#effffa"'); d.lastChild.style.transformOrigin = `${p[0][0] - x}px ${p[0][1] - y}px`; cover.after(d); return d; });
   }
   size(); addEventListener('resize', size); el.classList.add('drawn');
-  if (!still) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, src: 'assets/behind-the-claws.mp4' }); v.addEventListener('playing', () => v.classList.add('on')); behind.append(v); v.play().catch(() => {}); }
   return {
     cut() { cuts[open++]?.classList.add('cut'); },
-    // the storm behind the marks sinks away while they widen, so what they open onto is the scene itself
-    tear: (ms = 1500) => new Promise((done) => {
+    // until the scene is built, a still of it stands behind the marks. From here on it is the scene itself
+    live() { el.classList.add('live'); },
+    tear: (ms = 1650) => new Promise((done) => {
       tearing = true; removeEventListener('resize', size); el.querySelectorAll('.mark').forEach((m) => m.remove()); el.classList.add('tear'); const t0 = performance.now();
-      const go = (now) => { const t = sat((now - t0) / ms), k = t * t * (0.5 + 0.5 * t); draw(k); cover.style.opacity = 1 - ss(0.86, 1, t); if (t > 0.72) behind.querySelector('video')?.pause(); if (t < 1) requestAnimationFrame(go); else done(); }; requestAnimationFrame(go);
+      const go = (now) => { const t = sat((now - t0) / ms), k = t * t * (0.5 + 0.5 * t); draw(k); cover.style.opacity = 1 - ss(0.86, 1, t); if (t < 1) requestAnimationFrame(go); else done(); }; requestAnimationFrame(go);
     }),
   };
 }
