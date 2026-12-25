@@ -40,8 +40,8 @@ dialog{border:0;color:var(--c);background:#071214;padding:0;overscroll-behavior:
 
 /* opening */
 #load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#020506;transition:opacity .5s .06s}#load svg{height:58vh;overflow:visible}#load path{fill:none;stroke:#d8fffa;stroke-width:4;stroke-linejoin:bevel;filter:drop-shadow(0 0 10px #35ffc0) drop-shadow(0 0 40px #35ffc0)}
-/* the bolt runs on the compositor (transform and opacity only), so it keeps moving while the scene is being built */
-#load div{overflow:hidden;padding:44px 90px;-webkit-mask:linear-gradient(#0000,#000 44px,#000 calc(100% - 44px),#0000);mask:linear-gradient(#0000,#000 44px,#000 calc(100% - 44px),#0000);animation:fall 1.5s cubic-bezier(.3,.1,.3,1) both,glow .95s 1.5s ease-in-out infinite alternate}#load svg{display:block;animation:rise 1.5s cubic-bezier(.3,.1,.3,1) both}@keyframes fall{from{transform:translateY(-100%)}}@keyframes rise{from{transform:translateY(100%)}}@keyframes glow{to{opacity:.4}}.ready #load{opacity:0;pointer-events:none;}@keyframes strike{0%{background:#020506}18%{background:#bff5ee}100%{background:#16393c}}
+/* the bolt itself never moves: a dark cover slides down off it. Transform and opacity only, so it stays smooth while the scene is being built */
+#load{overflow:hidden}#load div{position:relative}#load div::after{content:"";position:absolute;inset:-60px -110px -180px;background:linear-gradient(#02050600,#020506 60px);animation:reveal 1.5s cubic-bezier(.3,.1,.3,1) both}#load svg{display:block;animation:glow .95s 1.5s ease-in-out infinite alternate}@keyframes reveal{from{transform:translateY(-60px)}to{transform:translateY(100%)}}@keyframes glow{to{opacity:.4}}.ready #load{opacity:0;pointer-events:none;}@keyframes strike{0%{background:#020506}18%{background:#bff5ee}100%{background:#16393c}}
 
 /* phones, tablets and short windows: a normal page, with the storm between the panels */
 .flow{font-size:16px;overflow-x:clip;--p:max(1.25rem,env(safe-area-inset-left))}.flow :is(h2,.project h2,#contact h2){font-size:clamp(1.75rem,7.6vw,3rem)}.flow #rail{display:none}
