@@ -22,6 +22,7 @@ Profile information, projects, skills, write-ups, and links come from **`content
 | `storm/intro.js` | The opening |
 | `storm/*.bin` | Sculpted heads, made by `node tools/bake.mjs` |
 | `storm/guide.js` | What Porunga knows and how he answers |
+| `storm/listen.js` | How Porunga works out what a question means |
 | `storm/sound.js` | Rain, wind and thunder |
 | `shared/vendor/` | three.js, with its MIT licence |
 | `assets/` | Project covers (`<id>-cover.webp`, 16:9) and demo videos |
