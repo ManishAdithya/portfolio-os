@@ -58,5 +58,5 @@ export function soundSwitch(button) {
   document.addEventListener('visibilitychange', () => { if (!on) return; apply(); if (document.hidden) setTimeout(() => document.hidden && ctx.suspend(), 900); else ctx.resume().then(apply); });
   // made ready behind the loading screen, silent until the browser allows it
   const prepare = async () => { const A = window.AudioContext || window.webkitAudioContext; if (ctx || !A || !wanted()) return; try { ctx = new A(); await (making ||= makeStorm(ctx)); } catch (e) { ctx = making = undefined; } };
-  return { prepare, begin: () => { if (wanted()) start(); }, strike: (side, near, force) => { if (on && !quiet && !document.hidden) storm.thunder(side, near, force); }, voice: (kind) => { if (on && !quiet && !document.hidden) storm.voice(kind); }, hush: (q) => { quiet = q; apply(); }, state: () => ({ on, ctx: ctx?.state, quiet }) };
+  return { prepare, begin: async () => { if (wanted()) await start(); }, blocked: () => waiting && !on && !button.hidden, strike: (side, near, force) => { if (on && !quiet && !document.hidden) storm.thunder(side, near, force); }, voice: (kind) => { if (on && !quiet && !document.hidden) storm.voice(kind); }, hush: (q) => { quiet = q; apply(); }, state: () => ({ on, ctx: ctx?.state, quiet }) };
 }
