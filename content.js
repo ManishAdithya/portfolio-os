@@ -127,24 +127,24 @@ window.PORTFOLIO = {
       links: { demo: "assets/elzer0-demo.mp4", live: "https://elzer0.vercel.app", code: "https://github.com/ManishAdithya/ElZer0" }
     },
     {
-      id: "sentra",
-      title: "Sentra",
-      tagline: "Step away. *Stay protected.*",
-      stats: [["99/100", "printed-photo attacks stopped"], ["12.4%", "equal error rate, mask on"], ["1024", "bit code stored, never a photo"]],
-      description: "Win+L only protects you when you remember to press it, and presence sensors can't tell who is there. Sentra runs in the Windows tray and watches the webcam: it locks the PC when you walk away, when someone else sits down, or when a photo is held up to the camera, and covers your screens when someone behind you looks at them. It recognises you from the eye region alone (periocular biometrics), so it keeps working with a mask on. Everything runs on your own CPU, and only a revocable 1024-bit code is stored: no photo, no raw face data.",
-      tech: ["Python", "MediaPipe", "DINOv2", "ONNX Runtime", "OpenCV", "scikit-learn", "BioHashing", "Windows DPAPI", "pytest"],
+      id: "cvstitch",
+      title: "CVStitch",
+      tagline: "One library. *A résumé for every job.*",
+      stats: [["1", "library behind every résumé"], ["3", "export formats: PDF, Word, LaTeX"], ["0", "accounts, servers or AI services"]],
+      description: "Every application needs a slightly different résumé, and copying files means every correction has to be repeated in every copy. CVStitch keeps one library of your experience and builds a tailored, one-page résumé from it for each job, with a live A4 preview that says whether it fits. Fix a line once and every résumé that uses it is fixed, and any résumé can still use its own wording. It runs entirely in your browser: no account, no server, and your data never leaves your device. Free to use, with no sign-up.",
+      tech: ["TypeScript", "React", "Next.js", "Tailwind CSS", "IndexedDB", "WebGL", "PDF.js", "Vitest", "Playwright"],
       year: "2026",
-      color: "#1fcf8f",
-      icon: "shield-lock",
+      color: "#e0714f",
+      icon: "file-text",
       highlights: [
-        "Locks when you leave, when a stranger sits down or when no live face is confirmed",
-        "Privacy shield on every monitor when someone looks over your shoulder",
-        "Mask-robust: 12.4% EER masked vs 29.9% for a conventional face model",
-        "Blink liveness stopped 99 of 100 simulated printed-photo attacks",
-        "Cancelable BioHash templates keyed by your PIN, encrypted with DPAPI",
-        "Watchdog, camera-health checks and verified locks; 72 unit tests"
+        "Live A4 preview, measured line by line, warns before a résumé runs onto a second page",
+        "Imports an existing résumé from a PDF, a LaTeX file or pasted text, and lets you check it before saving",
+        "Compares a résumé with a job post and points to library items that cover the missing keywords",
+        "Exports PDF, Word and LaTeX; the Word files are written by hand, without a library",
+        "Drag to reorder anything, undo every change, and a 3D paper plane drawn in about 150 lines of WebGL",
+        "Typing stays quick with 300 bullets in the library: 18 ms from key press to updated page (median)"
       ],
-      links: { demo: "assets/sentra-demo.mp4", live: "https://sentra-auth.vercel.app", code: "https://github.com/ManishAdithya/Sentra" }
+      links: { demo: "assets/cvstitch-demo.mp4", live: "https://cvstitch.vercel.app", code: "https://github.com/ManishAdithya/cvstitch" }
     },
     {
       id: "bhashify",
@@ -184,28 +184,6 @@ window.PORTFOLIO = {
         "Blocking with per-site controls and a before/after protection comparison"
       ],
       links: { demo: "assets/quietweb-demo.mp4", live: "https://quietweb.vercel.app", code: "https://github.com/ManishAdithya/Quietweb" }
-    },
-    {
-      id: "bvi-navigation",
-      title: "BeyondVision",
-      tagline: "Navigate the world *beyond vision.*",
-      stats: [["4.1 s", "earlier warning, at best"], ["6", "tiers from camera to sound"], ["3D", "audio through headphones"]],
-      description: "BeyondVision is a context-aware navigation prototype for blind and visually impaired (BVI) people. A chest camera feeds YOLO obstacle detection, hazard triage, a lightweight visual SLAM and a persistent route memory, and the user hears where each hazard is through 3D spatial (HRTF) audio. Urgent hazards skip the queue and go straight to audio. Everything else is remembered across walks, so a known hazard can be announced before the camera sees it again.",
-      tech: ["Python", "YOLO (Ultralytics)", "OpenCV", "NumPy", "SciPy", "SQLite", "HRTF / SOFA audio", "sounddevice", "ESP32", "pytest"],
-      year: "2026",
-      color: "#16c2dc",
-      icon: "eye",
-      highlights: [
-        "Six-tier design: sensing, perception, hazard triage, memory, reasoning and spatial audio",
-        "Urgent hazards take a low-latency bypass straight to the audio layer",
-        "Route memory in SQLite with class-aware decay: a person fades in about a minute, a pothole lasts weeks",
-        "Memory cues warned 3.4-4.1 s before the camera's alert in simulated repeat walks",
-        "Monocular visual SLAM with loop closure keeps remembered hazards in the same place across walks",
-        "Top-k hazards sonified with separate urgent, path and memory sounds to avoid audio overload"
-      ],
-      image: "assets/bvi-navigation-poster.jpg",
-      demoSound: true,
-      links: { demo: "assets/bvi-navigation-demo.mp4", live: "", code: "https://github.com/ManishAdithya/BVI-navigation" }
     }
   ],
 
