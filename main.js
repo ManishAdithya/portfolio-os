@@ -90,14 +90,20 @@
     if (project.links?.live) root.append(externalLink('Visit project', project.links.live, 'button primary'));
     if (project.links?.code) root.append(externalLink('Source on GitHub', project.links.code));
   }
-  function openProject(project) {
+  function openProject(project, demo = false) {
     const detail = $('#project-detail');
     detail.replaceChildren();
     const title = element('h2', '', project.title);
     title.id = 'project-title';
     detail.append(title);
     const poster = posterFor(project);
-    if (poster) {
+    if (demo && project.links?.demo) {
+      const video = element('video', 'project-detail-image');
+      Object.assign(video, { src: innerWidth < 901 ? project.links.demo.replace('-demo.mp4', '-demo-m.mp4') : project.links.demo, poster, muted: true, controls: true, loop: true, playsInline: true });
+      video.setAttribute('aria-label', `${project.title} demonstration`);
+      detail.append(video);
+      video.play().catch(() => {});
+    } else if (poster) {
       const image = element('img', 'project-detail-image');
       image.src = poster;
       image.alt = `${project.title} project preview`;
@@ -110,8 +116,15 @@
     const links = element('div', 'project-actions');
     projectLinks(project, links);
     detail.append(links);
-    projectDialog.showModal();
+    if (!projectDialog.open) projectDialog.showModal();
+    projectDialog.scrollTop = 0;
   }
+  // Porunga opens projects this way
+  addEventListener('portfolio-open', ({ detail: { id, demo } }) => {
+    const project = projects.find(item => item.id === id);
+    if (project) openProject(project, demo);
+  });
+  projectDialog.addEventListener('close', () => $('video', projectDialog)?.pause());
   projects.forEach((project, index) => {
     const scene = element('article', 'project-scene');
     scene.id = project.id;
@@ -279,7 +292,7 @@
     dialog.addEventListener('close', requestFrame);
   });
   $$('.console-nav a').forEach(link => link.addEventListener('click', () => consoleDialog.close()));
-  const destinations = { home:'arrival', intro:'arrival', about:'about', bi0s:'bi0s', experience:'bi0s', security:'bi0s', work:'work', projects:'work', skills:'toolkit', toolkit:'toolkit', writing:'writing', blog:'writing', contact:'contact', email:'contact' };
+  const destinations = { home:'arrival', intro:'arrival', about:'about', bi0s:'bi0s', experience:'bi0s', security:'bi0s', porunga:'porunga-chat', assistant:'porunga-chat', chat:'porunga-chat', work:'work', projects:'work', skills:'toolkit', toolkit:'toolkit', writing:'writing', blog:'writing', contact:'contact', email:'contact' };
   $('#command-form').addEventListener('submit', event => {
     event.preventDefault();
     const query = $('#command').value.trim().toLowerCase();
@@ -292,7 +305,7 @@
       $('#command').value = '';
       $('#command-status').textContent = '';
     } else {
-      $('#command-status').textContent = 'Try about, work, bi0s, toolkit, writing, contact, or a project name.';
+      $('#command-status').textContent = 'Try about, work, bi0s, porunga, toolkit, writing, contact, or a project name.';
     }
   });
 

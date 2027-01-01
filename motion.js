@@ -16,7 +16,7 @@
   const railLinks = [...document.querySelectorAll('.side-rail a')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const largeScreen = matchMedia('(min-width: 901px) and (min-height: 560px)');   // normal laptop windows included
-  const sectionNames = { arrival:'Introduction', about:'About me', work:'Selected work', bi0s:'Team bi0s', toolkit:'Toolkit', writing:'Writing', contact:'Contact' };
+  const sectionNames = { arrival:'Introduction', about:'About me', work:'Selected work', bi0s:'Team bi0s', porunga:'Porunga', toolkit:'Toolkit', writing:'Writing', contact:'Contact' };
   const sections = Object.keys(sectionNames).map(id => document.getElementById(id)).filter(section => !section.hidden);
   const clamp = value => Math.max(0, Math.min(1, value));
   const range = (value, start, end) => clamp((value - start) / (end - start));

@@ -12,7 +12,7 @@ http.createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-    const asset = /^\/assets\/[\w./-]+$/.test(pathname) && !pathname.includes('..');
+    const asset = /^\/(assets|porunga)\/[\w./-]+$/.test(pathname) && !pathname.includes('..');
     if (!files.has(pathname) && !asset) {
       response.writeHead(404);
       response.end('Not found');

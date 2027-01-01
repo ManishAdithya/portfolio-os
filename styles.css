@@ -519,6 +519,91 @@ dialog[open] { animation: dialog-in .3s ease-out; }
   .bi0s-photos img:first-child { flex: 1 0 100%; }
 }
 
+/* ---------- Porunga ---------- */
+.header-end { display: flex; height: 100%; }
+.ask-link { display: flex; align-items: center; gap: 13px; padding: 0 24px; border-left: 1px solid var(--line); font-size: .875rem; transition: background .25s; }
+.ask-link:hover { background: rgba(242,155,102,.14); }
+.ask-link i, .porunga-orb { border-radius: 50%; background: radial-gradient(circle at 36% 30%,#ffe3c4,#f29b66 32%,#a84414 68%,#3a1305); box-shadow: 0 0 14px #f29b6688; }
+.ask-link i { width: 16px; height: 16px; }
+.motion-enabled .ask-link i { animation: orb 3.2s ease-in-out infinite; }
+@keyframes orb { 50% { box-shadow: 0 0 22px 3px #f29b66aa; } }
+.porunga { position: relative; z-index: 10; background: #08090b; }
+.cinematic .porunga { height: 360svh; }
+.porunga-stage { --tall: 0; position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #08090b; }
+.cinematic .porunga-stage { position: sticky; top: 0; min-height: 0; }
+.porunga-anchor { position: absolute; bottom: 100svh; margin-bottom: -90px; height: 0; }
+html:not(.cinematic) .porunga-anchor { bottom: auto; top: 0; margin: 0; scroll-margin-top: -90px; }
+.porunga-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
+.ready .porunga-canvas { opacity: 1; }
+.porunga-orb { display: none; position: absolute; left: 26%; top: 50%; width: 200px; height: 200px; translate: -50% -50%; box-shadow: 0 0 110px #f29b6666; }
+.plain .porunga-orb { display: block; }
+.porunga-panel { --on: 1; position: absolute; right: var(--gutter); top: 120px; bottom: 78px; width: min(560px,42vw); display: flex; flex-direction: column; justify-content: center; opacity: var(--on); transform: translateY(calc((1 - var(--on)) * 70px)); }
+.porunga-panel h2 { margin: 20px 0 26px; font-size: min(7vw,13svh,122px); }
+.porunga-panel h2, .porunga-panel br { transition: font-size .6s cubic-bezier(.2,.7,.2,1),margin .6s; }
+.talking h2 { font-size: min(4.2vw,8svh,70px); margin: 14px 0 20px; }
+.talking h2 br { display: none; }
+.porunga-log { position: relative; flex: 0 1 auto; min-height: 76px; max-height: 42svh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #f2f0e744 transparent; }
+.porunga-pair + .porunga-pair { margin-top: 26px; }
+.talking .porunga-log { height: 42svh; }
+.talking .porunga-pair:last-child { min-height: 100%; }
+.porunga-pair:not(:last-child) { opacity: .5; }
+.porunga-you { margin-bottom: 9px; font: 400 .875rem/1.5 var(--mono); color: var(--copper); }
+.porunga-a { min-height: 1.5em; font-size: clamp(1.125rem,1.45vw,1.375rem); line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.motion-enabled .porunga-a span { display: inline-block; animation: word .5s calc(var(--i) * 32ms) both cubic-bezier(.2,.7,.2,1); }
+@keyframes word { from { opacity: 0; filter: blur(6px); transform: translateY(7px); } }
+.thinking i { display: block; width: 130px; height: 2px; margin-top: 15px; background: linear-gradient(90deg,transparent,var(--copper),transparent) 0/50% 100% no-repeat #f2f0e722; animation: think .9s ease-in-out infinite alternate; }
+@keyframes think { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+.porunga-card { display: flex; align-items: center; gap: 18px; width: 100%; max-width: 420px; margin-top: 16px; padding: 0; border: 1px solid var(--line); background: #08090b99; text-align: left; transition: border-color .2s; }
+.porunga-card:hover { border-color: var(--copper); }
+.porunga-card img { width: 46%; aspect-ratio: 16/9; object-fit: cover; }
+.porunga-card strong, .porunga-card em { display: block; font-style: normal; }
+.porunga-card em { color: var(--copper); font-size: .875rem; }
+.motion-enabled .porunga-card { animation: word .6s .35s both; }
+.porunga-chips { display: flex; flex-wrap: wrap; gap: 10px; min-height: 42px; margin-top: 24px; }
+.porunga-chips > * { padding: 9px 15px; border: 1px solid var(--line); background: #08090b66; font: 400 .9rem/1.5 var(--body); transition: background .2s,color .2s; }
+.porunga-chips > :hover { background: var(--cream); color: var(--ink); }
+.motion-enabled .porunga-chips > * { animation: word .5s calc(var(--i) * 70ms + 250ms) both; }
+.porunga-form { display: flex; margin-top: 22px; border: 1px solid #f2f0e766; background: #08090bb3; transition: border-color .2s; }
+.porunga-form:focus-within { border-color: var(--copper); }
+.porunga-form input { flex: 1; min-width: 0; padding: 17px 20px; border: 0; outline: 0; background: none; color: inherit; font-size: 1.0625rem; }
+.porunga-form input::placeholder { color: #b9bdb5; }
+.porunga-form button { padding: 0 30px; border: 0; background: var(--cream); color: var(--ink); font-weight: 600; transition: background .2s; }
+.porunga-form button:hover { background: var(--copper); }
+.porunga-veil { position: fixed; inset: 0; z-index: 70; background: linear-gradient(160deg,#101416,#08090b 60%); }
+@media (max-width:1180px) { .header-nav { gap: 24px; } .ask-link { padding: 0 18px; } }
+@media (max-width:1000px) { .ask-link span { display: none; } }
+@media (max-height:700px) and (min-aspect-ratio:1/1) {
+  .porunga-panel { top: 100px; bottom: 60px; }
+  .porunga-panel h2 { margin: 10px 0 14px; }
+  .porunga-chips { margin-top: 14px; }
+  .porunga-form { margin-top: 14px; }
+  .porunga-a { font-size: 1.0625rem; line-height: 1.45; }
+  .porunga-card { max-width: 300px; margin-top: 12px; }
+  .porunga-card img { width: 105px; }
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1) {
+  .bottom-bar { display: none; }
+  .porunga-stage { min-height: 490px; }
+  .porunga-panel { top: 98px; bottom: 24px; width: 48vw; justify-content: start; }
+  .porunga-panel .eyebrow { display: none; }
+  .porunga-panel h2 { margin: 0 0 10px; font-size: 42px; }
+  .porunga-panel h2 br { display: none; }
+  .porunga-log, .talking .porunga-log { height: auto; max-height: 130px; }
+  .porunga-chips > * { padding: 6px 11px; }
+  .porunga-form input { padding: 12px 16px; }
+}
+@media (max-aspect-ratio:1/1) {
+  .porunga-stage, .cinematic .porunga-stage { --tall: 1; height: auto; min-height: 0; padding: 34px 0 70px; }
+  .porunga-canvas { position: relative; display: block; height: 60svh; margin-bottom: -5svh; mask: linear-gradient(transparent,#000 9%,#000 84%,transparent); }
+  .porunga-orb { left: 50%; top: 30svh; }
+  .porunga-form { scroll-margin-bottom: 26px; }
+  .porunga-panel { position: relative; inset: auto; width: auto; margin: 0 var(--gutter); }
+  .porunga-panel h2 { margin: 14px 0 20px; font-size: min(17vw,120px); }
+  .talking h2 { font-size: min(11vw,80px); }
+  .porunga-log { max-height: 46svh; }
+  .talking .porunga-log { height: auto; }
+}
+
 /* phones: a name that fills the screen, easy taps, nothing lying over the text */
 .project-tagline { text-wrap: balance; }
 @media (max-width:700px) {

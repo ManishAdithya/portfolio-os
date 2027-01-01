@@ -30,3 +30,7 @@ Then open http://127.0.0.1:5602. No dependencies need to be installed.
 ## Deploy
 
 Pushing to `main` deploys to Vercel. No build command is needed.
+
+## Porunga
+
+`porunga/` holds the assistant. `index.js` is the conversation and the scroll, `scene.js` the 3D stage, `hover.js` and `spine.js` how he moves, `guide.js` and `listen.js` what he knows. He answers from `content.js` and uses no AI service. The 3D loads only when the section comes near, and the conversation still works without it.

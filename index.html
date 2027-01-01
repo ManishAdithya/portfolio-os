@@ -15,11 +15,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=70">
-  <script defer src="content.js?v=70"></script>
-  <script defer src="main.js?v=70"></script>
-  <script defer src="motion.js?v=70"></script>
-  <script defer src="sections.js?v=70"></script>
+  <link rel="stylesheet" href="styles.css?v=71">
+  <script type="importmap">{"imports":{"three":"./porunga/vendor/three.module.min.js"}}</script>
+  <script defer src="content.js?v=71"></script>
+  <script defer src="main.js?v=71"></script>
+  <script defer src="motion.js?v=71"></script>
+  <script defer src="sections.js?v=71"></script>
+  <script type="module" src="porunga/index.js"></script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -29,11 +31,11 @@
   <header class="header">
     <a href="#arrival" class="brand" aria-label="Manish Adithya, home"><img class="brand-symbol" src="assets/logo.png" alt="Shenron" width="40" height="40"><span>5H3NR0N</span></a>
     <nav class="header-nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#bi0s">Experience</a><a href="#writing">Writing</a><a data-resume>Résumé</a></nav>
-    <button class="menu-button" id="menu-button" type="button" aria-haspopup="dialog" aria-controls="console"><span>Explore</span><i aria-hidden="true"></i></button>
+    <div class="header-end"><a class="ask-link" href="#porunga-chat"><i aria-hidden="true"></i><span>Ask Porunga</span></a><button class="menu-button" id="menu-button" type="button" aria-haspopup="dialog" aria-controls="console"><span>Explore</span><i aria-hidden="true"></i></button></div>
   </header>
   <div class="edge-frame" aria-hidden="true"></div>
   <aside class="side-rail" aria-label="Page navigation">
-    <a href="#arrival" aria-label="Introduction" class="active"></a><a href="#about" aria-label="About me"></a><a href="#work" aria-label="Selected work"></a><a href="#bi0s" aria-label="Team bi0s"></a><a href="#toolkit" aria-label="Toolkit"></a><a href="#writing" aria-label="Writing"></a><a href="#contact" aria-label="Contact"></a>
+    <a href="#arrival" aria-label="Introduction" class="active"></a><a href="#about" aria-label="About me"></a><a href="#work" aria-label="Selected work"></a><a href="#bi0s" aria-label="Team bi0s"></a><a href="#porunga" aria-label="Porunga"></a><a href="#toolkit" aria-label="Toolkit"></a><a href="#writing" aria-label="Writing"></a><a href="#contact" aria-label="Contact"></a>
   </aside>
   <div class="bottom-bar"><span id="current-section">Introduction</span><div class="reading-progress" aria-hidden="true"><i></i></div><button id="motion-button" type="button" aria-pressed="true">Motion on</button></div>
   <main>
@@ -66,6 +68,17 @@
       <div class="bi0s-grid"><p class="bi0s-number reveal" id="bi0s-number"></p><dl class="bi0s-did reveal" id="bi0s-did"></dl></div>
       <div id="nullcon"><div class="bi0s-photos" id="bi0s-photos"></div><p class="bi0s-caption" id="bi0s-caption"></p></div>
     </section>
+    <section class="porunga" id="porunga" aria-labelledby="porunga-title">
+      <div class="porunga-stage">
+        <canvas class="porunga-canvas" aria-hidden="true"></canvas><div class="porunga-orb" aria-hidden="true"></div>
+        <div class="porunga-panel">
+          <p class="eyebrow">Porunga, personal assistant</p><h2 id="porunga-title">ASK ME <br>ANYTHING<span class="copper">.</span></h2>
+          <div class="porunga-log" role="log" aria-label="Conversation with Porunga" tabindex="0"></div><div class="porunga-chips" aria-label="Suggestions" role="group"></div>
+          <form class="porunga-form"><label class="sr-only" for="porunga-q">Ask Porunga a question</label><input id="porunga-q" autocomplete="off" enterkeyhint="send" maxlength="240" placeholder="Ask about Manish"><button type="submit">Ask</button></form>
+        </div>
+      </div>
+      <span class="porunga-anchor" id="porunga-chat"></span>
+    </section>
     <section class="toolkit" id="toolkit" aria-labelledby="toolkit-title">
       <div class="toolkit-intro"><p class="eyebrow">Tools for the next idea</p><h2 id="toolkit-title" class="reveal">ALWAYS<br>LEARNING<span class="copper">.</span></h2><p>Across machine learning, software engineering and the security side of systems.</p><div class="orbital" aria-hidden="true"><div></div><div></div><div></div><img src="assets/logo.png" alt="" width="120" height="120" loading="lazy"></div></div><div class="skill-groups" id="skills"></div>
     </section>
@@ -78,7 +91,8 @@
       <footer><span data-name>Manish Adithya P V</span><div id="socials"></div><a href="#arrival">Back to top</a></footer>
     </section>
   </main>
-  <dialog id="console" class="console" aria-labelledby="console-title"><div class="dialog-top"><span class="eyebrow" id="console-title">Explore the portfolio</span><button class="close-button" type="button" data-close>Close <span aria-hidden="true">×</span></button></div><nav class="console-nav" aria-label="Explore"><a href="#about">The person</a><a href="#work">The work</a><a href="#bi0s">The security work</a><a href="#toolkit">The toolkit</a><a href="#writing">The writing</a><a href="#contact">Let’s connect</a></nav><form id="command-form"><label for="command">Jump to a section or project</label><div class="command-field"><span aria-hidden="true">›</span><input id="command" name="command" autocomplete="off" placeholder="Try “bhashify” or “about”"><button type="submit">Go</button></div><p id="command-status" role="status"></p></form></dialog>
+  <div class="porunga-veil" aria-hidden="true" hidden></div>
+  <dialog id="console" class="console" aria-labelledby="console-title"><div class="dialog-top"><span class="eyebrow" id="console-title">Explore the portfolio</span><button class="close-button" type="button" data-close>Close <span aria-hidden="true">×</span></button></div><nav class="console-nav" aria-label="Explore"><a href="#about">The person</a><a href="#work">The work</a><a href="#bi0s">The security work</a><a href="#porunga-chat">The assistant</a><a href="#toolkit">The toolkit</a><a href="#writing">The writing</a><a href="#contact">Let’s connect</a></nav><form id="command-form"><label for="command">Jump to a section or project</label><div class="command-field"><span aria-hidden="true">›</span><input id="command" name="command" autocomplete="off" placeholder="Try “bhashify” or “about”"><button type="submit">Go</button></div><p id="command-status" role="status"></p></form></dialog>
   <dialog id="project-dialog" class="project-dialog" aria-labelledby="project-title"><div class="dialog-top"><span class="eyebrow">Project details</span><button class="close-button" type="button" data-close>Close <span aria-hidden="true">×</span></button></div><div id="project-detail"></div></dialog>
   <noscript><p class="noscript">Enable JavaScript to explore the projects and profile. Contact Manish at <a href="mailto:5h3nronpv@gmail.com">5h3nronpv@gmail.com</a>.</p></noscript>
 </body>

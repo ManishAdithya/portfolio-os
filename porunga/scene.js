@@ -1,0 +1,74 @@
+/* Porunga's stage: dark satin lit by his orb, his name in letters he lights as he flies through them, and Porunga himself.
+   Everything is drawn from three numbers: s (how far along his flight), word (how far the name has left) and time. */
+import * as THREE from 'three';
+import { V, mix, ss, sat } from './kit.js';
+import { buildPorunga, orbMat } from './model.js';
+import { makeHover } from './hover.js';
+const C = (c, k = 1) => new THREE.Color(c).multiplyScalar(k), damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt)), { min, max, tan, PI } = Math;
+const mesh = async (url) => { const r = await fetch(new URL(url, import.meta.url)); if (!r.ok) throw new Error(`${url} ${r.status}`); const b = await r.arrayBuffer(), [nv, ni] = new Uint32Array(b, 0, 2), k = new Float32Array(b, 8, 6), pad = (x) => Math.ceil(x / 4) * 4, I = nv > 65535 ? new Uint32Array(b, 32, ni) : new Uint16Array(b, 32, ni), p0 = 32 + pad(I.byteLength), Q = new Uint16Array(b, p0, nv * 3), M = new Int8Array(b, p0 + pad(Q.byteLength), nv * 3), P = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) P[i] = k[i % 3] + (Q[i] / 65535) * k[3 + (i % 3)]; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(M, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; };
+const NAME = 'PORUNGA', FOV = 35, TAN = tan((FOV * PI) / 360), breathe = () => new Promise((r) => setTimeout(r));
+
+export async function makeScene(canvas, { small, satin }) {
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); if (!gl.capabilities.isWebGL2) throw new Error('needs WebGL 2');
+  const q = small ? '-s' : '', [head, jaw, cloth] = await Promise.all([mesh(`head${q}.bin`), mesh(`jaw${q}.bin`), new THREE.TextureLoader().loadAsync(satin), document.fonts.load('700 100px "Barlow Condensed"', NAME)]);
+  cloth.colorSpace = THREE.SRGBColorSpace; await breathe();
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 120), qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
+  const pass = (uniforms, f) => new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 v;${f}` }), run = (m, to) => { quad.material = m; gl.setRenderTarget(to); gl.render(qs, qc); };
+
+  /* the satin. His orb lights the folds near it, and a question sends one ring of light across them */
+  const time = { value: 0 }, bgU = { s: { value: cloth }, asp: { value: 1.6 }, o: { value: new THREE.Vector2() }, pw: { value: 0 }, ring: { value: 1 }, look: { value: new THREE.Vector2() }, tm: time };
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: bgU, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `varying vec2 v;uniform sampler2D s;uniform float asp,pw,ring,tm;uniform vec2 o,look;
+    void main(){vec2 p=(v-.5)*vec2(asp,1.);vec2 u=p/max(asp/1.6,1.)/vec2(1.6,1.)*.88+.5;u.x=1.-u.x;u+=look*.012+.006*vec2(sin(tm*.23+p.y*4.),cos(tm*.19+p.x*3.));vec2 d=p-o*vec2(asp,1.);float r=length(d),R=ring*1.9,w=exp(-pow((r-R)*8.,2.))*(1.-ring)*(1.-ring);
+    u+=normalize(d+1e-4)*w*.012;vec3 c=texture2D(s,u).rgb;float l=dot(c,vec3(.33));c=mix(vec3(l),c,.35)*.5;c+=vec3(1.,.36,.12)*(l*1.5+.003)*(exp(-r*r*9.)*1.15+exp(-r*r*3.)*.09)*pw;c+=vec3(1.,.5,.22)*w*(l*3.+.02);gl_FragColor=vec4(c,1.);}` }));
+  back.renderOrder = -10; back.frustumCulled = false; scene.add(back);
+
+  /* reflections and light: a dark studio with soft strips, like the folds of the satin */
+  { const e = new THREE.Scene(); e.background = C('#060708'); for (const [x, y, z, w, h, c, i] of [[0, 9, -2, 14, 4, '#fff6ea', 6], [-9, 2, -3, 2.4, 13, '#dfeef0', 8], [9, 3, -4, 2.4, 13, '#ffe2cc', 5], [0, -8, 4, 14, 3, '#7a3d1c', 2], [4, 4, 10, 5, 1.6, '#ffffff', 2.4], [-5, 0, 9, 1.2, 9, '#cfe6e0', 1.8]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: C(c, i), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); } const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(e, 0.02).texture; pm.dispose(); }
+  const light = (c, i, p) => { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); scene.add(l); }; light('#eaf6f4', 4.4, [6, 7, -8]); light('#a7d6ca', 2.6, [-9, 3, -6]); light('#fff2e4', 1, [-2, 6, 12]);
+  const steel = (c, ro, me = 0.8, e = 0.5) => new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, color: c, roughness: ro, metalness: me, envMapIntensity: e, clearcoat: small ? 0 : 0.5, clearcoatRoughness: 0.25 });
+  const M = { shell: steel('#0b0e10', 0.3, 0.72, 0.42), scale: steel('#0c1011', 0.3, 0.75, 0.46), glass: steel('#020202', 0.08, 0), horn: steel('#cfc8b4', 0.4, 0.05, 0.5), accent: steel('#b9714a', 0.28, 1, 0.85), bone: steel('#efeadb', 0.3, 0, 0.6), mane: steel('#16302d', 0.4, 0.45, 0.6), throat: new THREE.MeshBasicMaterial({ color: C('#d9652a', 0.55) }), eye: new THREE.MeshBasicMaterial({ color: C('#ff9a52', 7) }), orb: orbMat() };
+  await breathe(); const bot = buildPorunga(M, { head, jaw }); scene.add(bot); const glow = new THREE.PointLight('#ff9350', 1, 7, 1.5); bot.add(glow); const bu = bot.userData; await breathe(); const hover = makeHover(bot, scene, M); await breathe();
+
+  /* his name: one picture (red: filled letters, green: outlines), one plane for each letter */
+  const sheet = document.createElement('canvas'), g = sheet.getContext('2d'); sheet.width = small ? 2048 : 4096; sheet.height = sheet.width / 4; let px = sheet.height * 0.98; const font = () => (g.font = `700 ${px}px "Barlow Condensed"`), GAP = 0.05;
+  font(); const wide = () => [...NAME].reduce((a, c) => a + g.measureText(c).width + px * GAP * 2, 0); px *= min(1, sheet.width / wide()); font(); g.fillStyle = '#000'; g.fillRect(0, 0, sheet.width, sheet.height); g.globalCompositeOperation = 'lighter'; g.textBaseline = 'alphabetic'; g.lineJoin = 'miter'; g.miterLimit = 3;
+  const em = px, base = sheet.height * 0.84, cells = []; { let x = 0; for (const c of NAME) { const w = g.measureText(c).width; g.fillStyle = '#f00'; g.fillText(c, x + px * GAP, base); g.strokeStyle = '#0f0'; g.lineWidth = px * 0.011; g.strokeText(c, x + px * GAP, base); cells.push([x, x + w + px * GAP * 2, w]); x += w + px * GAP * 2; } }
+  const ink = new THREE.CanvasTexture(sheet); ink.colorSpace = THREE.NoColorSpace; ink.anisotropy = 8; const track = em * -0.005, total = cells.reduce((a, c) => a + c[2] + track, -track), cap = (em * 0.7) / total, orbAt = { value: V() };
+  let at = 0; const word = new THREE.Group(), letters = cells.map(([x0, x1, w], i) => { const W = (x1 - x0) / total, H = sheet.height / total, geo = new THREE.PlaneGeometry(W, H), uv = geo.attributes.uv; for (let j = 0; j < 4; j++) uv.setX(j, (uv.getX(j) ? x1 : x0) / sheet.width);
+    const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: { t: { value: ink }, lit: { value: 0 }, a: { value: 1 }, orb: orbAt, pw: bgU.pw }, vertexShader: 'varying vec2 v;varying vec3 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'varying vec2 v;varying vec3 w;uniform sampler2D t;uniform float lit,a,pw;uniform vec3 orb;void main(){vec2 s=texture2D(t,v).rg;float d=length((w-orb)*vec3(1.,1.,.6)),n=exp(-d*d*.16)*pw;vec3 cream=vec3(.80,.77,.68),hot=vec3(1.,.42,.15);float f=s.r*lit;vec3 c=mix(hot*1.5,cream,smoothstep(.35,1.,lit))*f+cream*s.g*(1.-lit)*.34+hot*(s.g*2.2+s.r*.5)*n;float k=max(f,max(s.g*(1.-lit)*.75,min(1.,(s.g+s.r*.35)*n)));if(k<.004)discard;gl_FragColor=vec4(c/max(k,.25),k*a);}' }));
+    m.userData = { x: (at + w / 2) / total - 0.5, y: (base - em * 0.35 - sheet.height / 2) / total, lit: 0 }; at += w + track; m.renderOrder = 2; word.add(m); return m; }); scene.add(word);
+
+  /* picture: glow, tone and a grain too fine to see, which keeps the dark folds free of bands */
+  let W = 1, H = 1, main, g1, g2; const half = { type: THREE.HalfFloatType, depthBuffer: false }, post = { t: { value: null }, b: { value: null }, e: { value: 1 } }, bU = { t: { value: null }, d: { value: new THREE.Vector2() } }, brU = { t: { value: null } };
+  const bright = pass(brU, 'uniform sampler2D t;void main(){vec3 c=min(texture2D(t,v).rgb,vec3(10.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.9,1.5,l),1.);}'), blur = pass(bU, 'uniform sampler2D t;uniform vec2 d;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-7;i<=7;i++){float f=float(i)/7.,k=exp(-f*f*3.);s+=texture2D(t,v+d*f).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}');
+  const fin = pass(post, 'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}uniform sampler2D t,b;uniform float e;void main(){vec3 c=(texture2D(t,v).rgb+texture2D(b,v).rgb*.55)*e;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=mix(1.055*pow(c,vec3(1./2.4))-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)*.012,1.);}');
+  function draw() { gl.setRenderTarget(main); gl.render(scene, cam); run(bright, g1); for (const s of small ? [0.02, 0.06] : [0.012, 0.035, 0.08]) { bU.t.value = g1.texture; bU.d.value.set(s / max(1, cam.aspect / 1.78), 0); run(blur, g2); bU.t.value = g2.texture; bU.d.value.set(0, s * cam.aspect); run(blur, g1); } run(fin, null); }
+
+  /* composition. wide: he ends on the left, the conversation is on the right. tall: he ends in the middle, under his name */
+  let tall = false, Z = 17, hx = 8, path, direct, rest = V(), size = 0.9, turn = 0.3;
+  function resize(w, h, dpr, isTall) { W = w; H = h; tall = isTall; gl.setPixelRatio(dpr); gl.setSize(w, h, false); const X = Math.round(w * dpr), Y = Math.round(h * dpr); for (const r of [main, g1, g2]) r?.dispose(); main = new THREE.WebGLRenderTarget(X, Y, { type: THREE.HalfFloatType, samples: small ? 2 : 4 }); g1 = new THREE.WebGLRenderTarget(Math.ceil(X / 5), Math.ceil(Y / 5), half); g2 = g1.clone(); hover.size(Y); post.t.value = brU.t.value = main.texture; post.b.value = g1.texture; const a = (cam.aspect = bgU.asp.value = w / h); cam.updateProjectionMatrix();
+    Z = tall ? 17 * max(1, 0.72 / a) : 17 * max(1, 1.6 / a); hx = Z * TAN * a; const P = (x, y, z) => V(x * hx, y, z);
+    if (tall) { size = 0.74; turn = 0.16; rest = V(0.1, 0.6, 1.6); path = [P(1.7, 2.5, -7), P(0.7, 2.7, -3), P(-0.8, 2.1, -2), P(-1.0, -0.6, 1.2), P(0.1, -2.2, 3.6), P(0.95, 0.2, 2.6), P(0.45, 2.3, 1.2), rest]; }
+    else { size = 0.92; turn = 0.32; rest = V(-0.46 * hx, 1.3, 1.6); path = [P(1.55, 2.6, -8), P(0.8, 1.5, -3.4), P(0.1, 0.3, -2.8), P(-0.72, 0.9, -2.2), P(-0.95, 0.5, 1.4), P(-0.35, -0.3, 4), P(0.45, 0.5, 3.8), P(0.52, 2.5, 1), P(0, 3.3, -0.6), rest]; }
+    path = new THREE.CatmullRomCurve3(path, false, 'centripetal'); path.arcLengthDivisions = 400;
+    // straight to the conversation: a shorter way in that never crosses the words
+    direct = new THREE.CatmullRomCurve3(tall ? [P(-1.9, 3.6, -5), P(-0.7, 2.6, -2), P(0.6, 0.6, 1.4), P(0.6, 2.2, 0.6), rest] : [P(-1.5, 4.6, -7), P(-1.08, 1.6, -2.4), P(-0.86, -0.9, 1), P(-0.5, -1.0, 2.3), P(-0.34, 0.5, 2.1), rest], false, 'centripetal'); direct.arcLengthDivisions = 200; }
+  const pos = V(), tmp = V(), look = { x: 0, y: 0 }, aim = V(); let talk = 0, talkTo = 0, ring = 1, expo = 0, lastS = 0;
+  /* s: flight 0..1. gone: how far the name has left. rise: how far it has arrived. leap: 0..1, he dives at the camera */
+  function update({ t, dt, s, gone = 0, rise = 1, leap = 0, mouse, still, near, quick }) {
+    time.value = still ? 3 : t; const l = still ? 0 : 1; look.x = damp(look.x, mouse.x * l, 4, dt); look.y = damp(look.y, mouse.y * l, 4, dt); if (still) look.x = look.y = 0; bgU.look.value.set(look.x, look.y);
+    (quick ? direct : path).getPointAt(sat(s), pos); const k = mix(size * 0.72, size, ss(0.55, 1, s)), moving = !still && (s < 0.985 || leap > 0); lastS = s; if (leap > 0) { const e = leap * leap; aim.set(look.x, -0.4, Z + 1); pos.lerp(aim, e); pos.y += Math.sin(leap * PI) * 1.2; }
+    talk = damp(talk, talkTo, 9, dt); bu.T.value = time.value; hover.update({ pos, size: k, face: turn, moving, t, dt, mouse: look, talk, still, hover: near, big: true, tall });
+    const q = 1 - ss(0, 0.9, s); cam.position.set(look.x * 0.9 + q * 1.1 * l, look.y * 0.5, Z + q * 1.6 * l); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    bu.orb.getWorldPosition(orbAt.value); glow.position.copy(bu.orb.position); glow.position.z += 0.7; glow.position.y += 0.35; const power = (1 + talk * 0.5 + near * 0.15) * (still ? 1 : 0.94 + 0.06 * Math.sin(t * 2.3)); glow.intensity = 5 * k * k * power; glow.distance = 7 * k; bgU.pw.value = power * ss(-0.02, 0.08, s);
+    tmp.copy(orbAt.value).project(cam); bgU.o.value.set(tmp.x * 0.5, tmp.y * 0.5); ring = still ? 1 : min(1, ring + dt / 1.7); bgU.ring.value = ring;
+    // the name: he passes behind it from the right, so the last letter lights first
+    const size2 = tall ? hx * 1.8 : hx * 1.62; word.scale.setScalar(size2); word.position.set(0, tall ? 2.6 : 0.35, 0); word.visible = gone < 1;
+    letters.forEach((m, i) => { const u = m.userData, o = i - 3, x = (u.x + 0.5), on = still ? 1 : ss(0, 0.07, s - (0.1 + (1 - x) * (tall ? 0.2 : 0.24))); u.lit = on; m.material.uniforms.lit.value = on; const r = ss(0, 1, sat(rise * 1.7 - i * 0.1)), e = ss(0, 1, sat(gone * 1.5 - Math.abs(o) * 0.1)), d = o === 0 ? 0.25 : Math.sign(o) * (0.6 + Math.abs(o) * 0.16); m.position.set(u.x + d * e * 0.55, u.y - (1 - r) * cap * 0.8 + e * e * 0.1, (e * 7) / size2); m.rotation.set((1 - r) * -0.9, d * e * -0.7, -d * e * 0.16); m.material.uniforms.a.value = r * (1 - ss(0.35, 0.95, e)); });
+    expo = still ? 1 : damp(expo, 1, 2.6, dt); post.e.value = expo * (1 + leap * leap * 0.5); draw();
+  }
+  const warm = async () => { gl.setRenderTarget(main); await gl.compileAsync(scene, cam); for (const [m, to] of [[bright, g1], [blur, g2], [fin, null]]) { quad.material = m; gl.setRenderTarget(to); await gl.compileAsync(qs, qc); } gl.setRenderTarget(null); };
+  return { resize, update, warm, hover, pulse: () => (ring = 0), talk: (v) => { talkTo = +v; hover.mood(v ? 'talk' : null); }, mood: (m) => { if (m) talkTo = 0; hover.mood(m); }, key: hover.key,
+    /* where he is on the stage, for the pointer */
+    box: () => { const b = V(rest.x - 1.9 * size, rest.y + 2.4 * size, rest.z).project(cam), c = V(rest.x + 1.9 * size, rest.y - 5.4 * size, rest.z).project(cam); return [b, c].flatMap((p) => [(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H]); } };
+}
