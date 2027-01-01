@@ -1,32 +1,21 @@
 # Portfolio
 
-Source for my portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app). A dragon flies through a thunderstorm from section to section, drawn live with three.js: his body follows his head along one long path, and lightning burns one project's screen into the next. Porunga, a small robot dragon, answers questions from the site's own content and flies you to any part of it. Rain and thunder are made in code and can be turned off. Phones get their own layout and a lighter scene, reduced-motion preferences are respected, and the page still works without 3D. Plain HTML, CSS and JavaScript, with no build step.
+Source for my portfolio at [5h3nron.vercel.app](https://5h3nron.vercel.app). The redesign uses dark satin abstractions, the Shenron identity, copper and teal accents, and large typography. Native scrolling drives an opening title sequence, an abstract image that contracts into a profile frame, an editorial passage, and a scene for each project with directional reveals. It includes project details, click-to-play demos, grouped skills, filterable articles, and a navigation console. Phones use a stacked layout. Reduced-motion preferences and the persistent motion toggle provide a static layout. Built with plain HTML, CSS and JavaScript, with no build step.
 
-Earlier versions are kept on their own branches: [`os-version`](https://github.com/ManishAdithya/portfolio-os/tree/os-version) (a desktop operating system in the browser) and `ribbon-site` (one ribbon of liquid chrome).
+Earlier versions are kept on their own branches: [`dragon-version`](https://github.com/ManishAdithya/portfolio-os/tree/dragon-version) (a 3D dragon in a thunderstorm) and [`os-version`](https://github.com/ManishAdithya/portfolio-os/tree/os-version) (a desktop operating system in the browser).
 
 ## Edit the content
 
-Profile information, projects, skills, write-ups, and links come from **`content.js`**. The section headings are in `storm/site.js`.
+Profile information, projects, skills, write-ups, and links come from **`content.js`**. Empty project, skill, article, and experience lists hide their sections. Editorial headings and introductory labels are in `index.html`.
 
 | File | What it is |
 |---|---|
 | `content.js` | All the text, projects, skills and write-ups |
-| `index.html` | Page shell |
-| `storm/site.js` | Builds the page, tracks scrolling, runs demos, details and the chat |
-| `storm/site.css` | Colours, type and layout, including the phone version |
-| `storm/scene.js` | Sky, clouds, lightning, name, project screen and camera |
-| `storm/stops.js` | Where the dragon and Porunga rest in every section |
-| `storm/flight.js` | The flight path, and bending the body along it |
-| `storm/dragon.js`, `storm/porunga.js` | The two dragons |
-| `storm/spine.js`, `storm/hover.js` | Porunga: his body and arms, and how he behaves |
-| `storm/claw.js` | The loading screen: claw marks, and tearing them open |
-| `storm/intro.js` | The opening |
-| `storm/*.bin` | Sculpted heads, made by `node tools/bake.mjs` |
-| `storm/guide.js` | What Porunga knows and how he answers |
-| `storm/listen.js` | How Porunga works out what a question means |
-| `storm/sound.js` | Rain, wind and thunder |
-| `shared/vendor/` | three.js, with its MIT licence |
-| `assets/` | Project covers (`<id>-cover.webp`, 16:9) and demo videos |
+| `index.html` | Page structure |
+| `styles.css` | Look and layout, including the phone layout |
+| `main.js` | Renders content and handles dialogs, demos, article filters and navigation commands |
+| `motion.js` | Scroll scenes, section tracking, reading progress and motion preferences |
+| `assets/` | Logo, project covers (`<id>-cover.webp`, 16:9) and demo videos (`-demo.mp4`, and a lighter `-demo-m.mp4` for phones). `abstract-satin.jpg` is the abstract background generated with the built-in image tool; its prompt is in `abstract-satin.prompt.txt` |
 | `serve.mjs` | Local preview server, restricted to public site files |
 | `sw.js` | Only removes the old Portfolio OS offline cache from returning visitors' browsers |
 
